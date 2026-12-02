@@ -376,6 +376,7 @@ function handleQuestPick(item, at) {
   const ok = item.id === t.id || (t.kind === 'continent' && item.cont === t.key);
   if (ok) {
     quest.solved = true;
+    if (quest.tries === 0 && !quest.hint) progress.mastered(t.id);
     streak++;
     const amount = quest.hint ? XP.detectiveHint : XP.detective;
     sfx.discover();
@@ -389,6 +390,7 @@ function handleQuestPick(item, at) {
     earth.flyTo(t.lon, t.lat, t.kind === 'continent' || t.kind === 'ocean' ? 2.6 : 1.8);
     openCard(earth.items.get(t.id)?.item || t);
   } else {
+    if (quest.tries === 0) progress.miss(t.id, t.name);
     quest.tries++;
     sfx.wrong();
     const q = $('#quest'); q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake');

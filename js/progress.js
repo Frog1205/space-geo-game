@@ -6,7 +6,7 @@ import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
 
-const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false });
+const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {} });
 let state = load();
 
 function load() {
@@ -80,6 +80,19 @@ export const progress = {
     state.deep[id] = 1;
     this.addXP(XP.deepRead, 'deep');
     return XP.deepRead;
+  },
+  // 侦探答错记录：id -> { name, n }；一次答对（不用提示）后清除
+  miss(id, name) {
+    const w = state.weak[id] || { name, n: 0 };
+    w.n++; w.t = Date.now(); state.weak[id] = w; save();
+  },
+  mastered(id) { if (state.weak[id]) { delete state.weak[id]; save(); } },
+  // 给小星的记忆：最近发现的名称 + 容易答错的名称
+  memory() {
+    const names = new Map(allItems().map(i => [i.id, i.name]));
+    const found = Object.entries(state.found).sort((a, b) => a[1] - b[1]).map(e => names.get(e[0])).filter(Boolean).slice(-12);
+    const weak = Object.values(state.weak).sort((a, b) => a.t - b.t).map(w => w.name).slice(-6);
+    return { found, weak };
   },
   checkBadges() {
     for (const b of BADGES) {

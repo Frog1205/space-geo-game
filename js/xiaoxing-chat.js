@@ -41,7 +41,7 @@ export function initChat({ progress, onOpen = () => {} }) {
     try {
       const r = await askXiaoxing({
         question: q, history: history.slice(-6),
-        profile: { found: Object.keys(progress.state.found).slice(-30) },
+        profile: progress.memory(),
         onToken: () => {},
       });
       got = true;
