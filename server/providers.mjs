@@ -52,19 +52,24 @@ async function* streamCompat(cfg, system, messages, signal) {
   }
 }
 
-// Claude：使用 Anthropic 官方 SDK，开启服务端拒答回退
+// Claude：使用 Anthropic 官方 SDK。默认 Claude Haiku 5.5（成本低，适合聊天）
+const CLAUDE_MODEL = () => env.CLAUDE_MODEL || 'claude-haiku-5-5';
 let anthropic = null;
 async function* streamClaude(system, messages, signal) {
   anthropic ||= new Anthropic(); // 从 ANTHROPIC_API_KEY 读取凭据
-  const stream = anthropic.beta.messages.stream({
-    model: env.CLAUDE_MODEL || 'claude-opus-5-5',
+  const model = CLAUDE_MODEL();
+  const params = {
+    model,
     max_tokens: 4096, // 回答被系统提示限制在 150 字以内，这里留足余量
     system,
     messages,
     output_config: { effort: env.CLAUDE_EFFORT || 'low' }, // 聊天场景用 low，降低延迟和成本
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-  }, { signal });
+  };
+  // Haiku 不支持服务端拒答回退；换成 Opus / Sonnet / Fable 时自动开启
+  const fallback = /opus-5|sonnet-5-5|fable-5/.test(model);
+  const stream = fallback
+    ? anthropic.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
+    : anthropic.messages.stream(params, { signal });
   for await (const event of stream) {
     if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') yield event.delta.text;
   }
@@ -75,7 +80,7 @@ async function* streamClaude(system, messages, signal) {
 export const PROVIDERS = {
   deepseek: { label: 'DeepSeek', configured: () => !!env.DEEPSEEK_API_KEY, model: COMPAT.deepseek.model, stream: (s, m, sig) => streamCompat(COMPAT.deepseek, s, m, sig) },
   kimi: { label: 'Kimi', configured: () => !!env.MOONSHOT_API_KEY, model: COMPAT.kimi.model, stream: (s, m, sig) => streamCompat(COMPAT.kimi, s, m, sig) },
-  claude: { label: 'Claude', configured: () => !!env.ANTHROPIC_API_KEY, model: () => env.CLAUDE_MODEL || 'claude-opus-5-5', stream: streamClaude },
+  claude: { label: 'Claude', configured: () => !!env.ANTHROPIC_API_KEY, model: CLAUDE_MODEL, stream: streamClaude },
   grok: { label: 'Grok', configured: () => !!env.XAI_API_KEY, model: COMPAT.grok.model, stream: (s, m, sig) => streamCompat(COMPAT.grok, s, m, sig) },
 };
 
