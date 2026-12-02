@@ -1,0 +1,109 @@
+// 成长系统：经验、等级、发现记录、徽章（保存在 localStorage）
+import { LEVELS, RANKS, XP, CONTINENTS, OCEANS } from '../data/world.js';
+import { CITIES } from '../data/cities.js';
+import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
+
+const KEY = 'xingtu-progress-v1';
+const listeners = new Set();
+
+const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false });
+let state = load();
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && typeof s.xp === 'number') return { ...defaults(), ...s, settings: { ...defaults().settings, ...(s.settings || {}) } };
+  } catch (e) { /* ignore */ }
+  return defaults();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+
+export const BADGES = [
+  { id: 'continents', name: '七大洲收集者', icon: '🌍', desc: '发现全部七大洲', test: (f) => Object.keys(CONTINENTS).every(k => f['cont-' + k]) },
+  { id: 'oceans', name: '四大洋航海家', icon: '🌊', desc: '发现全部四大洋', test: (f) => ['PAC', 'ATL', 'IND', 'ARC'].every(k => f['ocean-' + k]) },
+  { id: 'southern', name: '隐藏的第五大洋', icon: '🦭', desc: '找到隐藏的南大洋', test: (f) => f['ocean-SOU'] },
+  { id: 'deserts', name: '沙漠探险家', icon: '🐪', desc: '发现所有沙漠', test: (f) => LANDFORMS.filter(l => l.type === 'desert').every(l => f[l.id]) },
+  { id: 'peaks', name: '世界之巅', icon: '🏔️', desc: '发现所有山峰、山脉和火山', test: (f) => LANDFORMS.filter(l => LANDFORM_TYPES[l.type].cat === 'mountain').every(l => f[l.id]) },
+  { id: 'water', name: '江河湖海', icon: '💧', desc: '发现所有河流、湖泊和瀑布', test: (f) => LANDFORMS.filter(l => LANDFORM_TYPES[l.type].cat === 'water').every(l => f[l.id]) },
+  { id: 'city10', name: '城市漫游者', icon: '🏙️', desc: '探访 10 座超级城市', test: (f) => CITIES.filter(c => f[c.id]).length >= 10 },
+  { id: 'cityAll', name: '环球都市通', icon: '🌆', desc: '探访全部 500 万人以上城市', test: (f) => CITIES.every(c => f[c.id]) },
+  { id: 'allCont', name: '六洲城市之旅', icon: '✈️', desc: '在六个有人定居的大洲各探访一座城市', test: (f) => ['AS', 'EU', 'AF', 'NA', 'SA', 'OC'].every(k => CITIES.some(c => c.cont === k && f[c.id])) },
+  { id: 'wonders', name: '奇观猎人', icon: '🧭', desc: '发现所有峡谷、奇石和海洋奇观', test: (f) => LANDFORMS.filter(l => ['wonder', 'sea'].includes(LANDFORM_TYPES[l.type].cat)).every(l => f[l.id]) },
+];
+
+export function levelOf(xp) {
+  let lv = 1;
+  for (let i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) lv = i + 1;
+  if (xp >= LEVELS[LEVELS.length - 1]) lv = LEVELS.length + Math.floor((xp - LEVELS[LEVELS.length - 1]) / 600);
+  return lv;
+}
+export function levelRange(lv) {
+  const lo = lv <= LEVELS.length ? LEVELS[lv - 1] : LEVELS[LEVELS.length - 1] + (lv - LEVELS.length) * 600;
+  const hi = lv < LEVELS.length ? LEVELS[lv] : lo + 600;
+  return [lo, hi];
+}
+export function rankOf(lv) {
+  let r = RANKS[0];
+  for (const x of RANKS) if (lv >= x[0]) r = x;
+  return { title: r[1], icon: r[2] };
+}
+
+export const progress = {
+  get state() { return state; },
+  get level() { return levelOf(state.xp); },
+  isFound(id) { return !!state.found[id]; },
+  foundCount(filter) { return Object.keys(state.found).filter(filter || (() => true)).length; },
+  onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  emit(evt) { listeners.forEach(fn => fn(evt)); },
+
+  addXP(amount, reason) {
+    const before = levelOf(state.xp);
+    state.xp += amount;
+    const after = levelOf(state.xp);
+    save();
+    this.emit({ type: 'xp', amount, reason });
+    if (after > before) this.emit({ type: 'levelup', level: after, rank: rankOf(after) });
+  },
+
+  // 记录一次发现；返回获得的经验（已发现过则为 0）
+  discover(id, kind) {
+    if (state.found[id]) return 0;
+    state.found[id] = Date.now();
+    const amount = XP[kind] || 10;
+    this.addXP(amount, 'discover');
+    this.emit({ type: 'discover', id, kind, amount });
+    this.checkBadges();
+    return amount;
+  },
+  deepRead(id) {
+    if (state.deep[id]) return 0;
+    state.deep[id] = 1;
+    this.addXP(XP.deepRead, 'deep');
+    return XP.deepRead;
+  },
+  checkBadges() {
+    for (const b of BADGES) {
+      if (!state.badges[b.id] && b.test(state.found)) {
+        state.badges[b.id] = Date.now();
+        save();
+        this.emit({ type: 'badge', badge: b });
+        this.addXP(XP.badge, 'badge');
+      }
+    }
+  },
+  setting(k, v) {
+    if (v === undefined) return state.settings[k];
+    state.settings[k] = v; save(); this.emit({ type: 'settings' });
+  },
+  flag(k, v) { if (v === undefined) return state[k]; state[k] = v; save(); },
+  reset() { state = defaults(); save(); this.emit({ type: 'reset' }); },
+};
+
+export function allItems() {
+  const items = [];
+  for (const [k, c] of Object.entries(CONTINENTS)) items.push({ id: 'cont-' + k, kind: 'continent', key: k, name: c.name, icon: c.icon, lon: c.label[0], lat: c.label[1] });
+  for (const [k, o] of Object.entries(OCEANS)) items.push({ id: 'ocean-' + k, kind: 'ocean', key: k, name: o.name, icon: o.icon, lon: o.label[0], lat: o.label[1], hidden: o.hidden });
+  for (const l of LANDFORMS) items.push({ ...l, icon: LANDFORM_TYPES[l.type].icon });
+  for (const c of CITIES) items.push({ ...c, icon: '🏙️' });
+  return items;
+}

@@ -1,0 +1,488 @@
+import * as THREE from 'three';
+import { HubScene } from './hub.js';
+import { EarthScene } from './earth.js';
+import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
+import { sfx, unlockAudio, setSound } from './audio.js';
+import { CONTINENTS, OCEANS, XP } from '../data/world.js';
+import { CITIES } from '../data/cities.js';
+import { LANDFORMS, LANDFORM_TYPES, LANDFORM_CATS } from '../data/landforms.js';
+
+const $ = (s) => document.querySelector(s);
+const DETECTIVE_LV = 2;
+
+// ---------- 渲染器 ----------
+const canvas = $('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const hub = new HubScene(renderer, { labelRoot: $('#hub-labels'), onSelect: selectBody });
+const earth = new EarthScene(renderer, { labelRoot: $('#earth-labels'), onPick: onEarthPick });
+let current = hub;
+let mode = 'title';
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  hub.resize(w, h);
+  earth.resize(w, h);
+  if (earth.built) earth.measure();
+}
+window.addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Timer();
+function loop() {
+  clock.update();
+  const dt = Math.min(0.12, clock.getDelta());
+  current.update(dt);
+  current.render();
+  requestAnimationFrame(loop);
+}
+loop();
+$('#hub-labels').style.display = 'block';
+
+// ---------- 工具 ----------
+function toast(msg, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + cls;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 2700);
+}
+const show = (el, on = true) => el.classList.toggle('hidden', !on);
+function fadeSwap(fn) {
+  const f = $('#fade');
+  f.classList.add('on');
+  setTimeout(() => { fn(); requestAnimationFrame(() => f.classList.remove('on')); }, 380);
+}
+const contName = (k) => CONTINENTS[k]?.name || '';
+
+// ---------- HUD ----------
+function updateHUD() {
+  const xp = progress.state.xp, lv = progress.level, [lo, hi] = levelRange(lv), r = rankOf(lv);
+  $('#lv').textContent = 'Lv' + lv;
+  $('#rank').textContent = r.title;
+  $('#rank-icon').textContent = r.icon;
+  $('#xpfill').style.width = Math.min(100, (xp - lo) / (hi - lo) * 100) + '%';
+  $('#xptext').textContent = `${xp - lo} / ${hi - lo} XP`;
+}
+updateHUD();
+
+const celebrateQueue = [];
+function celebrate(icon, title, text) {
+  celebrateQueue.push({ icon, title, text });
+  if (celebrateQueue.length === 1) showCelebrate();
+}
+function showCelebrate() {
+  const c = celebrateQueue[0];
+  if (!c) return;
+  $('#cel-icon').textContent = c.icon;
+  $('#cel-title').textContent = c.title;
+  $('#cel-text').innerHTML = c.text;
+  show($('#celebrate'));
+}
+$('#celebrate [data-close]').addEventListener('click', () => {
+  show($('#celebrate'), false);
+  celebrateQueue.shift();
+  setTimeout(showCelebrate, 200);
+});
+
+const UNLOCK_TEXT = {
+  [DETECTIVE_LV]: '🕵️ 解锁了 <b>地理侦探</b>！点击右上角的侦探按钮来挑战吧。',
+  4: '🌕 解锁了 <b>月球</b>！回到星际枢纽看看吧（月球模块建设中）。',
+  7: '🔴 解锁了 <b>火星</b>！（火星模块建设中）',
+  10: '🌌 解锁了 <b>银河系</b>！（银河系模块建设中）',
+};
+progress.onChange((e) => {
+  if (e.type === 'xp') {
+    updateHUD();
+    if (e.amount > 0) {
+      toast(`+${e.amount} XP`, 'xp');
+      $('#player').classList.remove('bump'); void $('#player').offsetWidth; $('#player').classList.add('bump');
+    }
+  }
+  if (e.type === 'levelup') {
+    sfx.levelup();
+    celebrate(e.rank.icon, `升级到 Lv${e.level}！`, `你现在是 <b>${e.rank.title}</b>。<br>${UNLOCK_TEXT[e.level] || '继续探索，收集更多图鉴印章吧！'}`);
+    hub.refresh();
+    updateDetectiveBtn();
+  }
+  if (e.type === 'badge') {
+    sfx.badge();
+    celebrate(e.badge.icon, `获得徽章：${e.badge.name}`, `${e.badge.desc}<br><b>+${XP.badge} XP</b>`);
+  }
+  if (e.type === 'discover') earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id));
+  if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); updateDetectiveBtn(); }
+});
+
+// ---------- 向导小星 ----------
+let bubbleTimer = 0;
+function say(text, ms = 7000) {
+  $('#guide-bubble').innerHTML = text;
+  clearTimeout(bubbleTimer);
+  if (ms) bubbleTimer = setTimeout(() => { $('#guide-bubble').innerHTML = ''; }, ms);
+}
+const EARTH_TIPS = [
+  '拖动可以旋转地球，滚轮或双指可以缩放。',
+  '点击带 <b style="color:#f5a400">✦</b> 的地标和城市，收集图鉴印章、获得经验！',
+  '直接点击大洲或大洋本身，也能认识它们哦。',
+  '左侧工具栏可以切换图层，试试 🎨 换成"自然风貌"！',
+  `升到 Lv${DETECTIVE_LV} 解锁 🕵️ 地理侦探，Lv4 解锁月球！`,
+];
+let tipIdx = 0;
+$('#guide-bot').addEventListener('click', () => {
+  sfx.click();
+  if (tipIdx < EARTH_TIPS.length) { say(EARTH_TIPS[tipIdx++]); return; }
+  const pool = [...LANDFORMS.map(l => l.short), ...Object.values(CONTINENTS).map(c => c.short), ...Object.values(OCEANS).filter(o => !o.hidden).map(o => o.short)];
+  say('💡 你知道吗？' + pool[Math.floor(Math.random() * pool.length)], 9000);
+});
+
+// ---------- 开始 ----------
+$('#btn-start').addEventListener('click', () => {
+  unlockAudio();
+  setSound(progress.setting('sound'));
+  sfx.open();
+  show($('#title'), false);
+  show($('#hud'));
+  enterHub(true);
+});
+
+function enterHub(first) {
+  mode = 'hub';
+  current = hub;
+  earth.exit();
+  hub.enter();
+  show($('#btn-home'), false);
+  show($('#btn-detective'), false);
+  show($('#layers'), false);
+  show($('#hub-tip'));
+  show($('#guide'));
+  closeCard();
+  stopDetective();
+  say(first ? '欢迎来到星际枢纽！我是向导<b>小星</b>。先从我们的家园——<b>地球</b>出发吧！' : '欢迎回来！想去哪颗星球？', 5000);
+}
+
+function selectBody(b) {
+  if (mode !== 'hub' || hub.zoom) return;
+  if (!b.unlocked) { sfx.wrong(); toast(`🔒 达到 Lv${b.unlock} 才能解锁${b.name}`); return; }
+  if (!b.ready) { sfx.click(); toast(`🚧 ${b.name}模块正在建设中，敬请期待！`); return; }
+  sfx.whoosh();
+  show($('#hub-tip'), false);
+  hub.zoomTo(b, () => fadeSwap(enterEarth));
+}
+
+function enterEarth() {
+  const doEnter = () => {
+    mode = 'earth';
+    hub.exit();
+    earth.enter();
+    current = earth;
+    show($('#loading'), false);
+    show($('#btn-home'));
+    show($('#btn-detective'));
+    show($('#layers'));
+    updateDetectiveBtn();
+    if (!progress.flag('tipsSeen')) { tipIdx = 1; say(EARTH_TIPS[0] + '<br>点我可以看更多提示 👆', 10000); progress.flag('tipsSeen', true); }
+    else say('继续你的地球探险吧！点我可以听小知识 💡', 6000);
+  };
+  if (!earth.built) {
+    show($('#loading'));
+    setTimeout(() => { earth.build(); resize(); doEnter(); }, 60);
+  } else doEnter();
+}
+$('#btn-home').addEventListener('click', () => { sfx.click(); fadeSwap(() => enterHub(false)); });
+
+// ---------- 图层 ----------
+document.querySelectorAll('#layers button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sfx.click();
+    const k = btn.dataset.layer;
+    if (k === 'style') {
+      const v = earth.layers.style === 'continent' ? 'natural' : 'continent';
+      show($('#loading'));
+      setTimeout(() => {
+        earth.setLayer('style', v);
+        show($('#loading'), false);
+        $('#style-name').textContent = v === 'continent' ? '大洲' : '自然';
+        toast(v === 'continent' ? '🗺️ 大洲着色模式' : '🌿 自然风貌模式');
+      }, 30);
+      return;
+    }
+    const v = !earth.layers[k];
+    btn.classList.toggle('on', v);
+    if (k === 'oceans') { show($('#loading')); setTimeout(() => { earth.setLayer(k, v); show($('#loading'), false); }, 30); }
+    else earth.setLayer(k, v);
+  });
+});
+
+// ---------- 信息卡片 ----------
+let cardItem = null, deepTimer = 0;
+function fmtLL(lat, lon) {
+  return `${lat >= 0 ? '北纬' : '南纬'} ${Math.abs(lat).toFixed(1)}° · ${lon >= 0 ? '东经' : '西经'} ${Math.abs(lon).toFixed(1)}°`;
+}
+function statsTable(rows) { return '<table>' + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('') + '</table>'; }
+function deepBlock(text) {
+  const open = progress.setting('depth') === 'detail' ? ' open' : '';
+  return `<details class="deep"${open}><summary>深入了解</summary><p>${text}</p></details>`;
+}
+function countIn(cont) {
+  const all = [...LANDFORMS.filter(l => l.cont === cont), ...CITIES.filter(c => c.cont === cont)];
+  return [all.filter(i => progress.isFound(i.id)).length, all.length];
+}
+
+function openCard(item, at = {}) {
+  cardItem = item;
+  const card = $('#card');
+  let icon, chip, title, en = '', body = '', kind = item.kind, chipColor = '#6c5ce7';
+  if (kind === 'continent') {
+    const c = CONTINENTS[item.key];
+    icon = c.icon; chip = '七大洲'; title = c.name; en = c.en; chipColor = '#e08a00';
+    const [f, t] = countIn(item.key);
+    body = `<p class="lead">${c.short}</p>${statsTable(c.stats)}${deepBlock(c.detail)}<div class="mini-quest">🧭 这个大洲上的地标与城市：已发现 <b>${f}</b> / ${t}</div>`;
+  } else if (kind === 'ocean') {
+    const o = OCEANS[item.key];
+    icon = o.icon; chip = o.hidden ? '隐藏发现' : '四大洋'; title = o.name; en = o.en; chipColor = '#1f8fd6';
+    let extra = '';
+    if (item.key === 'SOU' && at.parent && OCEANS[at.parent]) extra = `<div class="box geo"><h4>📍 你点击的位置</h4><p>按照"四大洋"划分，这里属于<b>${OCEANS[at.parent].name}</b>的南部。</p></div>`;
+    body = `<p class="lead">${o.short}</p>${statsTable(o.stats)}${extra}${deepBlock(o.detail)}`;
+  } else if (kind === 'landform') {
+    const t = LANDFORM_TYPES[item.type];
+    icon = t.icon; chip = t.label + ' · ' + contName(item.cont); title = item.name; chipColor = '#2e9e6a';
+    body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${deepBlock(item.detail)}<div class="mini-quest">📍 ${fmtLL(item.lat, item.lon)}</div>`;
+  } else if (kind === 'city') {
+    icon = item.m; chip = '超级城市 · ' + contName(item.cont); title = item.name; en = item.en; chipColor = '#e5487a';
+    body = `<div class="stat">👥 人口约 ${item.pop} 万（都市区估算）</div>
+      <div class="box geo"><h4>🧭 地理小知识</h4><p>${item.geo}</p></div>
+      <div class="box story"><h4>📖 城市小故事<small>（虚构剧情）</small></h4><p>${item.story}</p></div>
+      <div class="mini-quest">📍 ${fmtLL(item.lat, item.lon)}</div>`;
+  } else {
+    icon = '💧'; chip = '湖泊'; title = '内陆湖泊';
+    body = '<p class="lead">这里是一片内陆湖泊。试试点击附近的 💧 标志，认识世界著名的大湖！</p>';
+  }
+  $('#card-icon').textContent = icon;
+  $('#card-chip').textContent = chip;
+  $('#card-chip').style.background = chipColor;
+  $('#card-title').textContent = title;
+  $('#card-en').textContent = en;
+  $('#card-body').innerHTML = body;
+  $('#card-body').scrollTop = 0;
+  card.scrollTop = 0;
+  show($('#card-fly'), kind !== 'lake');
+
+  // 发现奖励
+  const stamp = $('#card-stamp');
+  const gained = item.id && kind !== 'lake' ? progress.discover(item.id, kind) : 0;
+  if (gained > 0) {
+    stamp.innerHTML = `新发现！<b>+${gained} XP</b>`;
+    show(stamp, false); void stamp.offsetWidth; show(stamp);
+    sfx.discover();
+  } else { show(stamp, false); sfx.open(); }
+
+  // 深入阅读奖励
+  clearTimeout(deepTimer);
+  const det = card.querySelector('details.deep');
+  if (det) {
+    const reward = () => { if (cardItem === item && progress.deepRead(item.id) > 0) toast('📖 认真阅读奖励'); };
+    det.addEventListener('toggle', () => { if (det.open) deepTimer = setTimeout(reward, 2500); });
+    if (det.open) deepTimer = setTimeout(reward, 6000);
+  }
+  card.classList.remove('hidden');
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  earth.select(item.id);
+}
+function closeCard() {
+  show($('#card'), false);
+  cardItem = null;
+  clearTimeout(deepTimer);
+  earth.select(null);
+}
+$('#card-close').addEventListener('click', () => { sfx.click(); closeCard(); });
+$('#card-fly').addEventListener('click', () => {
+  if (!cardItem) return;
+  sfx.whoosh();
+  const d = cardItem.kind === 'continent' || cardItem.kind === 'ocean' ? 2.6 : 1.6;
+  earth.flyTo(cardItem.lon, cardItem.lat, d);
+});
+
+function onEarthPick(item, at) {
+  if (quest) return handleQuestPick(item, at);
+  openCard(item, at);
+}
+
+// ---------- 地理侦探 ----------
+let quest = null, streak = 0;
+function updateDetectiveBtn() {
+  $('#btn-detective').style.opacity = progress.level >= DETECTIVE_LV ? 1 : 0.55;
+}
+$('#btn-detective').addEventListener('click', () => {
+  sfx.click();
+  if (progress.level < DETECTIVE_LV) { toast(`🔒 达到 Lv${DETECTIVE_LV} 解锁地理侦探`); return; }
+  if (quest) stopDetective(); else startDetective();
+});
+function startDetective() {
+  closeCard();
+  earth.setDetective(true);
+  document.body.classList.add('questing');
+  show($('#quest'));
+  say('侦探模式：标签都藏起来啦！根据题目在地球上找到目标吧。', 6000);
+  nextQuestion();
+}
+function stopDetective() {
+  if (!quest && $('#quest').classList.contains('hidden')) return;
+  quest = null;
+  earth.built && earth.setDetective(false);
+  document.body.classList.remove('questing');
+  show($('#quest'), false);
+}
+function nextQuestion() {
+  const pool = allItems().filter(i => !i.hidden && (i.kind !== 'city' || earth.layers.cities) && (i.kind !== 'landform' || earth.layers.landforms));
+  const fresh = pool.filter(i => !progress.isFound(i.id));
+  const src = fresh.length && Math.random() < 0.7 ? fresh : pool;
+  const target = src[Math.floor(Math.random() * src.length)];
+  quest = { target, tries: 0, hint: false, solved: false };
+  const how = target.kind === 'continent' ? '点击这个大洲' : target.kind === 'ocean' ? '点击这片大洋' : '点击它的标志';
+  $('#q-text').innerHTML = `找一找：<b>${target.name}</b> 在哪里？<br><small style="font-size:13px;color:#7a7f99">${how}</small>`;
+  $('#q-streak').textContent = `连对 ${streak}`;
+  show($('#q-hint'), false);
+  $('#q-skip').textContent = '换一题';
+  show($('#q-hintbtn'));
+  closeCard();
+}
+$('#q-hintbtn').addEventListener('click', () => {
+  if (!quest || quest.solved) return;
+  sfx.click();
+  quest.hint = true;
+  const t = quest.target;
+  let h;
+  if (t.kind === 'continent') h = CONTINENTS[t.key].short;
+  else if (t.kind === 'ocean') h = OCEANS[t.key].short;
+  else if (t.kind === 'city') h = `它在<b>${contName(t.cont)}</b>。${t.geo}`;
+  else h = `它在<b>${contName(t.cont)}</b>。${t.short}`;
+  $('#q-hint').innerHTML = '💡 ' + h;
+  show($('#q-hint'));
+  if (t.cont) { const c = CONTINENTS[t.cont]; earth.flyTo(c.label[0], c.label[1], 2.8); }
+});
+$('#q-skip').addEventListener('click', () => { sfx.click(); if (quest && !quest.solved) streak = 0; nextQuestion(); });
+$('#q-exit').addEventListener('click', () => { sfx.click(); stopDetective(); });
+
+function handleQuestPick(item, at) {
+  if (quest.solved) { openCard(item, at); return; }
+  const t = quest.target;
+  const ok = item.id === t.id || (t.kind === 'continent' && item.cont === t.key);
+  if (ok) {
+    quest.solved = true;
+    streak++;
+    const amount = quest.hint ? XP.detectiveHint : XP.detective;
+    sfx.discover();
+    toast(`🎯 答对啦！${streak >= 3 ? '连对 ' + streak + ' 题！' : ''}`);
+    progress.addXP(amount + (streak >= 3 ? 5 : 0), 'detective');
+    if (streak > (progress.flag('detectiveBest') || 0)) progress.flag('detectiveBest', streak);
+    $('#q-text').innerHTML = `✅ 找到了 <b>${t.name}</b>！`;
+    $('#q-streak').textContent = `连对 ${streak}`;
+    $('#q-skip').textContent = '下一题 ▶';
+    show($('#q-hintbtn'), false);
+    earth.flyTo(t.lon, t.lat, t.kind === 'continent' || t.kind === 'ocean' ? 2.6 : 1.8);
+    openCard(earth.items.get(t.id)?.item || t);
+  } else {
+    quest.tries++;
+    sfx.wrong();
+    const q = $('#quest'); q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake');
+    toast(`这里是「${item.name}」，再找找看！`);
+    if (quest.tries >= 3) {
+      quest.solved = true; streak = 0;
+      $('#q-text').innerHTML = `答案在这里：<b>${t.name}</b> 📍`;
+      $('#q-skip').textContent = '下一题 ▶';
+      show($('#q-hintbtn'), false);
+      earth.flyTo(t.lon, t.lat, t.kind === 'continent' || t.kind === 'ocean' ? 2.6 : 1.8);
+      earth.select(t.id);
+    }
+  }
+}
+
+// ---------- 图鉴 ----------
+let ppTab = 'overview';
+function stampCell(item) {
+  const yes = progress.isFound(item.id);
+  const name = item.hidden && !yes ? '？？？' : item.name;
+  return `<div class="stampcell ${yes ? 'yes' : 'no'}" data-id="${item.id}"><span class="e">${item.hidden && !yes ? '❔' : item.icon}</span><span class="n">${name}</span>${item.sub ? `<span class="d">${item.sub}</span>` : ''}</div>`;
+}
+function renderPassport() {
+  const items = allItems();
+  const f = (k) => items.filter(i => i.kind === k);
+  const cnt = (arr) => `${arr.filter(i => progress.isFound(i.id)).length}/${arr.length}`;
+  $('#pp-summary').innerHTML = [
+    `🌍 大洲 ${cnt(f('continent'))}`, `🌊 大洋 ${cnt(f('ocean').filter(o => !o.hidden))}`,
+    `⛰️ 地貌 ${cnt(f('landform'))}`, `🏙️ 城市 ${cnt(f('city'))}`,
+    `🏅 徽章 ${Object.keys(progress.state.badges).length}/${BADGES.length}`,
+    `🕵️ 侦探最高连对 ${progress.flag('detectiveBest') || 0}`,
+  ].map(s => `<span class="pill">${s}</span>`).join('');
+  const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市']];
+  $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" class="${ppTab === k ? 'on' : ''}">${n}</button>`).join('');
+  let html = '';
+  if (ppTab === 'overview') {
+    html = BADGES.map(b => {
+      const yes = !!progress.state.badges[b.id];
+      return `<div class="stampcell badge ${yes ? 'yes' : 'no'}"><span class="e">${b.icon}</span><span class="n">${b.name}</span><span class="d">${b.desc}</span></div>`;
+    }).join('');
+  } else if (ppTab === 'world') {
+    html = '<div class="pp-section">七大洲</div>' + f('continent').map(stampCell).join('') +
+      '<div class="pp-section">四大洋（+1 个隐藏发现）</div>' + f('ocean').map(stampCell).join('');
+  } else if (ppTab === 'land') {
+    for (const [cat, label] of Object.entries(LANDFORM_CATS)) {
+      const arr = f('landform').filter(l => LANDFORM_TYPES[l.type].cat === cat).map(l => ({ ...l, sub: contName(l.cont) }));
+      html += `<div class="pp-section">${label} · ${cnt(arr)}</div>` + arr.map(stampCell).join('');
+    }
+  } else {
+    for (const k of ['AS', 'EU', 'AF', 'NA', 'SA', 'OC']) {
+      const arr = f('city').filter(c => c.cont === k).sort((a, b) => b.pop - a.pop).map(c => ({ ...c, icon: c.m, sub: `约${c.pop}万` }));
+      html += `<div class="pp-section">${contName(k)} · ${cnt(arr)}</div>` + arr.map(stampCell).join('');
+    }
+  }
+  $('#pp-grid').innerHTML = html;
+}
+$('#btn-passport').addEventListener('click', () => { sfx.open(); renderPassport(); show($('#passport')); });
+$('#pp-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sfx.click(); ppTab = b.dataset.tab; renderPassport(); } });
+$('#pp-grid').addEventListener('click', (e) => {
+  const cell = e.target.closest('.stampcell[data-id]');
+  if (!cell || mode !== 'earth') { if (cell && mode === 'hub') toast('先进入地球，再从图鉴飞过去吧！'); return; }
+  const entry = earth.items.get(cell.dataset.id);
+  if (!entry || (entry.item.hidden && !progress.isFound(entry.item.id))) return;
+  show($('#passport'), false);
+  if (quest) stopDetective();
+  const big = entry.item.kind === 'continent' || entry.item.kind === 'ocean';
+  earth.flyTo(entry.item.lon, entry.item.lat, big ? 2.6 : 1.7);
+  sfx.whoosh();
+  if (progress.isFound(entry.item.id)) openCard(entry.item);
+  else { closeCard(); earth.select(entry.item.id); say(`<b>${entry.item.name}</b> 就在这里！点击它来收集印章吧。`); }
+});
+
+// ---------- 设置 ----------
+function renderSettings() {
+  document.querySelectorAll('#set-depth button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.setting('depth')));
+  document.querySelectorAll('#set-sound button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === progress.setting('sound')));
+}
+$('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); show($('#settings')); });
+$('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
+$('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
+let resetArmed = 0;
+$('#set-reset').addEventListener('click', () => {
+  const b = $('#set-reset');
+  if (!resetArmed) {
+    b.textContent = '再点一次确认（经验、图鉴、徽章将清空）';
+    resetArmed = setTimeout(() => { resetArmed = 0; b.textContent = '重置全部进度'; }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = 0;
+  b.textContent = '重置全部进度';
+  progress.reset(); renderSettings(); toast('进度已重置');
+});
+document.querySelectorAll('.modal [data-close]').forEach(b => {
+  if (b.closest('#celebrate')) return;
+  b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
+});
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'celebrate') show(m, false); }));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); } });
+
+// 调试/测试入口
+window.__game = { progress, earth, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]) };

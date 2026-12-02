@@ -1,0 +1,62 @@
+// 由游戏数据生成小星知识库：每条事实带来源、审核状态、风险等级
+// 用法：node tools/build-knowledge.mjs
+import { writeFileSync } from 'fs';
+import { CITIES } from '../data/cities.js';
+import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
+import { CONTINENTS, OCEANS } from '../data/world.js';
+
+const SRC_TEXTBOOK = '中国中小学地理教材常用数据（待逐条补充出处）';
+const SRC_PUBLIC = '公开资料整理（待逐条补充出处）';
+const facts = [];
+let n = 0;
+// 风险分级：含数字 / "之最" / 有争议说法 → 高风险，需专家优先审核
+function risk(text) {
+  if (/另一说|一说|争议/.test(text)) return 'high';
+  if (/\d/.test(text) || /最|第一|第二|第三|唯一/.test(text)) return 'high';
+  return 'medium';
+}
+function add(entity, topic, text, { source = SRC_PUBLIC, fiction = false } = {}) {
+  text = text.trim();
+  if (!text) return;
+  facts.push({
+    id: 'f' + String(++n).padStart(4, '0'),
+    entity: entity.id, name: entity.name, kind: entity.kind, topic, text,
+    source: fiction ? '游戏原创（虚构剧情）' : source,
+    status: fiction ? 'fiction' : 'ai-draft',   // ai-draft → ai-checked → expert-verified
+    risk: fiction ? 'none' : risk(text),
+  });
+}
+const sentences = (s) => s.split(/(?<=。)/).map(x => x.trim()).filter(Boolean);
+const ll = (lat, lon) => `${lat >= 0 ? '北纬' : '南纬'}${Math.abs(lat).toFixed(1)}度、${lon >= 0 ? '东经' : '西经'}${Math.abs(lon).toFixed(1)}度`;
+
+for (const [k, c] of Object.entries(CONTINENTS)) {
+  const e = { id: 'cont-' + k, name: c.name, kind: 'continent' };
+  add(e, '概况', `${c.name}（${c.en}）是七大洲之一。${c.short}`, { source: SRC_TEXTBOOK });
+  for (const [a, b] of c.stats) add(e, a, `${c.name}的${a}：${b}。`, { source: SRC_TEXTBOOK });
+  sentences(c.detail).forEach(s => add(e, '详解', `${c.name}：${s}`, { source: SRC_TEXTBOOK }));
+}
+for (const [k, o] of Object.entries(OCEANS)) {
+  const e = { id: 'ocean-' + k, name: o.name, kind: 'ocean' };
+  add(e, '概况', `${o.name}（${o.en}）：${o.short}`, { source: SRC_TEXTBOOK });
+  for (const [a, b] of o.stats) add(e, a, `${o.name}的${a}：${b}。`, { source: SRC_TEXTBOOK });
+  sentences(o.detail).forEach(s => add(e, '详解', `${o.name}：${s}`, { source: SRC_TEXTBOOK }));
+}
+for (const l of LANDFORMS) {
+  const e = { id: l.id, name: l.name, kind: 'landform' };
+  const t = LANDFORM_TYPES[l.type].label, cont = CONTINENTS[l.cont].name;
+  add(e, '位置', `${l.name}是一处${t}地貌，位于${cont}，大约在${ll(l.lat, l.lon)}。`);
+  add(e, '关键数据', `${l.name}的关键数据：${l.stat}。`, { source: SRC_TEXTBOOK });
+  add(e, '简介', `${l.name}：${l.short}`);
+  sentences(l.detail).forEach(s => add(e, '详解', `${l.name}：${s}`));
+}
+for (const c of CITIES) {
+  const e = { id: c.id, name: c.name, kind: 'city' };
+  const cont = CONTINENTS[c.cont].name;
+  add(e, '位置', `${c.name}（${c.en}）位于${cont}，大约在${ll(c.lat, c.lon)}。`);
+  add(e, '人口', `${c.name}都市区人口约${c.pop}万（不同统计口径差异较大，为近似值）。`);
+  add(e, '地理', `${c.name}：${c.geo}`);
+  add(e, '城市故事', `${c.name}的游戏城市故事（虚构）：${c.story}`, { fiction: true });
+}
+const stat = facts.reduce((m, f) => (m[f.risk] = (m[f.risk] || 0) + 1, m), {});
+writeFileSync(new URL('../data/knowledge.json', import.meta.url), JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
+console.log('facts', facts.length, stat);

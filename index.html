@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140c3a" />
+  <title>星图旅人 · 宇宙地理探索</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="hub-labels" class="label-root"></div>
+  <div id="earth-labels" class="label-root"></div>
+
+  <!-- 开始画面 -->
+  <section id="title" class="screen">
+    <div class="title-card">
+      <div class="logo-orbit"><span>🪐</span></div>
+      <h1>星图旅人</h1>
+      <p class="sub">从一颗地球仪出发，飞向月球、火星和银河系</p>
+      <button id="btn-start" class="btn btn-big">🚀 开始探索</button>
+      <p class="hint">支持电脑与手机 · 拖动旋转 · 滚轮或双指缩放</p>
+    </div>
+  </section>
+
+  <!-- 顶部 HUD -->
+  <header id="hud" class="hidden">
+    <button id="btn-home" class="btn btn-icon hidden" title="返回星际枢纽">🛰️<span class="lbl-txt">枢纽</span></button>
+    <div id="player" class="player">
+      <div class="avatar" id="rank-icon">🔭</div>
+      <div class="pinfo">
+        <div class="pline"><b id="lv">Lv1</b><span id="rank">见习观测员</span></div>
+        <div class="xpbar"><i id="xpfill"></i><em id="xptext">0 / 40</em></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button id="btn-detective" class="btn btn-icon hidden" title="地理侦探">🕵️<span class="lbl-txt">侦探</span></button>
+      <button id="btn-passport" class="btn btn-icon" title="探险图鉴">📔<span class="lbl-txt">图鉴</span></button>
+      <button id="btn-settings" class="btn btn-icon" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 枢纽提示 -->
+  <div id="hub-tip" class="hub-tip hidden">点击一颗星球，开始你的旅程</div>
+
+  <!-- 图层工具栏 -->
+  <nav id="layers" class="hidden">
+    <button data-layer="style" class="on" title="切换地图风格"><span>🎨</span><em id="style-name">大洲</em></button>
+    <button data-layer="oceans" class="on"><span>🌊</span><em>大洋</em></button>
+    <button data-layer="landforms" class="on"><span>⛰️</span><em>地貌</em></button>
+    <button data-layer="cities" class="on"><span>🏙️</span><em>城市</em></button>
+    <button data-layer="labels" class="on"><span>🏷️</span><em>标签</em></button>
+    <button data-layer="clouds" class="on"><span>☁️</span><em>云层</em></button>
+    <button data-layer="grid"><span>🧭</span><em>经纬线</em></button>
+  </nav>
+
+  <!-- 信息卡片 -->
+  <aside id="card" class="card hidden">
+    <button class="card-close" id="card-close">✕</button>
+    <div class="card-head">
+      <div class="card-icon" id="card-icon">🌍</div>
+      <div>
+        <div class="chip" id="card-chip">大洲</div>
+        <h2 id="card-title">亚洲</h2>
+        <div class="card-en" id="card-en">Asia</div>
+      </div>
+    </div>
+    <div id="card-stamp" class="stamp hidden">新发现！<b>+20 XP</b></div>
+    <div class="card-body" id="card-body"></div>
+    <div class="card-actions">
+      <button class="btn btn-small" id="card-fly">📍 飞过去</button>
+    </div>
+  </aside>
+
+  <!-- 侦探任务条 -->
+  <div id="quest" class="quest hidden">
+    <div class="q-top"><span class="q-badge">🕵️ 地理侦探</span><span id="q-streak">连对 0</span></div>
+    <div class="q-text" id="q-text">找一找：撒哈拉沙漠在哪里？</div>
+    <div class="q-hint hidden" id="q-hint"></div>
+    <div class="q-actions">
+      <button class="btn btn-small" id="q-hintbtn">💡 提示</button>
+      <button class="btn btn-small btn-ghost" id="q-skip">换一题</button>
+      <button class="btn btn-small btn-ghost" id="q-exit">退出</button>
+    </div>
+  </div>
+
+  <!-- 向导小星 -->
+  <div id="guide" class="guide hidden">
+    <div class="bot" id="guide-bot">🤖</div>
+    <div class="bubble" id="guide-bubble"></div>
+  </div>
+
+  <!-- 图鉴 -->
+  <div id="passport" class="modal hidden">
+    <div class="modal-box wide">
+      <button class="card-close" data-close>✕</button>
+      <h2>📔 探险图鉴</h2>
+      <div class="pp-summary" id="pp-summary"></div>
+      <div class="tabs" id="pp-tabs"></div>
+      <div class="pp-grid" id="pp-grid"></div>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div id="settings" class="modal hidden">
+    <div class="modal-box">
+      <button class="card-close" data-close>✕</button>
+      <h2>⚙️ 设置</h2>
+      <div class="set-row"><span>内容深度</span>
+        <div class="seg" id="set-depth"><button data-v="short">简明（适合小朋友）</button><button data-v="detail">详细（适合大朋友）</button></div>
+      </div>
+      <div class="set-row"><span>音效</span>
+        <div class="seg" id="set-sound"><button data-v="on">开</button><button data-v="off">关</button></div>
+      </div>
+      <div class="set-row"><span>进度</span><button class="btn btn-small btn-danger" id="set-reset">重置全部进度</button></div>
+      <p class="fineprint">本作品为科普原型。地图为卡通示意，大洲轮廓基于 Natural Earth 公共数据，不表示国界；城市人口为都市区近似值；城市故事为虚构内容。</p>
+    </div>
+  </div>
+
+  <!-- 升级 / 徽章 弹窗 -->
+  <div id="celebrate" class="modal hidden">
+    <div class="modal-box celebrate">
+      <div class="burst" id="cel-icon">🎉</div>
+      <h2 id="cel-title">升级啦！</h2>
+      <p id="cel-text"></p>
+      <button class="btn" data-close>太棒了！</button>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="loading" class="loading hidden"><div class="spinner">🌍</div><p>正在绘制地球……</p></div>
+  <div id="fade" class="fade"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
