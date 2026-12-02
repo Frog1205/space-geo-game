@@ -1,0 +1,91 @@
+// 小星大模型供应商适配层：DeepSeek、Kimi、Claude、Grok + 模拟供应商
+// 每个供应商都实现 stream(system, messages, signal)，以异步生成器的形式逐段返回文本。
+import Anthropic from '@anthropic-ai/sdk';
+
+const env = process.env;
+
+// DeepSeek、Kimi、Grok 都提供 OpenAI 兼容的 Chat Completions 接口
+const COMPAT = {
+  deepseek: {
+    label: 'DeepSeek', keyEnv: 'DEEPSEEK_API_KEY',
+    base: () => env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com',
+    model: () => env.DEEPSEEK_MODEL || 'deepseek-chat',
+  },
+  kimi: {
+    label: 'Kimi', keyEnv: 'MOONSHOT_API_KEY',
+    base: () => env.KIMI_BASE_URL || 'https://api.moonshot.cn/v1',
+    model: () => env.KIMI_MODEL || 'kimi-k2-turbo-preview',
+  },
+  grok: {
+    label: 'Grok', keyEnv: 'XAI_API_KEY',
+    base: () => env.GROK_BASE_URL || 'https://api.x.ai/v1',
+    model: () => env.GROK_MODEL || 'grok-4',
+  },
+};
+
+async function* streamCompat(cfg, system, messages, signal) {
+  const res = await fetch(`${cfg.base()}/chat/completions`, {
+    method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env[cfg.keyEnv]}` },
+    body: JSON.stringify({ model: cfg.model(), stream: true, max_tokens: 1024, messages: [{ role: 'system', content: system }, ...messages] }),
+  });
+  if (!res.ok || !res.body) {
+    const detail = (await res.text().catch(() => '')).slice(0, 200);
+    throw new Error(`${cfg.label} HTTP ${res.status} ${detail}`);
+  }
+  const decoder = new TextDecoder();
+  let buf = '';
+  for await (const chunk of res.body) {
+    buf += decoder.decode(chunk, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') return;
+      try {
+        const delta = JSON.parse(data).choices?.[0]?.delta?.content;
+        if (delta) yield delta;
+      } catch { /* 忽略无法解析的心跳行 */ }
+    }
+  }
+}
+
+// Claude：使用 Anthropic 官方 SDK，开启服务端拒答回退
+let anthropic = null;
+async function* streamClaude(system, messages, signal) {
+  anthropic ||= new Anthropic(); // 从 ANTHROPIC_API_KEY 读取凭据
+  const stream = anthropic.beta.messages.stream({
+    model: env.CLAUDE_MODEL || 'claude-opus-5-5',
+    max_tokens: 4096, // 回答被系统提示限制在 150 字以内，这里留足余量
+    system,
+    messages,
+    output_config: { effort: env.CLAUDE_EFFORT || 'low' }, // 聊天场景用 low，降低延迟和成本
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+  }, { signal });
+  for await (const event of stream) {
+    if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') yield event.delta.text;
+  }
+  const final = await stream.finalMessage();
+  if (final.stop_reason === 'refusal') yield '\n这个问题小星不能回答，换个地理问题考考我吧！\n【来源 无】';
+}
+
+export const PROVIDERS = {
+  deepseek: { label: 'DeepSeek', configured: () => !!env.DEEPSEEK_API_KEY, model: COMPAT.deepseek.model, stream: (s, m, sig) => streamCompat(COMPAT.deepseek, s, m, sig) },
+  kimi: { label: 'Kimi', configured: () => !!env.MOONSHOT_API_KEY, model: COMPAT.kimi.model, stream: (s, m, sig) => streamCompat(COMPAT.kimi, s, m, sig) },
+  claude: { label: 'Claude', configured: () => !!env.ANTHROPIC_API_KEY, model: () => env.CLAUDE_MODEL || 'claude-opus-5-5', stream: streamClaude },
+  grok: { label: 'Grok', configured: () => !!env.XAI_API_KEY, model: COMPAT.grok.model, stream: (s, m, sig) => streamCompat(COMPAT.grok, s, m, sig) },
+};
+
+// 供应商优先级：请求指定的 → XIAOXING_PROVIDERS 环境变量顺序 → 默认顺序；只保留已配置 Key 的
+export function providerChain(requested) {
+  const order = (env.XIAOXING_PROVIDERS || 'deepseek,kimi,claude,grok').split(',').map(s => s.trim()).filter(Boolean);
+  if (requested && PROVIDERS[requested]) order.unshift(requested);
+  return [...new Set(order)].filter(id => PROVIDERS[id]?.configured());
+}
+
+export function providerStatus() {
+  return Object.entries(PROVIDERS).map(([id, p]) => ({ id, label: p.label, model: p.model(), configured: p.configured() }));
+}

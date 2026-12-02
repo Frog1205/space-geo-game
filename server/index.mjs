@@ -1,0 +1,104 @@
+// 小星服务端：托管游戏静态文件 + 提供 /api/xiaoxing 接口（API Key 只保存在服务端）
+// 启动：cd server && npm install && node index.mjs   （默认端口 8787，可用 PORT 修改）
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { KnowledgeBase } from '../js/knowledge.js';
+import { SYSTEM_PROMPT, checkInput, buildUserContent, cleanHistory, mockAnswer } from '../js/xiaoxing-core.js';
+import { PROVIDERS, providerChain, providerStatus } from './providers.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(here, '..');
+const PORT = Number(process.env.PORT || 8787);
+const kb = new KnowledgeBase(JSON.parse(await readFile(path.join(ROOT, 'data/knowledge.json'), 'utf8')).facts);
+
+// 简单的按 IP 限流：每 10 分钟最多 RATE_LIMIT 次提问
+const RATE_LIMIT = Number(process.env.RATE_LIMIT || 30);
+const hitsByIp = new Map();
+function allow(ip) {
+  const now = Date.now(), list = (hitsByIp.get(ip) || []).filter(t => now - t < 600_000);
+  if (list.length >= RATE_LIMIT) return false;
+  list.push(now); hitsByIp.set(ip, list);
+  return true;
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const PUBLIC_DIRS = ['index.html', 'css/', 'js/', 'lib/', 'data/', 'assets/'];
+
+async function serveStatic(req, res) {
+  let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+  const file = path.resolve(ROOT, rel);
+  if (!file.startsWith(ROOT + path.sep) || !PUBLIC_DIRS.some(p => rel === p || rel.startsWith(p))) { res.writeHead(404).end('Not found'); return; }
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }).end(body);
+  } catch { res.writeHead(404).end('Not found'); }
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0, data = '';
+    req.on('data', c => { size += c.length; if (size > 32_000) { reject(new Error('too large')); req.destroy(); } else data += c; });
+    req.on('end', () => { try { resolve(JSON.parse(data || '{}')); } catch (e) { reject(e); } });
+  });
+}
+
+async function chat(req, res) {
+  let body;
+  try { body = await readJson(req); } catch { res.writeHead(400).end('bad request'); return; }
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+  const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  const ip = req.socket.remoteAddress || '?';
+  const question = String(body.question || '').trim();
+  const profile = { type: ['kid', 'adult', 'senior'].includes(body.profile?.type) ? body.profile.type : 'adult', found: (body.profile?.found || []).map(String).slice(-12), weak: (body.profile?.weak || []).map(String).slice(-6) };
+
+  const finish = (text, provider) => { send('token', { text }); send('done', { provider }); res.end(); };
+  if (!allow(ip)) return finish('小星有点累啦，休息几分钟再来问我吧！\n【来源 无】', 'limit');
+  const check = checkInput(question);
+  if (!check.ok) return finish(`${check.reply}\n【来源 无】`, 'guard');
+
+  const result = kb.search(question, 6);
+  send('meta', { facts: result.hits.map(h => ({ id: h.f.id, name: h.f.name, entity: h.f.entity, status: h.f.status })) });
+  const messages = [...cleanHistory(body.history), { role: 'user', content: buildUserContent(question, result.hits, profile) }];
+
+  const abort = new AbortController();
+  res.on('close', () => abort.abort());
+  for (const id of providerChain(body.provider)) {
+    let started = false;
+    try {
+      for await (const text of PROVIDERS[id].stream(SYSTEM_PROMPT, messages, abort.signal)) {
+        started = true;
+        send('token', { text });
+      }
+      send('done', { provider: id, model: PROVIDERS[id].model() });
+      return res.end();
+    } catch (err) {
+      console.error(`[xiaoxing] ${id} 失败：${err?.status || ''} ${err?.message?.slice(0, 160)}`);
+      if (abort.signal.aborted) return res.end();
+      if (started) { send('token', { text: '\n（网络有点不稳定，回答被打断了，请再问一次）' }); send('done', { provider: id, partial: true }); return res.end(); }
+      // 还没输出任何内容：自动切换到下一个供应商
+    }
+  }
+  finish(mockAnswer(question, result, profile), 'mock');
+}
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  try {
+    if (url.pathname === '/api/xiaoxing/providers' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify({ providers: providerStatus(), chain: providerChain() }));
+    } else if (url.pathname === '/api/xiaoxing/chat' && req.method === 'POST') {
+      await chat(req, res);
+    } else if (req.method === 'GET') {
+      await serveStatic(req, res);
+    } else res.writeHead(405).end();
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) res.writeHead(500).end('server error'); else res.end();
+  }
+}).listen(PORT, () => {
+  const chain = providerChain();
+  console.log(`星图旅人服务已启动：http://localhost:${PORT}`);
+  console.log(`小星供应商顺序：${chain.length ? chain.join(' → ') + ' → 模拟' : '未配置任何 API Key，使用模拟模式'}`);
+});

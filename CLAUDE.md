@@ -13,6 +13,13 @@
 - 重新烘焙贴图（修改了 `js/texture.js` 的绘制逻辑后）：先启动服务器，再运行 `node tools/bake-textures.cjs`
 - 浏览器测试：系统已预装 Playwright 和 Chromium；WebGL 需要加启动参数 `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`。调试入口是 `window.__game`（包含 progress、earth、hub、openCard、enterEarth）。
 
+## 小星 AI 服务
+- 启动（带 AI）：`cd server && npm install && node index.mjs` → http://localhost:8787（同时托管游戏页面）
+- API Key 写在环境变量里（参考 `server/.env.example`）；支持 DeepSeek、Kimi、Claude、Grok，按 `XIAOXING_PROVIDERS` 的顺序自动切换，全部失败或都没配置时用模拟模式
+- 前端调用：`import { askXiaoxing } from './js/xiaoxing-client.js'`；连不上服务端时自动改用本地知识库（离线模式）
+- 共用逻辑：`js/xiaoxing-core.js`（系统提示词、安全检查、上下文拼接、模拟作答）
+- 端到端评测（会产生费用）：`node tools/eval-llm.mjs [供应商] [题数]`
+
 ## 架构
 - 纯前端 ES 模块 + Three.js r187（`lib/`），通过 importmap 引入，无需构建工具。
 - `js/main.js` 界面与流程 · `js/earth.js` 地球场景 · `js/hub.js` 星际枢纽 · `js/texture.js` 程序化贴图 · `js/models.js` 卡通模型 · `js/progress.js` 成长系统 · `js/knowledge.js` 小星知识检索
