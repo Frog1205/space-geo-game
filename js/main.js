@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { HubScene } from './hub.js';
 import { EarthScene } from './earth.js';
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
+import { initChat } from './xiaoxing-chat.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -137,6 +138,9 @@ $('#guide-bot').addEventListener('click', () => {
   const pool = [...LANDFORMS.map(l => l.short), ...Object.values(CONTINENTS).map(c => c.short), ...Object.values(OCEANS).filter(o => !o.hidden).map(o => o.short)];
   say('💡 你知道吗？' + pool[Math.floor(Math.random() * pool.length)], 9000);
 });
+
+const chat = initChat({ progress, onOpen: () => sfx.click() });
+$('#guide-chat').addEventListener('click', () => chat.toggle());
 
 // ---------- 开始 ----------
 $('#btn-start').addEventListener('click', () => {

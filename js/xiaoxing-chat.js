@@ -1,0 +1,57 @@
+// 小星聊天面板：PC 为右下角面板，手机为全屏抽屉。只调用 askXiaoxing。
+import { askXiaoxing } from './xiaoxing-client.js';
+
+const PRESETS = ['地球有多大？', '为什么会有四季？', '太平洋为什么叫太平洋？', '赤道在哪里？'];
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export function initChat({ progress, onOpen = () => {} }) {
+  const panel = document.getElementById('chat');
+  const log = panel.querySelector('.chat-log');
+  const input = panel.querySelector('input');
+  const form = panel.querySelector('form');
+  const presets = panel.querySelector('.chat-presets');
+  const history = [];
+  let busy = false;
+
+  presets.innerHTML = PRESETS.map(q => `<button type="button" class="qchip">${esc(q)}</button>`).join('');
+  presets.addEventListener('click', (e) => { if (e.target.classList.contains('qchip')) send(e.target.textContent); });
+  panel.querySelector('[data-chat-close]').addEventListener('click', close);
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
+
+  function add(role, html) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + role; d.innerHTML = html;
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+    return d;
+  }
+  function open() {
+    panel.classList.remove('hidden'); onOpen();
+    if (!log.children.length) add('bot', '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
+    setTimeout(() => input.focus(), 50);
+  }
+  function close() { panel.classList.add('hidden'); }
+
+  async function send(q) {
+    q = (q || '').trim().slice(0, 200);
+    if (!q || busy) return;
+    busy = true; input.value = ''; presets.classList.add('hidden');
+    add('user', esc(q));
+    const bubble = add('bot', '<span class="dots">小星思考中…</span>');
+    let got = false;
+    try {
+      const r = await askXiaoxing({
+        question: q, history: history.slice(-6),
+        profile: { found: Object.keys(progress.state.found).slice(-30) },
+        onToken: () => {},
+      });
+      got = true;
+      history.push({ role: 'user', content: q }, { role: 'assistant', content: r.body });
+      const src = r.sources.length ? `<div class="src">📚 知识来源：${r.sources.map(esc).join('、')}</div>` : '';
+      bubble.innerHTML = esc(r.body).replace(/\n/g, '<br>') + src;
+    } catch {
+      if (!got) bubble.textContent = '哎呀，小星刚才走神了，再问一次好吗？';
+    }
+    busy = false; log.scrollTop = log.scrollHeight;
+  }
+  return { open, close, toggle: () => panel.classList.contains('hidden') ? open() : close() };
+}
