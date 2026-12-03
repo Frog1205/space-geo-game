@@ -25,6 +25,7 @@ const DETECTIVE_LV = 2;
 // ---------- 渲染器 ----------
 const canvas = $('#stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); window.__bootFallback && window.__bootFallback('webgl', '图形上下文丢失'); });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 

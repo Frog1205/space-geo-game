@@ -12,6 +12,20 @@
 </head>
 <body>
   <canvas id="stage"></canvas>
+
+  <!-- 兜底页：浏览器不支持 WebGL 或加载失败时显示（由 js/boot.js 控制） -->
+  <section id="fallback" class="screen hidden" role="alert">
+    <div class="title-card">
+      <div class="logo-orbit"><span>🛰️</span></div>
+      <h2 id="fb-title">星星暂时连不上啦</h2>
+      <p class="sub" id="fb-msg"></p>
+      <div class="fb-actions">
+        <button class="btn btn-big" id="fb-retry">🔄 再试一次</button>
+        <button class="btn" id="fb-chat">💬 先问问小星</button>
+      </div>
+      <p class="hint" id="fb-hint"></p>
+    </div>
+  </section>
   <div id="hub-labels" class="label-root"></div>
   <div id="earth-labels" class="label-root"></div>
   <div id="moon-labels" class="label-root"></div>
@@ -199,6 +213,6 @@
   <div id="loading" class="loading hidden"><div class="spinner">🌍</div><p>正在绘制地球……</p></div>
   <div id="fade" class="fade"></div>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/boot.js"></script>
 </body>
 </html>

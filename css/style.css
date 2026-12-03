@@ -369,3 +369,8 @@ body.age-senior .mastery-row { font-size: 18px; }
 @media (max-width: 720px) {
   body:has(.qline:not(.hidden)) .card { max-height: 40%; }
 }
+
+/* 兜底页 */
+#fallback { z-index: 60; }
+#fallback h2 { font-size: clamp(26px, 6vw, 40px); margin: 6px 0; color: var(--sun); }
+.fb-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
