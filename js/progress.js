@@ -7,7 +7,7 @@ import { isYesterday } from './daily.js';
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
 
-const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {}, crafted: {}, daily: null, streak: { n: 0, last: '', best: 0 } });
+const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {}, crafted: {}, quests: {}, questActive: '', daily: null, streak: { n: 0, last: '', best: 0 } });
 let state = load();
 
 function load() {
@@ -103,6 +103,29 @@ export const progress = {
     this.addXP(XP.craft, 'craft');
     this.emit({ type: 'craft', id: productId });
     return XP.craft;
+  },
+  // ---- 城市任务（故事线）----
+  // quests[cityId] = { step: 已到达的步数 0–3, done }；到达第 1 步 = 在该城市开始任务
+  questState(cityId) { return (state.quests || {})[cityId] || { step: 0, done: false }; },
+  questStart(cityId) {
+    if (!state.quests) state.quests = {};
+    if (!state.quests[cityId]) state.quests[cityId] = { step: 1, done: false };
+    state.questActive = cityId; save(); this.emit({ type: 'quest' });
+    return state.quests[cityId];
+  },
+  // 玩家打开了某地点的卡片：如果正好是进行中任务的下一站，则前进一步。返回 { cityId, step, done, gained } 或 null
+  questArrive(quests, placeId) {
+    for (const cityId of [state.questActive, ...Object.keys(state.quests || {})]) {
+      const st = state.quests?.[cityId], q = quests.find(x => x.city === cityId);
+      if (!st || !q || st.done || st.step >= 3 || q.steps[st.step].at !== placeId) continue;
+      st.step++; let gained = 0;
+      if (st.step >= 3) { st.done = true; gained = XP.quest; }
+      state.questActive = cityId; save();
+      if (gained) this.addXP(gained, 'quest');
+      this.emit({ type: 'quest' });
+      return { cityId, step: st.step, done: st.done, gained };
+    }
+    return null;
   },
   // ---- 每日挑战 ----
   // 取得（或创建）当天的挑战；当天内重复调用返回同一份题目

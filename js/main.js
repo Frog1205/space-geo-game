@@ -240,6 +240,41 @@ function countIn(cont) {
   return [all.filter(i => progress.isFound(i.id)).length, all.length];
 }
 
+let QUESTS = [];
+fetch('data/quests.json').then(r => r.json()).then(d => { QUESTS = d.quests || []; }).catch(() => {});
+const questOf = (cityId) => QUESTS.find(q => q.city === cityId);
+function questButton(item) {
+  const q = questOf(item.id); if (!q) return '';
+  const st = progress.questState(item.id);
+  if (st.done) return `<div class="box quest-box"><h4>🗺️ 城市任务《${q.title}》<small>（虚构剧情）</small></h4><p>✅ 已完成</p></div>`;
+  if (st.step) return `<div class="box quest-box"><h4>🗺️ 城市任务《${q.title}》<small>（虚构剧情）</small></h4><p>进行中 ${st.step}/3 <button class="btn btn-small" data-quest-show="${item.id}">查看线索</button></p></div>`;
+  return `<div class="box quest-box"><h4>🗺️ 城市任务《${q.title}》<small>（虚构剧情）</small></h4><p>三步寻宝：${q.steps.map(s => s.atName).join(' → ')}</p><button class="btn btn-small" data-quest-start="${item.id}">开始任务</button></div>`;
+}
+function showQline(cityId, reward = 0) {
+  const q = questOf(cityId); if (!q) return;
+  const st = progress.questState(cityId), step = q.steps[st.step - 1];
+  $('#ql-title').textContent = q.title;
+  $('#ql-prog').textContent = st.done ? `任务完成 3/3 ✅${reward ? `  +${reward} XP` : ''}` : `第 ${st.step} / 3 步 · ${step.atName}`;
+  $('#ql-fact').innerHTML = `📚 <b>真实知识</b>：${esc2(step.factLine)}`;
+  $('#ql-clue').innerHTML = st.done ? `📖 ${esc2(q.ending)}` : `📖 ${esc2(step.clue)}`;
+  $('#ql-go').dataset.target = st.done ? '' : step.next || '';
+  show($('#ql-go'), !st.done && !!step.next);
+  $('#ql-go').textContent = st.done ? '' : `📍 飞去「${q.steps[st.step]?.atName || ''}」`;
+  show($('#qline'));
+}
+function flyToItem(id) {
+  const entry = earth.items.get(id); if (!entry) return;
+  if (quest) stopDetective();
+  earth.flyTo(entry.item.lon, entry.item.lat, 1.7); sfx.whoosh();
+  setTimeout(() => openCard(entry.item), 900);
+}
+$('#ql-go').addEventListener('click', () => { const t = $('#ql-go').dataset.target; if (t) { sfx.click(); flyToItem(t); } });
+$('#ql-close').addEventListener('click', () => { sfx.click(); show($('#qline'), false); });
+$('#card-body').addEventListener('click', (e) => {
+  const st = e.target.closest('[data-quest-start]'), sh = e.target.closest('[data-quest-show]');
+  if (st) { sfx.discover(); progress.questStart(st.dataset.questStart); showQline(st.dataset.questStart); if (cardItem) openCard(cardItem); }
+  else if (sh) { sfx.click(); showQline(sh.dataset.questShow); }
+});
 function openCard(item, at = {}) {
   stopSpeech(); $('#card-speak').classList.remove('playing');
   cardItem = item;
@@ -265,6 +300,7 @@ function openCard(item, at = {}) {
     body = `<div class="stat">👥 人口约 ${item.pop} 万（都市区估算）</div>
       <div class="box geo"><h4>🧭 地理小知识</h4><p>${item.geo}</p></div>
       <div class="box story"><h4>📖 城市小故事<small>（虚构剧情）</small></h4><p>${item.story}</p></div>
+      ${questButton(item)}
       <div class="mini-quest">📍 ${fmtLL(item.lat, item.lon)}</div>`;
   } else {
     icon = '💧'; chip = '湖泊'; title = '内陆湖泊';
@@ -297,6 +333,8 @@ function openCard(item, at = {}) {
     det.addEventListener('toggle', () => { if (det.open) deepTimer = setTimeout(reward, 2500); });
     if (det.open) deepTimer = setTimeout(reward, 6000);
   }
+  const arr = progress.questArrive(QUESTS, item.id);
+  if (arr) { showQline(arr.cityId, arr.gained); if (arr.done) { sfx.discover(); toast('🎉 城市任务完成！'); } }
   card.classList.remove('hidden');
   card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
   earth.select(item.id);
@@ -437,6 +475,7 @@ function renderPassport() {
     `🏅 徽章 ${Object.keys(progress.state.badges).length}/${BADGES.length}`,
     `🕵️ 侦探最高连对 ${progress.flag('detectiveBest') || 0}`,
     `🔥 连续探索 ${progress.streakNow(dateKey())} 天`,
+    `🗺️ 城市任务 ${Object.values(progress.state.quests || {}).filter(q => q.done).length}/${QUESTS.length || 91}`,
   ].map(s => `<span class="pill">${s}</span>`).join('');
   const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市']];
   $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" class="${ppTab === k ? 'on' : ''}">${n}</button>`).join('');

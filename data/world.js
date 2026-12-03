@@ -60,7 +60,7 @@ export const RANKS = [
   [10, '登月宇航员', '🧑‍🚀'], [13, '火星拓荒者', '🚀'], [16, '银河领航员', '🌌'],
 ];
 
-export const XP = { continent: 20, ocean: 20, landform: 15, city: 10, deepRead: 5, detective: 25, detectiveHint: 15, badge: 50, daily: 10, dailyDone: 20, craft: 15 };
+export const XP = { continent: 20, ocean: 20, landform: 15, city: 10, deepRead: 5, detective: 25, detectiveHint: 15, badge: 50, daily: 10, dailyDone: 20, craft: 15, quest: 40 };
 
 // 星际枢纽中的天体与解锁等级
 export const BODIES = [
