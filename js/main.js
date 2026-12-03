@@ -246,6 +246,7 @@ const enterGalaxy = () => enterPlanet('galaxy', '这里是银河系！我们的�
 const enterMars = () => enterPlanet('mars', '这里是火星！点一点地标，认识太阳系最高的火山和最长的峡谷 🔴');
 
 function enterEarth() {
+  loadStoryData();
   const doEnter = () => {
     mode = 'earth';
     hub.exit();
@@ -305,10 +306,14 @@ function countIn(cont) {
   return [all.filter(i => progress.isFound(i.id)).length, all.length];
 }
 
-let QUESTS = [], MASCOTS = [];
-fetch('data/mascots.json').then(r => r.json()).then(d => { MASCOTS = d.mascots || []; }).catch(() => {});
+let QUESTS = [], MASCOTS = [], storyLoading = false;
+// 任务与吉祥物数据（约 190KB）改为首次进入地球时才加载，标题页不再下载
+function loadStoryData() {
+  if (storyLoading) return; storyLoading = true;
+  fetch('data/quests.json').then(r => r.json()).then(d => { QUESTS = d.quests || []; }).catch(() => { storyLoading = false; });
+  fetch('data/mascots.json').then(r => r.json()).then(d => { MASCOTS = d.mascots || []; }).catch(() => {});
+}
 const mascotOf = (cityId) => MASCOTS.find(m => m.city === cityId);
-fetch('data/quests.json').then(r => r.json()).then(d => { QUESTS = d.quests || []; }).catch(() => {});
 const questOf = (cityId) => QUESTS.find(q => q.city === cityId);
 function mascotButton(item) {
   const m = mascotOf(item.id); if (!m) return '';

@@ -1,7 +1,7 @@
 // 地球场景：卡通地球仪 + 地标 + 城市 + 标签 + 交互
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
-import { paintEarth, regionAt } from './texture.js';
+import { paintEarth, regionAt, loadShapes } from './texture.js';
 import { buildCity, buildLandform } from './models.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -176,6 +176,7 @@ export class EarthScene {
 
     this.raycaster = new THREE.Raycaster();
     this.bindPointer();
+    loadShapes();   // 后台加载大洲轮廓，用于点击识别
     this.applyTexture();
   }
 
@@ -216,7 +217,7 @@ export class EarthScene {
       this.texCache[key] = tex;
       if (this.layers.style + (this.layers.oceans ? '1' : '0') === key) { this.globeMat.map = tex; this.globeMat.needsUpdate = true; }
     };
-    const paint = () => finish(new THREE.CanvasTexture(paintEarth({ size, style: this.layers.style, oceans: this.layers.oceans })));
+    const paint = () => loadShapes().then(() => finish(new THREE.CanvasTexture(paintEarth({ size, style: this.layers.style, oceans: this.layers.oceans }))));
     if (this.texCache[key]) return finish(this.texCache[key]);
     // 默认风格使用预渲染贴图（tools/bake 生成），加载失败再现场绘制
     if (key === 'continent1') {
@@ -286,6 +287,7 @@ export class EarthScene {
     if (!hit) return;
     const { lon, lat } = vecToLonLat(hit.point);
     const reg = regionAt(lon, lat);
+    if (reg.kind === 'unknown') return;   // 大洲轮廓尚未加载完
     if (reg.kind === 'continent') this.pickItem(this.items.get('cont-' + reg.key), { lon, lat });
     else if (reg.kind === 'ocean') this.pickItem(this.items.get('ocean-' + reg.key), { lon, lat, parent: reg.parent });
     else this.onPick && this.onPick({ kind: 'lake', name: '内陆湖泊', id: 'lake' }, { lon, lat });

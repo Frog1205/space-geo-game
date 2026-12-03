@@ -1,5 +1,11 @@
 // 程序化生成卡通风格的星球贴图（等距圆柱投影）
-import { CONTINENT_SHAPES } from '../data/continent-shapes.js';
+// 大洲轮廓数据约 800KB，只有现场绘制贴图或点击识别区域时才需要，改为按需加载（标题页不再下载）
+let CONTINENT_SHAPES = null;
+export async function loadShapes() {
+  if (!CONTINENT_SHAPES) CONTINENT_SHAPES = (await import('../data/continent-shapes.js')).CONTINENT_SHAPES;
+  return CONTINENT_SHAPES;
+}
+export const shapesReady = () => !!CONTINENT_SHAPES;
 import { CONTINENTS, OCEANS } from '../data/world.js';
 
 const CONT_KEYS = ['AS', 'EU', 'AF', 'NA', 'SA', 'OC', 'AN'];
@@ -182,6 +188,7 @@ function oceanLayer(colored) {
 }
 
 export function paintEarth({ size = 4096, style = 'continent', oceans = true } = {}) {
+  if (!CONTINENT_SHAPES) throw new Error('paintEarth 需要先 await loadShapes()');
   const W = size, H = size / 2;
   const P = projector(W, H);
   const k = W / 4096; // 线宽比例
@@ -343,6 +350,7 @@ export function buildIdMap() {
   idMap = { w, h, data: ctx.getImageData(0, 0, w, h).data };
 }
 export function regionAt(lon, lat) {
+  if (!CONTINENT_SHAPES) return { kind: 'unknown' };   // 轮廓还在加载
   if (!idMap) buildIdMap();
   const x = Math.min(idMap.w - 1, Math.max(0, Math.floor((lon + 180) / 360 * idMap.w)));
   const y = Math.min(idMap.h - 1, Math.max(0, Math.floor((90 - lat) / 180 * idMap.h)));

@@ -1,6 +1,6 @@
 // 星际枢纽：地球、月球、火星、银河系四个入口
 import * as THREE from 'three';
-import { paintEarth, paintMoon, paintMars } from './texture.js';
+import { paintEarth, paintMoon, paintMars, loadShapes } from './texture.js';
 import { BODIES } from '../data/world.js';
 import { progress } from './progress.js';
 
@@ -71,8 +71,10 @@ export class HubScene {
       let tex;
       if (typeof src === 'string') {
         tex = new THREE.TextureLoader().load(src, undefined, undefined, () => {
-          m.material.map = new THREE.CanvasTexture(paintEarth({ size: 2048, style: 'continent', oceans: true }));
-          m.material.map.colorSpace = THREE.SRGBColorSpace; m.material.needsUpdate = true;
+          loadShapes().then(() => {   // 预渲染贴图加载失败时才现场绘制
+            m.material.map = new THREE.CanvasTexture(paintEarth({ size: 2048, style: 'continent', oceans: true }));
+            m.material.map.colorSpace = THREE.SRGBColorSpace; m.material.needsUpdate = true;
+          });
         });
       } else tex = new THREE.CanvasTexture(src);
       tex.colorSpace = THREE.SRGBColorSpace;
