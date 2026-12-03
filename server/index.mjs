@@ -27,9 +27,14 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const PUBLIC_DIRS = ['index.html', 'css/', 'js/', 'lib/', 'data/', 'assets/'];
 
 async function serveStatic(req, res) {
-  let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
-  const file = path.resolve(ROOT, rel);
-  if (!file.startsWith(ROOT + path.sep) || !PUBLIC_DIRS.some(p => rel === p || rel.startsWith(p))) { res.writeHead(404).end('Not found'); return; }
+  let raw;
+  try { raw = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end('Bad request'); return; }
+  const file = path.resolve(ROOT, raw.replace(/^\/+/, '') || 'index.html');
+  // 必须用解析后的真实路径判断（防止 /js/..%2Fserver%2F.env 之类的路径穿越），并拒绝任何以点开头的文件或目录
+  const rel = path.relative(ROOT, file).split(path.sep).join('/');
+  const allowed = !rel.startsWith('..') && !path.isAbsolute(rel) && !rel.split('/').some(seg => seg.startsWith('.'))
+    && PUBLIC_DIRS.some(p => rel === p || (p.endsWith('/') && rel.startsWith(p)));
+  if (!allowed) { res.writeHead(404).end('Not found'); return; }
   try {
     const body = await readFile(file);
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }).end(body);
@@ -50,8 +55,10 @@ async function chat(req, res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
   const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   const ip = req.socket.remoteAddress || '?';
+  if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
   const question = String(body.question || '').trim();
-  const profile = { type: ['kid', 'adult', 'senior'].includes(body.profile?.type) ? body.profile.type : 'adult', found: (body.profile?.found || []).map(String).slice(-12), weak: (body.profile?.weak || []).map(String).slice(-6) };
+  const list = (v, n) => (Array.isArray(v) ? v : []).map(String).map(x => x.slice(0, 40)).slice(-n);
+  const profile = { type: ['kid', 'adult', 'senior'].includes(body?.profile?.type) ? body.profile.type : 'adult', found: list(body?.profile?.found, 12), weak: list(body?.profile?.weak, 6) };
 
   const finish = (text, provider) => { send('token', { text }); send('done', { provider }); res.end(); };
   if (!allow(ip)) return finish('小星有点累啦，休息几分钟再来问我吧！\n【来源 无】', 'limit');
@@ -60,7 +67,7 @@ async function chat(req, res) {
 
   const result = kb.search(question, 6);
   send('meta', { facts: result.hits.map(h => ({ id: h.f.id, name: h.f.name, entity: h.f.entity, status: h.f.status })) });
-  const messages = [...cleanHistory(body.history), { role: 'user', content: buildUserContent(question, result.hits, profile) }];
+  const messages = [...cleanHistory(Array.isArray(body.history) ? body.history : []), { role: 'user', content: buildUserContent(question, result.hits, profile) }];
 
   const abort = new AbortController();
   res.on('close', () => abort.abort());

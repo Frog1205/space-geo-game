@@ -1,6 +1,6 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, normalize, resolve } from 'node:path';
+import { extname, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from 'playwright';
 
@@ -36,7 +36,7 @@ function startStaticServer() {
     }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
     const file = normalize(resolve(ROOT, relative));
-    if (file !== ROOT && !file.startsWith(ROOT + '\\')) {
+    if (file !== ROOT && !file.startsWith(ROOT + sep)) {
       response.writeHead(403);
       response.end('Forbidden');
       return;
