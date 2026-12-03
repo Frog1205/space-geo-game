@@ -6,7 +6,7 @@ import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
 import { MOON, MOON_BODY, MOON_TYPES } from '../data/moon.js';
 import { MARS, MARS_BODY, MARS_TYPES } from '../data/mars.js';
-import { GALAXY, GALAXY_BODY, GALAXY_TYPES } from '../data/galaxy.js';
+import { GALAXY, GALAXY_BODY } from '../data/galaxy.js';
 
 const SRC_TEXTBOOK = '中国中小学地理教材常用数据（待逐条补充出处）';
 const SRC_PUBLIC = '公开资料整理（待逐条补充出处）';
@@ -94,7 +94,6 @@ for (const m of MARS) {
 }
 for (const g of GALAXY) {
   const e = { id: g.id, name: g.name, kind: 'galaxy' };
-  add(e, '类型', `${g.name}属于「${GALAXY_TYPES[g.type].label}」类的天体 / 位置。`);
   add(e, '关键数据', `${g.name}的关键数据：${g.stat}。`, { source: SRC_TEXTBOOK });
   add(e, '简介', `${g.name}：${g.short}`);
   sentences(g.detail).forEach(x => add(e, '详解', `${g.name}：${x}`));

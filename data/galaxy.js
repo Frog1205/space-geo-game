@@ -19,7 +19,7 @@ export const GALAXY_BODY = [
 
 export const GALAXY = [
   { id: 'gal-0', name: '太阳系', en: 'Solar System', pos: [0.52, 0.1], type: 'home', stat: '离银河系中心约 2.6 万光年', short: '我们的家，在银河系的一条旋臂边缘附近。', detail: '太阳系位于银河系的一条小旋臂上，离银河系中心约 2.6 万光年。太阳带着八大行星绕银河系中心转动。' },
-  { id: 'gal-1', name: '银河系中心', en: 'Galactic Center', pos: [0, 0], type: 'core', stat: '中心有一个约 400 万倍太阳质量的黑洞', short: '银河系最亮、星星最密的地方，中心藏着一个大黑洞。', detail: '银河系中心在人马座方向，那里恒星非常密集。中心有一个超大质量黑洞，质量约为太阳的 400 万倍。' },
+  { id: 'gal-1', name: '银河系中心', en: 'Galactic Center', pos: [0, 0], type: 'core', stat: '中心有一个约 400 万倍太阳质量的黑洞', short: '银河系里星星最密的地方，中心藏着一个大黑洞。', detail: '银河系中心在人马座方向，那里恒星非常密集。中心有一个超大质量黑洞，质量约为太阳的 400 万倍。' },
   { id: 'gal-2', name: '猎户臂', en: 'Orion Arm', pos: [0.5, -0.12], type: 'arm', stat: '太阳系所在的旋臂', short: '太阳系住在这条旋臂上。', detail: '猎户臂是银河系的一条较小的旋臂，太阳系就在它的内侧边缘附近。' },
   { id: 'gal-3', name: '英仙臂', en: 'Perseus Arm', pos: [0.78, -0.3], type: 'arm', stat: '银河系的主要旋臂之一', short: '银河系的一条主要旋臂，在猎户臂的外侧。', detail: '英仙臂是银河系的主要旋臂之一，位于太阳系所在的猎户臂的外侧。' },
   { id: 'gal-4', name: '人马臂', en: 'Sagittarius Arm', pos: [0.32, 0.22], type: 'arm', stat: '在猎户臂的内侧', short: '比猎户臂更靠近银河系中心的旋臂。', detail: '人马臂比猎户臂更靠近银河系中心，那里有许多明亮的星云。' },
