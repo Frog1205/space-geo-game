@@ -99,6 +99,14 @@ for (const g of GALAXY) {
   add(e, '简介', `${g.name}：${g.short}`);
   sentences(g.detail).forEach(x => add(e, '详解', `${g.name}：${x}`));
 }
+// 通用地理 / 天文知识点（D4）：追加在银河系之后；由 tools/build-general-facts.mjs 生成，AI 起草 + AI 核对，状态 ai-draft
+if (existsSync(new URL('../data/general-facts.json', import.meta.url))) {
+  const g = JSON.parse(readFileSync(new URL('../data/general-facts.json', import.meta.url), 'utf8'));
+  g.topics.forEach((t, i) => {
+    const e = { id: 'gen-' + i, name: t.name, kind: 'general' };
+    for (const f of t.facts) add(e, '知识点', f.text, { source: '通用科普知识（AI 起草 + AI 核对，待专家审核）' });
+  });
+}
 // 事实溯源（E1）判为 mismatch / unverified 的条目标上 dispute，小星引用时要提示"不同资料说法不完全一样"
 const srcFile = new URL('../data/sources.json', import.meta.url);
 if (existsSync(srcFile)) {

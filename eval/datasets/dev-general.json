@@ -1,0 +1,2107 @@
+{
+ "version": "dev-general-v1",
+ "note": "开发集：通用知识（D4），题目由 AI 生成，关键词来自事实原文",
+ "items": [
+  {
+   "id": "G001",
+   "q": "地球自转轴和黄道面的夹角大约是多少度？",
+   "expect": {
+    "entity": "gen-0",
+    "contains": [
+     "66.5度"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G002",
+   "q": "每年春分秋分前后太阳直射哪里使全球昼夜接近相等？",
+   "expect": {
+    "entity": "gen-0",
+    "contains": [
+     "赤道"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G003",
+   "q": "北半球夏季时南半球正经历什么季节？",
+   "expect": {
+    "entity": "gen-0",
+    "contains": [
+     "冬季"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G004",
+   "q": "四季变化主要不是由地球与太阳的什么变化造成的？",
+   "expect": {
+    "entity": "gen-0",
+    "contains": [
+     "距离变化"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G005",
+   "q": "地球绕地轴自转一圈大约需要多少小时？",
+   "expect": {
+    "entity": "gen-1",
+    "contains": [
+     "24小时"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G006",
+   "q": "晨昏线随地球自转会发生什么变化？",
+   "expect": {
+    "entity": "gen-1",
+    "contains": [
+     "不断移动"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G007",
+   "q": "在地面上看太阳大致从哪个方向升起？",
+   "expect": {
+    "entity": "gen-1",
+    "contains": [
+     "东升西落"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G008",
+   "q": "赤道上全年昼夜长度各约多少小时？",
+   "expect": {
+    "entity": "gen-1",
+    "contains": [
+     "12小时"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G009",
+   "q": "从北极上空看地球自转是顺时针还是逆时针？",
+   "expect": {
+    "entity": "gen-2",
+    "contains": [
+     "逆时针"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G010",
+   "q": "地轴与黄道面大约成多少度的夹角？",
+   "expect": {
+    "entity": "gen-2",
+    "contains": [
+     "66.5度"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G011",
+   "q": "地球自转线速度在赤道处和两极相比哪里最大？",
+   "expect": {
+    "entity": "gen-2",
+    "contains": [
+     "赤道处最大"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G012",
+   "q": "回归年约365.24天，是制定什么的重要依据？",
+   "expect": {
+    "entity": "gen-2",
+    "contains": [
+     "历法"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G013",
+   "q": "纬线在地球表面上是什么形状、指示哪个方向？",
+   "expect": {
+    "entity": "gen-3",
+    "contains": [
+     "指示东西方向"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G014",
+   "q": "纬度从赤道向南北各划分到多少度？",
+   "expect": {
+    "entity": "gen-3",
+    "contains": [
+     "90°"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G015",
+   "q": "同一经线上的各点经度相同但什么不同？",
+   "expect": {
+    "entity": "gen-3",
+    "contains": [
+     "纬度不同"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G016",
+   "q": "东西半球的分界线是哪两条经线组成的经线圈？",
+   "expect": {
+    "entity": "gen-3",
+    "contains": [
+     "20°W和160°E"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G017",
+   "q": "地球自转一周约多少小时，全球按经度划分成多少个时区？",
+   "expect": {
+    "entity": "gen-4",
+    "contains": [
+     "24个时区"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G018",
+   "q": "中国领土东西跨经度广，但全国统一采用哪个时区的区时称为北京时间？",
+   "expect": {
+    "entity": "gen-4",
+    "contains": [
+     "东八区"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G019",
+   "q": "自西向东越过国际日界线，日期要怎样调整？",
+   "expect": {
+    "entity": "gen-4",
+    "contains": [
+     "减去一天"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G020",
+   "q": "180度经线附近的东西十二区钟点相同而什么相差一天？",
+   "expect": {
+    "entity": "gen-4",
+    "contains": [
+     "日期相差一天"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G021",
+   "q": "海水周期性涨落现象里，月球和太阳哪个引潮力起主要作用？",
+   "expect": {
+    "entity": "gen-5",
+    "contains": [
+     "月球引潮力"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G022",
+   "q": "相邻两次高潮之间大约间隔多少时间？",
+   "expect": {
+    "entity": "gen-5",
+    "contains": [
+     "12小时25分"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G023",
+   "q": "同一地点高潮与低潮的水位差叫什么？",
+   "expect": {
+    "entity": "gen-5",
+    "contains": [
+     "潮差"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G024",
+   "q": "潮汐摩擦使地球自转变慢的同时，月球会怎样变化？",
+   "expect": {
+    "entity": "gen-5",
+    "contains": [
+     "逐渐远离地球"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G025",
+   "q": "地震和火山为什么集中分布在板块交界处的地带？",
+   "expect": {
+    "entity": "gen-6",
+    "contains": [
+     "板块交界处"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G026",
+   "q": "大洋中脊处岩浆上涌冷凝形成什么？",
+   "expect": {
+    "entity": "gen-6",
+    "contains": [
+     "新的洋壳"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G027",
+   "q": "转换断层这类边界上常引发哪种地震？",
+   "expect": {
+    "entity": "gen-6",
+    "contains": [
+     "浅源地震"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G028",
+   "q": "条带状磁异常对称分布于大洋中脊两侧，为哪种学说提供了证据？",
+   "expect": {
+    "entity": "gen-6",
+    "contains": [
+     "海底扩张"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G029",
+   "q": "地震时能量是以什么形式向四周传播的？",
+   "expect": {
+    "entity": "gen-7",
+    "contains": [
+     "地震波"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G030",
+   "q": "同一次地震各地为什么破坏程度不一样，用哪个量表示地面受破坏程度？",
+   "expect": {
+    "entity": "gen-7",
+    "contains": [
+     "烈度"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G031",
+   "q": "板块相互挤压碰撞处岩石积累应力，破裂时引发地震，这是哪个学说的观点？",
+   "expect": {
+    "entity": "gen-7",
+    "contains": [
+     "板块构造学说"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G032",
+   "q": "东汉张衡制成的测报地震方位的仪器叫什么？",
+   "expect": {
+    "entity": "gen-7",
+    "contains": [
+     "候风地动仪"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G033",
+   "q": "地下岩浆沿地壳裂隙喷出地表后堆积形成的山体叫什么？",
+   "expect": {
+    "entity": "gen-8",
+    "contains": [
+     "火山"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G034",
+   "q": "集中了全球多数火山的火山带是哪个？",
+   "expect": {
+    "entity": "gen-8",
+    "contains": [
+     "环太平洋火山带"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G035",
+   "q": "火山喷发方式可分为哪两种？",
+   "expect": {
+    "entity": "gen-8",
+    "contains": [
+     "溢流式"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G036",
+   "q": "火山喷发后熔岩和火山灰风化可形成什么？",
+   "expect": {
+    "entity": "gen-8",
+    "contains": [
+     "肥沃土壤"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G037",
+   "q": "岩浆冷却缓慢和迅速时形成的晶体粗细有什么不同？",
+   "expect": {
+    "entity": "gen-9",
+    "contains": [
+     "晶体粗大"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G038",
+   "q": "由地壳和上地幔顶部坚硬岩石组成的刚性外层叫什么？",
+   "expect": {
+    "entity": "gen-9",
+    "contains": [
+     "岩石圈"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G039",
+   "q": "哪种岩石遇稀盐酸会产生气泡？",
+   "expect": {
+    "entity": "gen-9",
+    "contains": [
+     "石灰岩"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G040",
+   "q": "推动岩浆岩、沉积岩和变质岩相互转化的能量主要来自哪里？",
+   "expect": {
+    "entity": "gen-9",
+    "contains": [
+     "地球内部"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G041",
+   "q": "水在海洋、陆地、大气之间持续循环运动的过程叫什么？",
+   "expect": {
+    "entity": "gen-10",
+    "contains": [
+     "水循环"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G042",
+   "q": "降水落到陆地后沿地表流动形成什么？",
+   "expect": {
+    "entity": "gen-10",
+    "contains": [
+     "地表径流"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G043",
+   "q": "蒸发与蒸腾合称什么？",
+   "expect": {
+    "entity": "gen-10",
+    "contains": [
+     "蒸散发"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G044",
+   "q": "修建水库、灌溉农田和城市化等人类活动会改变地表径流与什么的分配？",
+   "expect": {
+    "entity": "gen-10",
+    "contains": [
+     "蒸发"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G045",
+   "q": "气候带是按什么划分出来的大致纬度地带？",
+   "expect": {
+    "entity": "gen-11",
+    "contains": [
+     "太阳辐射"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G046",
+   "q": "寒带气候带大致位于什么范围以内？",
+   "expect": {
+    "entity": "gen-11",
+    "contains": [
+     "极圈以内"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G047",
+   "q": "温带大陆内部远离海洋导致降水和气温日较差怎样？",
+   "expect": {
+    "entity": "gen-11",
+    "contains": [
+     "降水较少"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G048",
+   "q": "气候带并不完全与纬线平行，哪些因素会使同纬度出现不同气候？",
+   "expect": {
+    "entity": "gen-11",
+    "contains": [
+     "海陆分布"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G049",
+   "q": "季风现象的形成主要跟什么性质差异密切相关？",
+   "expect": {
+    "entity": "gen-12",
+    "contains": [
+     "海陆热力性质差异"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G050",
+   "q": "冬季陆地降温比海洋快时，陆地上形成什么气压？",
+   "expect": {
+    "entity": "gen-12",
+    "contains": [
+     "高压"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G051",
+   "q": "我国东部地区降水集中在哪个季节，与夏季风带来海洋水汽密切相关？",
+   "expect": {
+    "entity": "gen-12",
+    "contains": [
+     "夏季"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G052",
+   "q": "青藏高原的隆起增强了什么差异，对亚洲季风形成和加强有重要影响？",
+   "expect": {
+    "entity": "gen-12",
+    "contains": [
+     "海陆热力差异"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G053",
+   "q": "按水温可以把洋流分成哪两类？",
+   "expect": {
+    "entity": "gen-13",
+    "contains": [
+     "暖流和寒流"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G054",
+   "q": "暖流的水温跟它流经的海区相比是高还是低？",
+   "expect": {
+    "entity": "gen-13",
+    "contains": [
+     "水温高于流经海区"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G055",
+   "q": "秘鲁沿岸渔场跟哪种把深层海水带到表层的洋流有关？",
+   "expect": {
+    "entity": "gen-13",
+    "contains": [
+     "上升流"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G056",
+   "q": "赤道太平洋洋流和大气环流异常会引起什么现象？",
+   "expect": {
+    "entity": "gen-13",
+    "contains": [
+     "厄尔尼诺现象"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G057",
+   "q": "生成于西北太平洋及南海的热带气旋叫什么？",
+   "expect": {
+    "entity": "gen-14",
+    "contains": [
+     "台风"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G058",
+   "q": "北半球热带气旋是逆时针还是顺时针旋转？",
+   "expect": {
+    "entity": "gen-14",
+    "contains": [
+     "逆时针方向旋转"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G059",
+   "q": "台风降水能缓解哪种旱情和水库蓄水不足？",
+   "expect": {
+    "entity": "gen-14",
+    "contains": [
+     "伏旱"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G060",
+   "q": "北半球热带气旋路径常受哪个高压系统引导？",
+   "expect": {
+    "entity": "gen-14",
+    "contains": [
+     "副热带高压"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G061",
+   "q": "天气指的是某地多长时间内的大气状态？",
+   "expect": {
+    "entity": "gen-15",
+    "contains": [
+     "短时间"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G062",
+   "q": "气候反映长期规律，时间尺度通常为多少年甚至更长？",
+   "expect": {
+    "entity": "gen-15",
+    "contains": [
+     "几十年"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G063",
+   "q": "天气变化由气团移动、锋面活动等什么过程引起？",
+   "expect": {
+    "entity": "gen-15",
+    "contains": [
+     "短期过程"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G064",
+   "q": "气候统计常用气温和降水的多年平均值及什么来表示区域特征？",
+   "expect": {
+    "entity": "gen-15",
+    "contains": [
+     "变化范围"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G065",
+   "q": "云的直径通常从几十米到多少千米不等？",
+   "expect": {
+    "entity": "gen-16",
+    "contains": [
+     "数十千米"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G066",
+   "q": "哪种云是低而均匀、常呈灰白色并覆盖大片天空的云层？",
+   "expect": {
+    "entity": "gen-16",
+    "contains": [
+     "层云"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G067",
+   "q": "暖云降水主要依靠云滴相互碰撞合并增大吗？",
+   "expect": {
+    "entity": "gen-16",
+    "contains": [
+     "暖云降水"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G068",
+   "q": "地表各处受热不均导致气压分布出现差异，这是风形成的什么根本原因？",
+   "expect": {
+    "entity": "gen-17",
+    "contains": [
+     "受热不均"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G069",
+   "q": "单位距离内的气压差被称为什么？",
+   "expect": {
+    "entity": "gen-17",
+    "contains": [
+     "气压梯度"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G070",
+   "q": "高空风受摩擦力影响较小，风向往往大致与什么平行？",
+   "expect": {
+    "entity": "gen-17",
+    "contains": [
+     "等压线"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G071",
+   "q": "大范围地区盛行风向随季节发生明显变化的现象叫什么？",
+   "expect": {
+    "entity": "gen-17",
+    "contains": [
+     "季风"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G072",
+   "q": "大气层里氮气大约占体积的百分之多少？",
+   "expect": {
+    "entity": "gen-18",
+    "contains": [
+     "78%"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G073",
+   "q": "在对流层里平均每上升100米气温大约下降多少摄氏度？",
+   "expect": {
+    "entity": "gen-18",
+    "contains": [
+     "0.6摄氏度"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G074",
+   "q": "大气层最外面、气体极其稀薄且分子能摆脱地球引力的那部分叫什么？",
+   "expect": {
+    "entity": "gen-18",
+    "contains": [
+     "散逸层"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G075",
+   "q": "云、雾、雨、雪这些天气现象与大气中水汽的什么过程有关？",
+   "expect": {
+    "entity": "gen-18",
+    "contains": [
+     "相变"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G076",
+   "q": "臭氧层主要分布在哪个大气层，高度大约多少千米？",
+   "expect": {
+    "entity": "gen-19",
+    "contains": [
+     "平流层"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G077",
+   "q": "大气臭氧的形成与分解在自然状态下处于什么状态？",
+   "expect": {
+    "entity": "gen-19",
+    "contains": [
+     "动态平衡"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G078",
+   "q": "氯氟烃在平流层释放什么原子能长期反复破坏臭氧分子？",
+   "expect": {
+    "entity": "gen-19",
+    "contains": [
+     "氯原子"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G079",
+   "q": "南极臭氧空洞多在每年哪个季节出现？",
+   "expect": {
+    "entity": "gen-19",
+    "contains": [
+     "春季"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G080",
+   "q": "大气里哪些气体吸收并重新辐射地表长波辐射，让地表平均温度比没大气时高？",
+   "expect": {
+    "entity": "gen-20",
+    "contains": [
+     "温室效应"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G081",
+   "q": "大气中含量最多、会随温度升高而增加并放大二氧化碳升温的温室气体是什么？",
+   "expect": {
+    "entity": "gen-20",
+    "contains": [
+     "水汽"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G082",
+   "q": "海洋吸收了人类活动排放二氧化碳的约多少，导致海水酸化pH值下降？",
+   "expect": {
+    "entity": "gen-20",
+    "contains": [
+     "四分之一"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G083",
+   "q": "升温使极地冰雪覆盖减少、地表反射率降低而吸收更多太阳辐射，这属于什么反馈？",
+   "expect": {
+    "entity": "gen-20",
+    "contains": [
+     "正反馈"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G084",
+   "q": "河流通常是从什么样的地形区域发源的？",
+   "expect": {
+    "entity": "gen-21",
+    "contains": [
+     "山地或高原"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G085",
+   "q": "河流下游地势平坦流速缓慢时常形成哪两种堆积地貌？",
+   "expect": {
+    "entity": "gen-21",
+    "contains": [
+     "三角洲和冲积平原"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G086",
+   "q": "由冰雪融水补给的河流汛期一般出现在哪个季节？",
+   "expect": {
+    "entity": "gen-21",
+    "contains": [
+     "夏季"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G087",
+   "q": "弯曲河道在洪水期被截弯取直后废弃河道会演变成什么湖？",
+   "expect": {
+    "entity": "gen-21",
+    "contains": [
+     "牛轭湖"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G088",
+   "q": "哪种湖由地壳断裂或凹陷积水形成、湖形狭长且深度较大，贝加尔湖就是例子？",
+   "expect": {
+    "entity": "gen-22",
+    "contains": [
+     "构造湖"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G089",
+   "q": "由冰川侵蚀或冰碛物拦水形成、北美五大湖属于哪类湖？",
+   "expect": {
+    "entity": "gen-22",
+    "contains": [
+     "冰川湖"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G090",
+   "q": "与河流活动有关、包括牛轭湖和河流改道留下的湖泊是哪一类？",
+   "expect": {
+    "entity": "gen-22",
+    "contains": [
+     "河成湖"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G091",
+   "q": "按营养物质和生产力划分、因氮磷输入过多导致藻类大量繁殖的是哪类湖？",
+   "expect": {
+    "entity": "gen-22",
+    "contains": [
+     "富营养湖"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G092",
+   "q": "冰川是怎么在自身重力作用下缓慢流动的巨大冰体？",
+   "expect": {
+    "entity": "gen-23",
+    "contains": [
+     "缓慢流动"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G093",
+   "q": "山岳冰川为什么多形成于雪线以上的高山地区？",
+   "expect": {
+    "entity": "gen-23",
+    "contains": [
+     "年降雪量大于融化量"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G094",
+   "q": "冰川侵蚀地表能形成哪几种典型地貌？",
+   "expect": {
+    "entity": "gen-23",
+    "contains": [
+     "U形谷"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G095",
+   "q": "格陵兰和南极的冰盖厚度能达到多少？",
+   "expect": {
+    "entity": "gen-23",
+    "contains": [
+     "数千米"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G096",
+   "q": "沙漠为什么多分布在南北纬15°至35°的副热带地区？",
+   "expect": {
+    "entity": "gen-24",
+    "contains": [
+     "下沉气流"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G097",
+   "q": "寒流流经的沿海地区为什么不易产生降水？",
+   "expect": {
+    "entity": "gen-24",
+    "contains": [
+     "层结稳定"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G098",
+   "q": "沙漠地表多沙砾和裸岩、植被稀疏，地表反照率怎么样？",
+   "expect": {
+    "entity": "gen-24",
+    "contains": [
+     "反照率较高"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G099",
+   "q": "地质时期一些现代沙漠区曾出现什么样的气候阶段？",
+   "expect": {
+    "entity": "gen-24",
+    "contains": [
+     "较为湿润"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G100",
+   "q": "热带雨林主要分布在赤道两侧南北纬大约多少度之间？",
+   "expect": {
+    "entity": "gen-25",
+    "contains": [
+     "10度"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G101",
+   "q": "热带雨林土壤为什么本身比较贫瘠？",
+   "expect": {
+    "entity": "gen-25",
+    "contains": [
+     "有机质分解快"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G102",
+   "q": "热带雨林里兰科和凤梨科植物为什么附着在树干或枝条上？",
+   "expect": {
+    "entity": "gen-25",
+    "contains": [
+     "获取更多光照"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G103",
+   "q": "热带雨林养分循环为什么以生物循环为主？",
+   "expect": {
+    "entity": "gen-25",
+    "contains": [
+     "凋落物分解迅速"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G104",
+   "q": "草原一般分布在年降水量大约多少毫米的地区？",
+   "expect": {
+    "entity": "gen-26",
+    "contains": [
+     "250至450毫米"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G105",
+   "q": "森林生态系统分层明显，常见哪几个层次？",
+   "expect": {
+    "entity": "gen-26",
+    "contains": [
+     "乔木层、灌木层和草本层"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G106",
+   "q": "草原草本植物多具窄叶、卷叶是为了减少什么？",
+   "expect": {
+    "entity": "gen-26",
+    "contains": [
+     "水分散失"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G107",
+   "q": "过度放牧和毁林开垦会导致草原和森林怎样？",
+   "expect": {
+    "entity": "gen-26",
+    "contains": [
+     "草原退化"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G108",
+   "q": "海洋总面积大约占地球表面积的百分之多少？",
+   "expect": {
+    "entity": "gen-27",
+    "contains": [
+     "71%"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G109",
+   "q": "两极附近海洋表层水温接近什么温度？",
+   "expect": {
+    "entity": "gen-27",
+    "contains": [
+     "冰点"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G110",
+   "q": "哪个洋流使沿岸地区气候比同纬度其他地区温和？",
+   "expect": {
+    "entity": "gen-27",
+    "contains": [
+     "北大西洋暖流"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G111",
+   "q": "海沟深度可超过多少米，是板块俯冲形成的地貌？",
+   "expect": {
+    "entity": "gen-27",
+    "contains": [
+     "6000米"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G112",
+   "q": "海岸的范围为什么会随潮汐涨落而变化？",
+   "expect": {
+    "entity": "gen-28",
+    "contains": [
+     "潮汐涨落"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G113",
+   "q": "沙滩沙粒的大小与什么强弱有关？",
+   "expect": {
+    "entity": "gen-28",
+    "contains": [
+     "波浪能量"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G114",
+   "q": "河流入海处泥沙沉积形成、地势低洼河网密集的低平陆地叫什么？",
+   "expect": {
+    "entity": "gen-28",
+    "contains": [
+     "三角洲"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G115",
+   "q": "由海底火山喷发物堆积而成、地形常以火山锥为主体的岛属于哪类？",
+   "expect": {
+    "entity": "gen-28",
+    "contains": [
+     "火山岛"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G116",
+   "q": "喜马拉雅山是由岩层受挤压弯曲变形形成的哪种山脉？",
+   "expect": {
+    "entity": "gen-29",
+    "contains": [
+     "褶皱山"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G117",
+   "q": "断层活动中相对下降的岩块常形成谷地或盆地，与上升岩块共同构成什么地貌？",
+   "expect": {
+    "entity": "gen-29",
+    "contains": [
+     "断块山"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G118",
+   "q": "青藏高原的隆升是哪种地壳运动使平原或海底隆起成山地的结果？",
+   "expect": {
+    "entity": "gen-29",
+    "contains": [
+     "地壳抬升"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G119",
+   "q": "褶皱山往往成带状延伸，由一系列什么山脉组成？",
+   "expect": {
+    "entity": "gen-29",
+    "contains": [
+     "平行山脉"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G120",
+   "q": "高原和平原在地势上有什么共同特征？",
+   "expect": {
+    "entity": "gen-30",
+    "contains": [
+     "地势相对平坦"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G121",
+   "q": "云贵高原的石灰岩经流水溶蚀形成了什么地貌？",
+   "expect": {
+    "entity": "gen-30",
+    "contains": [
+     "喀斯特地貌"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G122",
+   "q": "华北平原是由哪些河流冲积而成的？",
+   "expect": {
+    "entity": "gen-30",
+    "contains": [
+     "黄河、淮河、海河"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G123",
+   "q": "平原地区土层深厚、水源便利，便于什么建设？",
+   "expect": {
+    "entity": "gen-30",
+    "contains": [
+     "交通建设"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G124",
+   "q": "地图上表示图上距离与实地距离缩小程度、常见有数字式线段式和文字式三种的是什么？",
+   "expect": {
+    "entity": "gen-31",
+    "contains": [
+     "比例尺"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G125",
+   "q": "地图按内容分类时，较全面反映地形水系居民地等基本要素的是哪一类？",
+   "expect": {
+    "entity": "gen-31",
+    "contains": [
+     "普通地图"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G126",
+   "q": "用不同颜色表示不同海拔范围、绿色表示低地棕褐色表示高山的是什么地形图？",
+   "expect": {
+    "entity": "gen-31",
+    "contains": [
+     "分层设色"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G127",
+   "q": "图幅大小相同而比例尺不同时，比例尺越小所表示的实际范围会怎样？",
+   "expect": {
+    "entity": "gen-31",
+    "contains": [
+     "实际范围越大"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G128",
+   "q": "比例尺有哪几种常见形式，而且这三种形式之间能不能互相换算？",
+   "expect": {
+    "entity": "gen-32",
+    "contains": [
+     "数字式"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G129",
+   "q": "比例尺越大时图上内容和覆盖范围分别有什么变化？",
+   "expect": {
+    "entity": "gen-32",
+    "contains": [
+     "覆盖范围越小"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G130",
+   "q": "没有指向标和经纬网的地图适用哪种定向法，遵循什么惯例？",
+   "expect": {
+    "entity": "gen-32",
+    "contains": [
+     "上北下南"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G131",
+   "q": "极地投影的地图上判断方向为什么不能简单套用“上北下南”？",
+   "expect": {
+    "entity": "gen-32",
+    "contains": [
+     "极点位置"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G132",
+   "q": "把海拔相同的点连成的闭合曲线叫什么？",
+   "expect": {
+    "entity": "gen-33",
+    "contains": [
+     "等高线"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G133",
+   "q": "等高线弯曲部分向海拔高处凸出表示山谷还是山脊？",
+   "expect": {
+    "entity": "gen-33",
+    "contains": [
+     "山谷"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G134",
+   "q": "两个山顶之间的低洼部位在等高线图上叫什么？",
+   "expect": {
+    "entity": "gen-33",
+    "contains": [
+     "鞍部"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G135",
+   "q": "分层设色地形图上绿色多表示低地还是高山？",
+   "expect": {
+    "entity": "gen-33",
+    "contains": [
+     "绿色"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G136",
+   "q": "世界人口分布中约一半人口集中在占陆地面积不到多少的密集区？",
+   "expect": {
+    "entity": "gen-34",
+    "contains": [
+     "十分之一"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G137",
+   "q": "欧洲工业革命以来莱茵河流域等地成为人口和产业集中区域的原因是什么？",
+   "expect": {
+    "entity": "gen-34",
+    "contains": [
+     "城市带兴起"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G138",
+   "q": "地形平坦、水源充足、气候适宜的地区往往人口较多的原因是什么？",
+   "expect": {
+    "entity": "gen-34",
+    "contains": [
+     "自然条件"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G139",
+   "q": "世界上许多大城市都位于沿海地带，主要是因为海洋运输便利和什么丰富？",
+   "expect": {
+    "entity": "gen-34",
+    "contains": [
+     "资源丰富"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G140",
+   "q": "城市居民主要从事哪类产业活动，才让城市成为非农业聚落形态？",
+   "expect": {
+    "entity": "gen-35",
+    "contains": [
+     "非农业活动"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G141",
+   "q": "城市内部随规模扩大逐渐明显分化出哪几类功能区？",
+   "expect": {
+    "entity": "gen-35",
+    "contains": [
+     "居住区、商业区与工业区"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G142",
+   "q": "城市规模扩大可能带来哪三类问题，使规划注重功能分区与基础设施配套？",
+   "expect": {
+    "entity": "gen-35",
+    "contains": [
+     "交通拥堵、住房紧张和环境污染"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G143",
+   "q": "不同地区城市结构与特色不同，主要受哪类自然与历史因素影响？",
+   "expect": {
+    "entity": "gen-35",
+    "contains": [
+     "自然资源、地形、气候和历史基础"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G144",
+   "q": "温带季风气候区夏季高温和多雨配合得好，对水稻、玉米这些作物生长有什么好处？",
+   "expect": {
+    "entity": "gen-36",
+    "contains": [
+     "雨热同期"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G145",
+   "q": "温带大陆性气候降水少又集中在夏季，当地农业主要种什么耐旱作物和搞什么？",
+   "expect": {
+    "entity": "gen-36",
+    "contains": [
+     "麦类作物"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G146",
+   "q": "山区气温随海拔升高而降低，农业为什么会出现不同高度种不同作物的现象？",
+   "expect": {
+    "entity": "gen-36",
+    "contains": [
+     "垂直分异"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G147",
+   "q": "坡地开垦破坏植被和土壤结构会加剧什么，保持梯田和植被覆盖有啥用？",
+   "expect": {
+    "entity": "gen-36",
+    "contains": [
+     "水土流失"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G148",
+   "q": "煤、石油和天然气是由远古生物遗体形成的哪类能源？",
+   "expect": {
+    "entity": "gen-37",
+    "contains": [
+     "化石能源"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G149",
+   "q": "现代风力发电机靠什么旋转带动发电机发电？",
+   "expect": {
+    "entity": "gen-37",
+    "contains": [
+     "叶片旋转"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G150",
+   "q": "木材、秸秆和沼气都属于哪类生物质能源？",
+   "expect": {
+    "entity": "gen-37",
+    "contains": [
+     "生物质能源"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G151",
+   "q": "矿产资源按用途分类时，铁矿属于哪一类矿产？",
+   "expect": {
+    "entity": "gen-37",
+    "contains": [
+     "金属矿产"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G152",
+   "q": "太阳整日不落到地平线以下的现象叫什么？",
+   "expect": {
+    "entity": "gen-38",
+    "contains": [
+     "极昼"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G153",
+   "q": "北极点附近每年大约有多少时间处于极夜？",
+   "expect": {
+    "entity": "gen-38",
+    "contains": [
+     "半年时间"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G154",
+   "q": "极夜时太阳光经大气折射和散射带来的光叫什么？",
+   "expect": {
+    "entity": "gen-38",
+    "contains": [
+     "曙暮光"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G155",
+   "q": "极昼极夜持续时间随纬度升高会怎样变化？",
+   "expect": {
+    "entity": "gen-38",
+    "contains": [
+     "随纬度升高而增长"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G156",
+   "q": "极光是太阳风带电粒子跟高层大气里的什么碰撞才发光的？",
+   "expect": {
+    "entity": "gen-39",
+    "contains": [
+     "氧、氮"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G157",
+   "q": "红色极光一般在多少千米以上的高空由氧原子激发产生？",
+   "expect": {
+    "entity": "gen-39",
+    "contains": [
+     "200千米以上"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G158",
+   "q": "南北半球极光近似对称的分布跟地球什么结构有关？",
+   "expect": {
+    "entity": "gen-39",
+    "contains": [
+     "偶极磁场"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G159",
+   "q": "观测极光要避开哪种强光干扰？",
+   "expect": {
+    "entity": "gen-39",
+    "contains": [
+     "满月"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G160",
+   "q": "月球绕地球公转时，为什么地球上看到的月球被照亮部分会呈现不同形状？",
+   "expect": {
+    "entity": "gen-40",
+    "contains": [
+     "相对位置变化"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G161",
+   "q": "农历初一之后月球向东移动，被照亮的月面逐渐朝向地球会形成什么月相？",
+   "expect": {
+    "entity": "gen-40",
+    "contains": [
+     "蛾眉月"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G162",
+   "q": "农历二十二、二十三地球上看到月球东半边被照亮，这是哪个与上弦月亮面方向相反的月相？",
+   "expect": {
+    "entity": "gen-40",
+    "contains": [
+     "下弦月"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G163",
+   "q": "北半球中纬度观察，上弦月的亮面朝哪个方向？",
+   "expect": {
+    "entity": "gen-40",
+    "contains": [
+     "朝西"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G164",
+   "q": "月球运行到太阳与地球之间、三者接近一条直线时，月球遮挡太阳光会发生什么？",
+   "expect": {
+    "entity": "gen-41",
+    "contains": [
+     "日食"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G165",
+   "q": "为什么月食只在农历十五前后可能发生？",
+   "expect": {
+    "entity": "gen-41",
+    "contains": [
+     "望日"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G166",
+   "q": "月球距离地球较远、视直径小于太阳时会发生哪种日食？",
+   "expect": {
+    "entity": "gen-41",
+    "contains": [
+     "日环食"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G167",
+   "q": "月全食时月球呈暗红色并被称为什么现象？",
+   "expect": {
+    "entity": "gen-41",
+    "contains": [
+     "红月亮"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G168",
+   "q": "太阳系里按离太阳由近到远排在木星后面的行星是哪一颗？",
+   "expect": {
+    "entity": "gen-42",
+    "contains": [
+     "土星"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G169",
+   "q": "太阳系中表面最热的行星是哪一颗？",
+   "expect": {
+    "entity": "gen-42",
+    "contains": [
+     "表面最热"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G170",
+   "q": "太阳系中体积和质量最大的行星是哪一颗？",
+   "expect": {
+    "entity": "gen-42",
+    "contains": [
+     "体积和质量最大"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G171",
+   "q": "行星自己不发光，是靠什么方式被我们看到的？",
+   "expect": {
+    "entity": "gen-42",
+    "contains": [
+     "反射太阳光"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G172",
+   "q": "太阳的质量占整个太阳系总质量的大约百分之多少？",
+   "expect": {
+    "entity": "gen-43",
+    "contains": [
+     "99%以上"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G173",
+   "q": "我们肉眼可见的太阳表面那一层温度大约是多少摄氏度？",
+   "expect": {
+    "entity": "gen-43",
+    "contains": [
+     "5500摄氏度"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G174",
+   "q": "太阳光到达地球大约需要多少时间？",
+   "expect": {
+    "entity": "gen-43",
+    "contains": [
+     "8分20秒"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G175",
+   "q": "太阳活动产生的太阳风在地球上会造成什么发光现象？",
+   "expect": {
+    "entity": "gen-43",
+    "contains": [
+     "极光"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G176",
+   "q": "太阳属于哪一类由炽热气体组成、能自身发光的天体？",
+   "expect": {
+    "entity": "gen-44",
+    "contains": [
+     "恒星"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G177",
+   "q": "恒星从星云形成到晚期演化经历的是什么周期？",
+   "expect": {
+    "entity": "gen-44",
+    "contains": [
+     "生命周期"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G178",
+   "q": "星座中恒星之间的连线在视觉上是什么？",
+   "expect": {
+    "entity": "gen-44",
+    "contains": [
+     "视觉上的排列"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G179",
+   "q": "太阳系位于银河系的什么位置附近？",
+   "expect": {
+    "entity": "gen-44",
+    "contains": [
+     "旋臂"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G180",
+   "q": "光在真空中走一年大概是多少千米？",
+   "expect": {
+    "entity": "gen-45",
+    "contains": [
+     "九点四六万亿千米"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G181",
+   "q": "本星系群的直径大约是多少光年？",
+   "expect": {
+    "entity": "gen-45",
+    "contains": [
+     "一千万光年"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G182",
+   "q": "离太阳最近的恒星比邻星距离我们约多少光年？",
+   "expect": {
+    "entity": "gen-45",
+    "contains": [
+     "四点二光年"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G183",
+   "q": "一光年大约等于多少个天文单位？",
+   "expect": {
+    "entity": "gen-45",
+    "contains": [
+     "六万三千个天文单位"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G184",
+   "q": "地球内部从外到内分成哪三个主要圈层？",
+   "expect": {
+    "entity": "gen-46",
+    "contains": [
+     "地壳、地幔和地核"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G185",
+   "q": "地幔位于哪两个界面之间、厚度约多少千米？",
+   "expect": {
+    "entity": "gen-46",
+    "contains": [
+     "2900千米"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G186",
+   "q": "地核位于哪个界面以下、半径约多少千米？",
+   "expect": {
+    "entity": "gen-46",
+    "contains": [
+     "古登堡面"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G187",
+   "q": "地震波中只能穿过固体、不能穿过液体和气体的是哪一种？",
+   "expect": {
+    "entity": "gen-46",
+    "contains": [
+     "横波"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G188",
+   "q": "地球年龄约46亿年这个结论主要是靠测什么得来的？",
+   "expect": {
+    "entity": "gen-47",
+    "contains": [
+     "放射性同位素测年"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G189",
+   "q": "地球早期原始大气主要由火山喷发释放的哪些气体组成？",
+   "expect": {
+    "entity": "gen-47",
+    "contains": [
+     "水汽、二氧化碳和氮气"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G190",
+   "q": "约5.4亿年前海洋里带硬壳动物化石大量出现的事件叫什么？",
+   "expect": {
+    "entity": "gen-47",
+    "contains": [
+     "寒武纪生命大爆发"
+    ]
+   },
+   "tag": "general"
+  },
+  {
+   "id": "G191",
+   "q": "约24亿年前蓝细菌光合作用让大气氧含量上升的事件被称为什么？",
+   "expect": {
+    "entity": "gen-47",
+    "contains": [
+     "大氧化事件"
+    ]
+   },
+   "tag": "general"
+  }
+ ]
+}
