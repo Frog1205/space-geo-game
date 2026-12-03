@@ -51,8 +51,24 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+// 自适应降质：连续 90 帧平均帧间隔 > 38ms（< 26FPS）就降一档像素比（2 → 1.5 → 1），降到底仍卡则关闭云层
+const quality = { ratio: Math.min(window.devicePixelRatio, 2), steps: 0, samples: [], last: 0 };
+function adaptQuality(now) {
+  const d = now - quality.last; quality.last = now;
+  if (d <= 0 || d > 250 || mode === 'title') { quality.samples.length = 0; return; }   // 切后台 / 标题页不计入
+  quality.samples.push(d);
+  if (quality.samples.length < 90) return;
+  const avg = quality.samples.reduce((a, c) => a + c, 0) / quality.samples.length;
+  quality.samples.length = 0;
+  if (avg <= 38) return;
+  if (quality.ratio > 1) {
+    quality.ratio = quality.ratio > 1.5 ? 1.5 : 1; quality.steps++;
+    renderer.setPixelRatio(quality.ratio); resize();
+  } else if (earth.clouds && earth.clouds.visible) { earth.clouds.visible = false; quality.steps++; }
+}
 const clock = new THREE.Timer();
-function loop() {
+function loop(now = performance.now()) {
+  adaptQuality(now);
   clock.update();
   const dt = Math.min(0.12, clock.getDelta());
   current.update(dt);
@@ -757,4 +773,4 @@ document.querySelectorAll('.modal').forEach(m => {
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
 
 // 调试/测试入口
-window.__game = { progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
+window.__game = { quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
