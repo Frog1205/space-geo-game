@@ -3,7 +3,7 @@
 export const MOON_TYPES = {
   mare: { label: '月海', icon: '🌑', color: 0x6c5ce7 },
   crater: { label: '环形山', icon: '🕳️', color: 0xff9f43 },
-  landing: { label: '着陆点', icon: '🚩', color: 0xe5487a },
+  landing: { label: '着陆点', icon: '🚩', color: 0xe5487a, flag: true },
   basin: { label: '撞击盆地', icon: '🥣', color: 0x1f8fd6 },
 };
 

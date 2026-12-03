@@ -7,8 +7,10 @@ import { initChat } from './xiaoxing-chat.js';
 import { loadKnowledge } from './xiaoxing-client.js';
 import { buildDaily, dateKey } from './daily.js';
 import { initCraft } from './craft.js';
-import { MoonScene } from './moon.js';
+import { createMoon } from './moon.js';
+import { createMars } from './mars.js';
 import { MOON_TYPES } from '../data/moon.js';
+import { MARS_TYPES, MARS_COMPARE } from '../data/mars.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -25,7 +27,9 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const hub = new HubScene(renderer, { labelRoot: $('#hub-labels'), onSelect: selectBody });
 const earth = new EarthScene(renderer, { labelRoot: $('#earth-labels'), onPick: onEarthPick });
-const moon = new MoonScene(renderer, { labelRoot: $('#moon-labels'), onPick: (item, at) => openCard(item, at) });
+const moon = createMoon(renderer, { labelRoot: $('#moon-labels'), onPick: (item, at) => openCard(item, at) });
+const mars = createMars(renderer, { labelRoot: $('#mars-labels'), onPick: (item, at) => openCard(item, at) });
+const planets = { moon, mars };
 let current = hub;
 let mode = 'title';
 
@@ -35,6 +39,7 @@ function resize() {
   hub.resize(w, h);
   earth.resize(w, h);
   moon.resize(w, h);
+  mars.resize(w, h);
   if (earth.built) earth.measure();
 }
 window.addEventListener('resize', resize);
@@ -122,7 +127,7 @@ progress.onChange((e) => {
     celebrate(e.badge.icon, `获得徽章：${e.badge.name}`, `${e.badge.desc}<br><b>+${XP.badge} XP</b>`);
   }
   if (e.type === 'discover') earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id));
-  if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); moon.built && moon.refreshAllLabels(); updateDetectiveBtn(); }
+  if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); moon.built && moon.refreshAllLabels(); mars.built && mars.refreshAllLabels(); updateDetectiveBtn(); }
 });
 
 // ---------- 新手引导（3 步，可跳过）----------
@@ -197,6 +202,7 @@ function enterHub(first) {
   current = hub;
   earth.exit();
   moon.exit();
+  mars.exit();
   hub.enter();
   show($('#onboard'), false);
   show($('#btn-home'), false);
@@ -215,20 +221,22 @@ function selectBody(b) {
   if (!b.ready) { sfx.click(); toast(`🚧 ${b.name}模块正在建设中，敬请期待！`); return; }
   sfx.whoosh();
   show($('#hub-tip'), false);
-  hub.zoomTo(b, () => fadeSwap(b.id === 'moon' ? enterMoon : enterEarth));
+  hub.zoomTo(b, () => fadeSwap(b.id === 'moon' ? enterMoon : b.id === 'mars' ? enterMars : enterEarth));
 }
 
-function enterMoon() {
-  mode = 'moon';
+function enterPlanet(kind, tip) {
+  mode = kind;
   hub.exit();
-  moon.enter();
-  current = moon;
+  planets[kind].enter();
+  current = planets[kind];
   show($('#loading'), false);
   show($('#btn-home'));
   show($('#btn-detective'), false);
   show($('#layers'), false);
-  say('这里是月球！点一点地标，看看人类和探测器去过的地方 🌙', 8000);
+  say(tip, 8000);
 }
+const enterMoon = () => enterPlanet('moon', '这里是月球！点一点地标，看看人类和探测器去过的地方 🌙');
+const enterMars = () => enterPlanet('mars', '这里是火星！点一点地标，认识太阳系最高的火山和最长的峡谷 🔴');
 
 function enterEarth() {
   const doEnter = () => {
@@ -357,6 +365,11 @@ function openCard(item, at = {}) {
     const t = MOON_TYPES[item.type];
     icon = t.icon; chip = '月球 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#6c5ce7';
     body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${deepBlock(item.detail)}<div class="mini-quest">📍 月面坐标 ${fmtMoon(item.lat, item.lon)}</div>`;
+  } else if (kind === 'mars') {
+    const t = MARS_TYPES[item.type], cmp = MARS_COMPARE[item.id];
+    icon = t.icon; chip = '火星 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#d9572b';
+    const box = cmp ? `<div class="box compare"><h4>🆚 和地球比一比：${cmp.title}</h4><div class="cmp"><div><b>${cmp.a.label}</b><span>${cmp.a.value}</span></div><div class="vs">VS</div><div><b>${cmp.b.label}</b><span>${cmp.b.value}</span></div></div><p>${cmp.note}</p><small>数据来自星图知识库（待专家审核）</small></div>` : '';
+    body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${box}${deepBlock(item.detail)}<div class="mini-quest">📍 火星面坐标 ${fmtMoon(item.lat, item.lon)}</div>`;
   } else {
     icon = '💧'; chip = '湖泊'; title = '内陆湖泊';
     body = '<p class="lead">这里是一片内陆湖泊。试试点击附近的 💧 标志，认识世界著名的大湖！</p>';
@@ -393,7 +406,7 @@ function openCard(item, at = {}) {
   if (arr) { showQline(arr.cityId, arr.gained); if (arr.done) { sfx.discover(); toast('🎉 城市任务完成！'); } }
   card.classList.remove('hidden');
   card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-  (current === moon ? moon : earth).select(item.id);
+  (planets[kind] || earth).select(item.id);
 }
 function closeCard() {
   stopSpeech();
@@ -401,7 +414,7 @@ function closeCard() {
   show($('#card'), false);
   cardItem = null;
   clearTimeout(deepTimer);
-  earth.select(null); moon.select(null);
+  earth.select(null); moon.select(null); mars.select(null);
 }
 $('#card-speak').addEventListener('click', (e) => {
   const b = e.currentTarget, playing = b.classList.contains('playing');
@@ -414,7 +427,7 @@ $('#card-fly').addEventListener('click', () => {
   if (!cardItem) return;
   sfx.whoosh();
   const d = cardItem.kind === 'continent' || cardItem.kind === 'ocean' ? 2.6 : 1.6;
-  (cardItem.kind === 'moon' ? moon : earth).flyTo(cardItem.lon, cardItem.lat, d);
+  (planets[cardItem.kind] || earth).flyTo(cardItem.lon, cardItem.lat, d);
 });
 
 function onEarthPick(item, at) {
@@ -530,7 +543,7 @@ function renderPassport() {
     `⛰️ 地貌 ${cnt(f('landform'))}`, `🏙️ 城市 ${cnt(f('city'))}`,
     `🏅 徽章 ${Object.keys(progress.state.badges).length}/${BADGES.length}`,
     `🕵️ 侦探最高连对 ${progress.flag('detectiveBest') || 0}`,
-    `🌙 月球 ${Object.keys(progress.state.found).filter(k => k.startsWith('moon-')).length}/15`, `🔥 连续探索 ${progress.streakNow(dateKey())} 天`,
+    `🌙 月球 ${Object.keys(progress.state.found).filter(k => k.startsWith('moon-')).length}/15`, `🔴 火星 ${Object.keys(progress.state.found).filter(k => k.startsWith('mars-')).length}/15`, `🔥 连续探索 ${progress.streakNow(dateKey())} 天`,
     `🗺️ 城市任务 ${Object.values(progress.state.quests || {}).filter(q => q.done).length}/${QUESTS.length || 91}`,
   ].map(s => `<span class="pill">${s}</span>`).join('');
   const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市']];
@@ -673,4 +686,4 @@ document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e)
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
 
 // 调试/测试入口
-window.__game = { progress, earth, moon, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]) };
+window.__game = { progress, earth, moon, mars, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]) };

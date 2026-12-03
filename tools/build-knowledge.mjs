@@ -5,6 +5,7 @@ import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
 import { MOON, MOON_BODY, MOON_TYPES } from '../data/moon.js';
+import { MARS, MARS_BODY, MARS_TYPES } from '../data/mars.js';
 
 const SRC_TEXTBOOK = '中国中小学地理教材常用数据（待逐条补充出处）';
 const SRC_PUBLIC = '公开资料整理（待逐条补充出处）';
@@ -67,6 +68,19 @@ for (const c of CITIES) {
 for (const m of MOON) {
   const e = { id: m.id, name: m.name, kind: 'moon' };
   add(e, '位置', `${m.name}是月球上的一处${MOON_TYPES[m.type].label}，大约在月面${m.lat >= 0 ? '北纬' : '南纬'}${Math.abs(m.lat).toFixed(1)}度、${m.lon >= 0 ? '东经' : '西经'}${Math.abs(m.lon).toFixed(1)}度。`);
+  add(e, '关键数据', `${m.name}的关键数据：${m.stat}。`, { source: SRC_TEXTBOOK });
+  add(e, '简介', `${m.name}：${m.short}`);
+  sentences(m.detail).forEach(s => add(e, '详解', `${m.name}：${s}`));
+}
+// 火星 Lite：同样追加在末尾（在月球之后）
+{
+  const e = { id: 'mars-body', name: '火星', kind: 'mars' };
+  add(e, '概况', '火星是太阳系里离太阳第四近的行星，因为表面是红色的，也叫"红色星球"。', { source: SRC_TEXTBOOK });
+  for (const [a, b] of MARS_BODY) add(e, a, `火星的${a}：${b}。`, { source: SRC_TEXTBOOK });
+}
+for (const m of MARS) {
+  const e = { id: m.id, name: m.name, kind: 'mars' };
+  add(e, '位置', `${m.name}是火星上的一处${MARS_TYPES[m.type].label}，大约在火星面${m.lat >= 0 ? '北纬' : '南纬'}${Math.abs(m.lat).toFixed(1)}度、${m.lon >= 0 ? '东经' : '西经'}${Math.abs(m.lon).toFixed(1)}度。`);
   add(e, '关键数据', `${m.name}的关键数据：${m.stat}。`, { source: SRC_TEXTBOOK });
   add(e, '简介', `${m.name}：${m.short}`);
   sentences(m.detail).forEach(s => add(e, '详解', `${m.name}：${s}`));
