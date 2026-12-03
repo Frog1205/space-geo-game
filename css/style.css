@@ -268,3 +268,23 @@ body.age-senior .card-actions { gap: 10px; }
 .daily-done .big { font-size: 48px; }
 .daily-review { text-align: left; padding-left: 0; list-style: none; font-size: 14px; line-height: 1.8; }
 body.age-senior .daily-text, body.age-senior .daily-opt, body.age-senior .daily-fb, body.age-senior .daily-review { font-size: 18px; }
+
+/* 地貌炼成 */
+.craft-slots { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 10px; }
+.craft-slots .plus { font-size: 22px; font-weight: 900; }
+.craft-slots .slot { font: inherit; font-weight: 800; font-size: 16px; min-width: 110px; min-height: 52px; padding: 6px 10px; border: 3px dashed var(--ink); border-radius: 16px; background: #fff; cursor: pointer; }
+.craft-slots .slot.on { border-style: solid; background: var(--sun); }
+#craft-out { min-height: 110px; text-align: center; margin-bottom: 8px; }
+#craft-out .hint { opacity: .7; font-weight: 700; margin-top: 30px; }
+#craft-out .big { font-size: 40px; }
+.craft-xp { background: #fff4cc; border: 2px solid var(--ink); border-radius: 10px; padding: 1px 8px; font-size: 13px; }
+.craft-why { font-size: 14px; line-height: 1.6; margin: 4px 0; }
+.craft-why small { display: block; opacity: .6; font-size: 11px; }
+.craft-stat { font-weight: 800; font-size: 13px; margin: 4px 0 8px; }
+.craft-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.craft-els { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.craft-els .el { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-height: 64px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.craft-els .el span { font-size: 24px; }
+.craft-els .el em { font-style: normal; font-weight: 800; font-size: 13px; }
+.craft-els .el:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+body.age-senior .craft-why, body.age-senior .craft-stat, body.age-senior .craft-els .el em, body.age-senior .craft-slots .slot { font-size: 18px; }

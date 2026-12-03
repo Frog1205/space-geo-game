@@ -7,7 +7,7 @@ import { isYesterday } from './daily.js';
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
 
-const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {}, daily: null, streak: { n: 0, last: '', best: 0 } });
+const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {}, crafted: {}, daily: null, streak: { n: 0, last: '', best: 0 } });
 let state = load();
 
 function load() {
@@ -94,6 +94,15 @@ export const progress = {
     const found = Object.entries(state.found).sort((a, b) => a[1] - b[1]).map(e => names.get(e[0])).filter(Boolean).slice(-12);
     const weak = Object.values(state.weak).sort((a, b) => a.t - b.t).map(w => w.name).slice(-6);
     return { found, weak };
+  },
+  // 炼成：首次合成某个地貌获得经验；返回获得的经验
+  craft(productId) {
+    if (!state.crafted) state.crafted = {};
+    if (state.crafted[productId]) return 0;
+    state.crafted[productId] = Date.now(); save();
+    this.addXP(XP.craft, 'craft');
+    this.emit({ type: 'craft', id: productId });
+    return XP.craft;
   },
   // ---- 每日挑战 ----
   // 取得（或创建）当天的挑战；当天内重复调用返回同一份题目

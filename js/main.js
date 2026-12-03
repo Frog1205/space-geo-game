@@ -6,6 +6,7 @@ import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
 import { loadKnowledge } from './xiaoxing-client.js';
 import { buildDaily, dateKey } from './daily.js';
+import { initCraft } from './craft.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -476,6 +477,20 @@ $('#pp-grid').addEventListener('click', (e) => {
   if (progress.isFound(entry.item.id)) openCard(entry.item);
   else { closeCard(); earth.select(entry.item.id); say(`<b>${entry.item.name}</b> 就在这里！点击它来收集印章吧。`); }
 });
+
+// ---------- 地貌炼成 ----------
+const craft = initCraft({
+  progress, sfx,
+  onFly(item) {
+    if (mode !== 'earth') { toast('先进入地球，再飞到真实地点吧！'); return; }
+    show($('#craft'), false);
+    const entry = earth.items.get(item.id); if (!entry) return;
+    if (quest) stopDetective();
+    earth.flyTo(entry.item.lon, entry.item.lat, 1.7); sfx.whoosh();
+    openCard(entry.item);
+  },
+});
+$('#btn-craft').addEventListener('click', () => { sfx.open(); craft.open(); });
 
 // ---------- 每日挑战 ----------
 const esc2 = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

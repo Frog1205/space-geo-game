@@ -38,6 +38,7 @@
     </div>
     <div class="hud-right">
       <button id="btn-detective" class="btn btn-icon hidden" title="地理侦探">🕵️<span class="lbl-txt">侦探</span></button>
+      <button id="btn-craft" class="btn btn-icon" title="地貌炼成">⚗️<span class="lbl-txt">炼成</span></button>
       <button id="btn-daily" class="btn btn-icon" title="每日挑战">📅<span class="lbl-txt">每日</span><b id="daily-badge" class="daily-badge hidden"></b></button>
       <button id="btn-passport" class="btn btn-icon" title="探险图鉴">📔<span class="lbl-txt">图鉴</span></button>
       <button id="btn-settings" class="btn btn-icon" title="设置">⚙️</button>
@@ -110,6 +111,18 @@
       <div class="pp-summary" id="pp-summary"></div>
       <div class="tabs" id="pp-tabs"></div>
       <div class="pp-grid" id="pp-grid"></div>
+    </div>
+  </div>
+
+  <!-- 地貌炼成 -->
+  <div id="craft" class="modal hidden">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2>⚗️ 地貌炼成</h2>
+      <div class="pp-summary"><span class="pill" id="craft-sum"></span></div>
+      <div class="craft-slots"><button type="button" id="craft-a" class="slot">？</button><span class="plus">＋</span><button type="button" id="craft-b" class="slot">？</button></div>
+      <div id="craft-out"></div>
+      <div class="craft-els" id="craft-els"></div>
     </div>
   </div>
 
