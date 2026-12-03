@@ -26,8 +26,11 @@
 
 ## 架构
 - 纯前端 ES 模块 + Three.js r187（`lib/`），通过 importmap 引入，无需构建工具。
-- `js/main.js` 界面与流程 · `js/earth.js` 地球场景 · `js/hub.js` 星际枢纽 · `js/texture.js` 程序化贴图 · `js/models.js` 卡通模型 · `js/progress.js` 成长系统 · `js/knowledge.js` 小星知识检索
-- 数据：`data/cities.js`（91 城）、`data/landforms.js`（53 处地貌）、`data/world.js`（大洲、大洋、等级）、`data/knowledge.json`（由脚本生成，不要手改）
+- `js/main.js` 界面与流程 · `js/earth.js` 地球场景 · `js/hub.js` 星际枢纽 · `js/texture.js` 程序化贴图（大洲轮廓按需 `loadShapes()`）· `js/models.js` 卡通模型 · `js/progress.js` 成长系统（经验、发现、答题、掌握度、每日挑战、城市任务、炼成存档）· `js/knowledge.js` 小星知识检索
+- 星球与玩法：`js/planet.js` 通用行星场景（`js/moon.js`、`js/mars.js` 只提供贴图与配置）· `js/galaxy.js` 银河系 · `js/craft.js` 地貌炼成 · `js/daily.js` 每日挑战选题 · `js/postcard.js` 明信片 · `js/tts.js` 朗读 · `js/xiaoxing-core.js`（提示词、输入过滤、检索查询）· `js/xiaoxing-client.js` / `js/xiaoxing-chat.js` 小星对话
+- 数据：`data/cities.js`（91 城）、`data/landforms.js`（53 处地貌）、`data/world.js`（大洲、大洋、等级、XP）、`data/moon.js` / `mars.js` / `galaxy.js`（星球地标）、`data/recipes.js`（炼成配方）；由脚本生成、不要手改：`data/knowledge.json`（`tools/build-knowledge.mjs`，**只能在末尾追加，保证旧事实 id 不变**）、`data/quests.json`、`data/mascots.json`、`data/general-facts.json`、`data/quizbank.json`
+- 校验脚本（改了对应数据后运行）：`node tools/check-quests.mjs` · `check-mascots.mjs` · `check-recipes.mjs` · `check-planets.mjs` · `check-quizbank.mjs` · `measure-startup.mjs`（启动体积）
+- 评测：`eval/`（见 `eval/README.md`）。开发集在 `eval/datasets/dev-*.json`，运行 `node eval/run.mjs --set dev-xxx --provider deepseek --k 3`；服务端要用 `RATE_LIMIT=100000 npm run start:cloud` 启动（否则默认限流会拦掉大部分样本）。**锁定集不得查看逐题结果**
 
 ## 规则
 - 事实性内容只能来自知识库；虚构内容必须标注"虚构剧情"。
