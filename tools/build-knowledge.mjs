@@ -1,6 +1,6 @@
 // 由游戏数据生成小星知识库：每条事实带来源、审核状态、风险等级
 // 用法：node tools/build-knowledge.mjs
-import { writeFileSync } from 'fs';
+import { writeFileSync, readFileSync, existsSync } from 'fs';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
@@ -56,6 +56,12 @@ for (const c of CITIES) {
   add(e, '人口', `${c.name}都市区人口约${c.pop}万（不同统计口径差异较大，为近似值）。`);
   add(e, '地理', `${c.name}：${c.geo}`);
   add(e, '城市故事', `${c.name}的游戏城市故事（虚构）：${c.story}`, { fiction: true });
+}
+// 事实溯源（E1）判为 mismatch / unverified 的条目标上 dispute，小星引用时要提示"不同资料说法不完全一样"
+const srcFile = new URL('../data/sources.json', import.meta.url);
+if (existsSync(srcFile)) {
+  const verdict = new Map(JSON.parse(readFileSync(srcFile, 'utf8')).facts.map(x => [x.factId, x.verdict]));
+  for (const f of facts) if (['mismatch', 'unverified'].includes(verdict.get(f.id))) f.dispute = verdict.get(f.id);
 }
 const stat = facts.reduce((m, f) => (m[f.risk] = (m[f.risk] || 0) + 1, m), {});
 writeFileSync(new URL('../data/knowledge.json', import.meta.url), JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
