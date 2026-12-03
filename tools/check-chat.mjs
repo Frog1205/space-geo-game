@@ -1,0 +1,52 @@
+// 小星对话体验检查：思考动画 / 停止 / 重试 / 刷新后保留历史 / 重置清除。先起静态服务器（8000）。
+import { chromium, devices } from 'playwright';
+import { existsSync } from 'node:fs';
+const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
+const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
+async function enter(p) {
+  await p.goto('http://localhost:8000/'); await p.click('#btn-start');
+  await p.waitForFunction(() => window.__game?.earth && document.querySelector('#title').classList.contains('hidden'), null, { timeout: 60000 }); await p.waitForTimeout(600);
+  await p.evaluate(() => window.__game.progress.flag('onboarded', true));
+}
+for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
+  const b = await chromium.launch({ executablePath: exe, args }); const ctx = await b.newContext(opts); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await enter(p);
+  const openChat = async () => { await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(300); };
+  // 1. 正常回答（静态服务器 POST 501 → 离线）
+  await openChat();
+  await p.click('.chat-presets .qchip'); 
+  await p.waitForSelector('.chat-log .msg.bot .src', { timeout: 15000 });
+  ok(!!(await p.$('.chat-log .msg.bot .tts-btn')), `${name} 回答后应有朗读按钮`);
+  // 2. 刷新后保留
+  await p.reload(); await enter(p); await openChat();
+  ok((await p.$$('.chat-log .msg.user')).length === 1, `${name} 刷新后应保留 1 条历史`);
+  // 3. 停止：服务端挂起
+  await p.route('**/api/xiaoxing/chat', () => { /* 永不响应 */ });
+  await p.fill('.chat-form input', '珠峰有多高？'); await p.click('.chat-form button');
+  await p.waitForSelector('.dots', { timeout: 3000 });
+  ok((await p.textContent('.chat-form button')) === '停止', `${name} 回答中按钮应变为停止`);
+  await p.click('.chat-form button'); await p.waitForTimeout(400);
+  ok((await p.textContent('.chat-log')).includes('已停止'), `${name} 停止后应显示已停止`);
+  ok((await p.textContent('.chat-form button')) === '发送', `${name} 停止后按钮应恢复`);
+  ok((await p.$$('.chat-log .msg.user')).length === 2, `${name} 停止后问题仍保留在对话中`);
+  await p.unroute('**/api/xiaoxing/chat');
+  // 4. 失败 + 重试：POST 与知识库都失败
+  await p.route('**/api/xiaoxing/chat', r => r.abort());
+  await p.route('**/data/knowledge.json', r => r.abort());
+  await p.fill('.chat-form input', '南极洲有人住吗？'); await p.click('.chat-form button');
+  await p.waitForSelector('.retry-btn', { timeout: 8000 });
+  await p.unroute('**/data/knowledge.json'); await p.unroute('**/api/xiaoxing/chat');
+  await p.evaluate(() => document.querySelector('.retry-btn').click());
+  await p.waitForFunction(() => document.querySelectorAll('.chat-log .msg.bot .src').length >= 2, null, { timeout: 15000 }).catch(() => {});
+  ok(!(await p.$('.retry-btn')), `${name} 重试成功后重试按钮应消失`);
+  // 5. 保存上限与重置清除
+  const n = await p.evaluate(() => JSON.parse(localStorage.getItem('xingtu-chat-v1') || '[]').length);
+  ok(n >= 2 && n <= 10, `${name} 已保存问答数异常：${n}`);
+  await p.evaluate(() => window.__game.progress.reset());
+  ok(await p.evaluate(() => localStorage.getItem('xingtu-chat-v1') === null), `${name} 重置进度后应清除对话历史`);
+  ok(errs.length === 0, `${name} 控制台错误 ${errs[0]}`);
+  await b.close();
+}
+console.log(bad ? `失败 ${bad} 项` : '小星对话检查通过'); process.exit(bad ? 1 : 0);

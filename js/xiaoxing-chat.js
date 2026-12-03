@@ -51,11 +51,11 @@ export function initChat({ progress, onOpen = () => {} }) {
   }
   function open(m = null) {
     panel.classList.remove('hidden'); onOpen();
-    if ((m?.city || null) !== (mascot?.city || null) || !log.children.length) setMascot(m);
+    if ((m?.city || null) !== (mascot?.city || null) || !log.children.length) { setMascot(m); if (!m) restore(); }
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
   }
-  function close() { panel.classList.add('hidden'); stopSpeech(); }
+  function close() { panel.classList.add('hidden'); stopSpeech(); ctrl && ctrl.abort(); }
   // 🔊 按钮：点一次朗读，再点停止
   log.addEventListener('click', (e) => {
     const b = e.target.closest('.tts-btn'); if (!b) return;
@@ -66,17 +66,52 @@ export function initChat({ progress, onOpen = () => {} }) {
     speak(b.closest('.msg').dataset.say || '', { onend: () => b.classList.remove('playing') });
   });
 
+  // ---------- 对话历史持久化：只保存和小星的最近 10 条问答（吉祥物对话不保存） ----------
+  const SAVE_KEY = 'xingtu-chat-v1', SAVE_MAX = 10;
+  const loadSaved = () => { try { const a = JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.q === 'string' && typeof x.body === 'string') : []; } catch { return []; } };
+  const saveTurn = (t) => { try { localStorage.setItem(SAVE_KEY, JSON.stringify([...loadSaved(), t].slice(-SAVE_MAX))); } catch { /* 隐私模式等 */ } };
+  const clearSaved = () => { try { localStorage.removeItem(SAVE_KEY); } catch {} };
+  progress.onChange?.((e) => { if (e && e.type === 'reset') { clearSaved(); history.length = 0; if (!mascot) setMascot(null); } });
+
+  function renderBot(bubble, body, labels, provider) {
+    const src = labels.length ? `<div class="src">📚 知识来源：${labels.map(esc).join('、')}</div>` : '';
+    const mode = provider === 'offline' || provider === 'mock' ? '<div class="src">（离线模式：直接引用星图资料库）</div>' : '';
+    bubble.dataset.say = body;
+    bubble.innerHTML = esc(body).replace(/\n/g, '<br>') + src + mode + '<button type="button" class="tts-btn" aria-label="朗读" title="朗读">🔊</button>';
+  }
+  function restore() {
+    const saved = loadSaved(); if (!saved.length) return;
+    for (const t of saved) {
+      add('user', esc(t.q)); renderBot(add('bot', ''), t.body, t.labels || [], t.provider);
+      history.push({ role: 'user', content: t.q }, { role: 'assistant', content: t.body });
+    }
+  }
+
+  // ---------- 发送 / 停止 / 重试 ----------
+  const sendBtn = form.querySelector('button[type=submit]');
+  let ctrl = null;
+  function setBusy(on) {
+    busy = on; sendBtn.textContent = on ? '停止' : '发送'; sendBtn.classList.toggle('btn-danger', on);
+    sendBtn.setAttribute('aria-label', on ? '停止回答' : '发送');
+  }
+  sendBtn.addEventListener('click', (e) => { if (busy) { e.preventDefault(); ctrl && ctrl.abort(); } });
+  form.addEventListener('submit', (e) => { if (busy) e.stopImmediatePropagation(); }, true);
+
   async function send(q) {
     q = (q || '').trim().slice(0, 200);
     if (!q || busy) return;
-    busy = true; input.value = '';
+    input.value = '';
     add('user', esc(q));
-    const bubble = add('bot', '<span class="dots">小星思考中…</span>');
+    ask(q);
+  }
+  async function ask(q) {
+    setBusy(true); ctrl = new AbortController();
+    const bubble = add('bot', '<span class="dots">小星在想<i>.</i><i>.</i><i>.</i></span>');
     let streamed = '';
     try {
       const profile = { ...progress.memory(), type: progress.ageType(), ...(mascot ? { mascot: mascot.city } : {}) };
       const r = await askXiaoxing({
-        question: q, history: history.slice(-6), profile,
+        question: q, history: history.slice(-6), profile, signal: ctrl.signal,
         onToken: (t) => {
           streamed += t;
           bubble.innerHTML = esc(stripSources(streamed)).replace(/\n/g, '<br>');
@@ -85,14 +120,18 @@ export function initChat({ progress, onOpen = () => {} }) {
       });
       history.push({ role: 'user', content: q }, { role: 'assistant', content: r.body });
       const labels = await sourceLabels(r.sources);
-      const src = labels.length ? `<div class="src">📚 知识来源：${labels.map(esc).join('、')}</div>` : '';
-      const mode = r.provider === 'offline' || r.provider === 'mock' ? '<div class="src">（离线模式：直接引用星图资料库）</div>' : '';
-      bubble.dataset.say = r.body;
-      bubble.innerHTML = esc(r.body).replace(/\n/g, '<br>') + src + mode + '<button type="button" class="tts-btn" aria-label="朗读" title="朗读">🔊</button>';
-    } catch {
-      bubble.textContent = '哎呀，小星刚才走神了，再问一次好吗？';
+      renderBot(bubble, r.body, labels, r.provider);
+      if (!mascot) saveTurn({ q, body: r.body, labels, provider: r.provider });
+    } catch (err) {
+      if (ctrl.signal.aborted) {
+        const part = stripSources(streamed).trim();
+        bubble.innerHTML = (part ? esc(part).replace(/\n/g, '<br>') + ' ' : '') + '<span class="src">（已停止）</span>';
+      } else {
+        bubble.innerHTML = '哎呀，小星刚才走神了。<button type="button" class="qchip retry-btn">🔄 重试</button>';
+        bubble.querySelector('.retry-btn').addEventListener('click', () => { bubble.remove(); ask(q); });
+      }
     }
-    busy = false; log.scrollTop = log.scrollHeight;
+    setBusy(false); ctrl = null; log.scrollTop = log.scrollHeight;
   }
   return { open, openMascot: (m) => open(m), close, toggle: () => panel.classList.contains('hidden') ? open(null) : close() };
 }
