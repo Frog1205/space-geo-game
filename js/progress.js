@@ -2,11 +2,12 @@
 import { LEVELS, RANKS, XP, CONTINENTS, OCEANS } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
+import { isYesterday } from './daily.js';
 
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
 
-const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {} });
+const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {}, daily: null, streak: { n: 0, last: '', best: 0 } });
 let state = load();
 
 function load() {
@@ -94,6 +95,34 @@ export const progress = {
     const weak = Object.values(state.weak).sort((a, b) => a.t - b.t).map(w => w.name).slice(-6);
     return { found, weak };
   },
+  // ---- 每日挑战 ----
+  // 取得（或创建）当天的挑战；当天内重复调用返回同一份题目
+  dailyGet(date, makeQs) {
+    if (!state.daily || state.daily.date !== date) { state.daily = { date, qs: makeQs(), ans: [], done: false }; save(); }
+    return state.daily;
+  },
+  // 回答第 i 题；返回 { correct, done, gained }。已答过的题不重复计分
+  dailyAnswer(i, choice) {
+    const d = state.daily, q = d?.qs[i];
+    if (!q || d.ans[i] !== undefined) return null;
+    d.ans[i] = choice;
+    const correct = choice === q.answer;
+    let gained = 0;
+    if (correct) { gained += XP.daily; this.mastered(q.entity); } else this.miss(q.entity, q.name);
+    let done = false;
+    if (d.qs.every((_, k) => d.ans[k] !== undefined)) {
+      done = d.done = true;
+      const st = state.streak;
+      if (st.last !== d.date) { st.n = isYesterday(st.last, d.date) ? st.n + 1 : 1; st.last = d.date; st.best = Math.max(st.best || 0, st.n); }
+      gained += XP.dailyDone;
+    }
+    save();
+    if (gained) this.addXP(gained, 'daily');
+    this.emit({ type: 'daily', done });
+    return { correct, done, gained };
+  },
+  // 今天的连续天数：最近一次完成是今天或昨天才算数，否则已中断
+  streakNow(today) { const st = state.streak; return st.last === today || isYesterday(st.last, today) ? st.n : 0; },
   checkBadges() {
     for (const b of BADGES) {
       if (!state.badges[b.id] && b.test(state.found)) {

@@ -252,3 +252,19 @@ body.age-senior .card-actions { gap: 10px; }
 
 /* 手机聊天面板：用动态视口高度，输入框始终在可见区域内 */
 @media (max-width: 700px) { .chat { height: 100dvh; } }
+
+/* 每日挑战 */
+#btn-daily { position: relative; }
+.daily-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #e5487a; color: #fff; border: 2px solid var(--ink); font-size: 11px; line-height: 14px; text-align: center; }
+.daily-badge.done { background: #2e9e6a; }
+.daily-no { font-weight: 800; opacity: .7; font-size: 13px; }
+.daily-text { font-size: 18px; font-weight: 800; margin: 6px 0 12px; }
+.daily-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.daily-opt { font-size: 15px; padding: 10px 8px; min-height: 44px; }
+.daily-opt.right { background: #b8f0cf; }
+.daily-opt.wrong { background: #ffc9c9; }
+.daily-fb { margin-top: 10px; font-weight: 700; min-height: 20px; }
+.daily-done { text-align: center; }
+.daily-done .big { font-size: 48px; }
+.daily-review { text-align: left; padding-left: 0; list-style: none; font-size: 14px; line-height: 1.8; }
+body.age-senior .daily-text, body.age-senior .daily-opt, body.age-senior .daily-fb, body.age-senior .daily-review { font-size: 18px; }

@@ -4,6 +4,8 @@ import { EarthScene } from './earth.js';
 import { speak, stop as stopSpeech, setEnabled as setTtsEnabled } from './tts.js';
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
+import { loadKnowledge } from './xiaoxing-client.js';
+import { buildDaily, dateKey } from './daily.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -433,6 +435,7 @@ function renderPassport() {
     `⛰️ 地貌 ${cnt(f('landform'))}`, `🏙️ 城市 ${cnt(f('city'))}`,
     `🏅 徽章 ${Object.keys(progress.state.badges).length}/${BADGES.length}`,
     `🕵️ 侦探最高连对 ${progress.flag('detectiveBest') || 0}`,
+    `🔥 连续探索 ${progress.streakNow(dateKey())} 天`,
   ].map(s => `<span class="pill">${s}</span>`).join('');
   const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市']];
   $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" class="${ppTab === k ? 'on' : ''}">${n}</button>`).join('');
@@ -473,6 +476,55 @@ $('#pp-grid').addEventListener('click', (e) => {
   if (progress.isFound(entry.item.id)) openCard(entry.item);
   else { closeCard(); earth.select(entry.item.id); say(`<b>${entry.item.name}</b> 就在这里！点击它来收集印章吧。`); }
 });
+
+// ---------- 每日挑战 ----------
+const esc2 = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function updateDailyBadge() {
+  const today = dateKey(), d = progress.state.daily;
+  const pending = !d || d.date !== today || !d.done;
+  const b = $('#daily-badge');
+  b.textContent = pending ? '!' : '✓'; b.classList.toggle('done', !pending); show(b);
+}
+async function openDaily() {
+  const today = dateKey();
+  show($('#daily')); $('#daily-body').innerHTML = '<p>正在准备今天的题目…</p>';
+  let d;
+  try {
+    const facts = (await loadKnowledge()).facts;
+    d = progress.dailyGet(today, () => buildDaily(today, facts, { weak: progress.state.weak, found: progress.state.found }));
+  } catch { $('#daily-body').innerHTML = '<p>题目加载失败了，请稍后再试。</p>'; return; }
+  renderDaily();
+}
+function renderDaily() {
+  const d = progress.state.daily, today = dateKey();
+  const total = d.qs.length, answered = d.qs.filter((_, i) => d.ans[i] !== undefined).length;
+  const streak = progress.streakNow(today);
+  $('#daily-sum').innerHTML = [`🔥 连续探索 ${streak} 天`, `🏆 最长 ${progress.state.streak.best || 0} 天`, `📝 今日 ${answered}/${total}`].map(t => `<span class="pill">${t}</span>`).join('');
+  const body = $('#daily-body');
+  if (!total) { body.innerHTML = '<p>今天暂时没有合适的题目，明天再来吧！</p>'; return; }
+  if (d.done) {
+    const right = d.qs.filter((q, i) => d.ans[i] === q.answer).length;
+    body.innerHTML = `<div class="daily-done"><div class="big">${right === total ? '🌟' : '👍'}</div><p><b>今天的挑战完成啦！</b>答对 ${right} / ${total} 题。</p><p>明天再来，连续天数就会继续增加～</p>
+      <ul class="daily-review">${d.qs.map((q, i) => `<li>${d.ans[i] === q.answer ? '✅' : '❌'} ${esc2(q.q)} <b>${esc2(q.options[q.answer])}</b></li>`).join('')}</ul></div>`;
+    return;
+  }
+  const i = d.qs.findIndex((_, k) => d.ans[k] === undefined), q = d.qs[i];
+  body.innerHTML = `<div class="daily-q"><div class="daily-no">第 ${i + 1} / ${total} 题</div><p class="daily-text">${esc2(q.q)}</p>
+    <div class="daily-opts">${q.options.map((o, k) => `<button class="btn daily-opt" data-i="${i}" data-k="${k}">${esc2(o)}</button>`).join('')}</div><div class="daily-fb" id="daily-fb"></div></div>`;
+}
+$('#daily-body').addEventListener('click', (e) => {
+  const next = e.target.closest('#daily-next');
+  if (next) { sfx.click(); renderDaily(); updateDailyBadge(); return; }
+  const b = e.target.closest('.daily-opt'); if (!b || b.disabled) return;
+  const i = +b.dataset.i, k = +b.dataset.k, q = progress.state.daily.qs[i];
+  const r = progress.dailyAnswer(i, k); if (!r) return;
+  document.querySelectorAll('.daily-opt').forEach(x => { x.disabled = true; x.classList.toggle('right', +x.dataset.k === q.answer); x.classList.toggle('wrong', +x.dataset.k === k && k !== q.answer); });
+  r.correct ? sfx.discover() : sfx.click();
+  $('#daily-fb').innerHTML = `<p>${r.correct ? '答对啦！+' + XP.daily + ' XP 🎉' : '差一点～正确答案是「' + esc2(q.options[q.answer]) + '」'}${r.done ? `<br>🎊 今日挑战完成！额外 +${XP.dailyDone} XP` : ''}</p><button class="btn btn-small" id="daily-next">${r.done ? '看结果' : '下一题'}</button>`;
+  $('#daily-sum').firstChild.textContent = `🔥 连续探索 ${progress.streakNow(dateKey())} 天`;
+});
+$('#btn-daily').addEventListener('click', () => { sfx.open(); openDaily(); });
+updateDailyBadge();
 
 // ---------- 设置 ----------
 function applyAge() { document.body.classList.toggle('age-senior', progress.ageType() === 'senior'); }
