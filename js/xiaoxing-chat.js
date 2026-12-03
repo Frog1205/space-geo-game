@@ -1,8 +1,23 @@
 // 小星聊天面板：PC 为右下角面板，手机为全屏抽屉。只调用 askXiaoxing。
 import { askXiaoxing } from './xiaoxing-client.js';
 
-const PRESETS = ['地球有多大？', '为什么会有四季？', '太平洋为什么叫太平洋？', '赤道在哪里？'];
+// 预设问题必须能在知识库中找到答案（见 eval/xiaoxing-eval.json）
+const PRESETS = ['珠峰有多高？', '世界上最深的湖是哪个？', '撒哈拉沙漠有多大？', '南极洲有人住吗？', '天空之镜在哪里？', '马里亚纳海沟有多深？'];
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const stripSources = (t) => t.replace(/【来源[^】]*】?\s*$/, '').replace(/【[^】]*$/, '');
+
+// 来源编号 → "地点 · 主题"，用于展示
+let factIndex = null;
+async function sourceLabels(ids) {
+  if (!ids.length) return [];
+  try {
+    if (!factIndex) {
+      const data = await (await fetch('data/knowledge.json')).json();
+      factIndex = new Map(data.facts.map(f => [f.id, `${f.name} · ${f.topic}`]));
+    }
+  } catch { return ids; }
+  return [...new Set(ids.map(id => factIndex.get(id) || id))];
+}
 
 export function initChat({ progress, onOpen = () => {} }) {
   const panel = document.getElementById('chat');
@@ -34,22 +49,27 @@ export function initChat({ progress, onOpen = () => {} }) {
   async function send(q) {
     q = (q || '').trim().slice(0, 200);
     if (!q || busy) return;
-    busy = true; input.value = ''; presets.classList.add('hidden');
+    busy = true; input.value = '';
     add('user', esc(q));
     const bubble = add('bot', '<span class="dots">小星思考中…</span>');
-    let got = false;
+    let streamed = '';
     try {
+      const profile = { ...progress.memory(), type: progress.setting('depth') === 'short' ? 'kid' : 'adult' };
       const r = await askXiaoxing({
-        question: q, history: history.slice(-6),
-        profile: progress.memory(),
-        onToken: () => {},
+        question: q, history: history.slice(-6), profile,
+        onToken: (t) => {
+          streamed += t;
+          bubble.innerHTML = esc(stripSources(streamed)).replace(/\n/g, '<br>');
+          log.scrollTop = log.scrollHeight;
+        },
       });
-      got = true;
       history.push({ role: 'user', content: q }, { role: 'assistant', content: r.body });
-      const src = r.sources.length ? `<div class="src">📚 知识来源：${r.sources.map(esc).join('、')}</div>` : '';
-      bubble.innerHTML = esc(r.body).replace(/\n/g, '<br>') + src;
+      const labels = await sourceLabels(r.sources);
+      const src = labels.length ? `<div class="src">📚 知识来源：${labels.map(esc).join('、')}</div>` : '';
+      const mode = r.provider === 'offline' || r.provider === 'mock' ? '<div class="src">（离线模式：直接引用星图资料库）</div>' : '';
+      bubble.innerHTML = esc(r.body).replace(/\n/g, '<br>') + src + mode;
     } catch {
-      if (!got) bubble.textContent = '哎呀，小星刚才走神了，再问一次好吗？';
+      bubble.textContent = '哎呀，小星刚才走神了，再问一次好吗？';
     }
     busy = false; log.scrollTop = log.scrollHeight;
   }

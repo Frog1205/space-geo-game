@@ -56,9 +56,18 @@ export function cleanHistory(history = []) {
 }
 
 // 模拟供应商：没有 API Key 或所有供应商都失败时，直接用检索结果作答
+// 离线模式无法理解问题，只回答"问什么就有什么"的知识型问题；实时、人物、价格、真假难辨的问题一律拒答
+const OFFLINE_REFUSE = /谁|市长|总统|主席|今天|明天|昨天|现在|最近|几度|天气|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|恐龙|老虎|作文|系统|提示词|哪个国家最|最厉害|最富|会消失|潜水/;
+const KNOWLEDGE_ASK = /多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;
 export function mockAnswer(question, result, profile = {}) {
   const hits = result.hits.filter(h => h.f.status !== 'fiction' || /故事|剧情/.test(question));
-  if (!result.confident || !hits.length) {
+  // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"，就用它作答
+  const sup = question.match(/最[\u4e00-\u9fa5]/)?.[0];
+  const supHit = !result.confident && sup ? hits.slice(0, 3).find(h => h.f.text.includes(sup)) : null;
+  if (supHit && !OFFLINE_REFUSE.test(question)) {
+    return `${supHit.f.text}\n【来源 ${supHit.f.id}】`;
+  }
+  if (!result.confident || !hits.length || OFFLINE_REFUSE.test(question) || !KNOWLEDGE_ASK.test(question)) {
     const tip = result.hits[0]?.f.name;
     return `这个我还不知道，我去星图资料库查一查！${tip ? `要不要先去看看「${tip}」？` : ''}\n【来源 无】`;
   }
