@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HubScene } from './hub.js';
 import { EarthScene } from './earth.js';
+import { speak, stop as stopSpeech, setEnabled as setTtsEnabled } from './tts.js';
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
@@ -146,6 +147,7 @@ $('#guide-chat').addEventListener('click', () => chat.toggle());
 $('#btn-start').addEventListener('click', () => {
   unlockAudio();
   setSound(progress.setting('sound'));
+  setTtsEnabled(progress.setting('sound'));
   sfx.open();
   show($('#title'), false);
   show($('#hud'));
@@ -236,6 +238,7 @@ function countIn(cont) {
 }
 
 function openCard(item, at = {}) {
+  stopSpeech(); $('#card-speak').classList.remove('playing');
   cardItem = item;
   const card = $('#card');
   let icon, chip, title, en = '', body = '', kind = item.kind, chipColor = '#6c5ce7';
@@ -296,11 +299,19 @@ function openCard(item, at = {}) {
   earth.select(item.id);
 }
 function closeCard() {
+  stopSpeech();
+  $('#card-speak').classList.remove('playing');
   show($('#card'), false);
   cardItem = null;
   clearTimeout(deepTimer);
   earth.select(null);
 }
+$('#card-speak').addEventListener('click', (e) => {
+  const b = e.currentTarget, playing = b.classList.contains('playing');
+  if (playing) { stopSpeech(); b.classList.remove('playing'); return; }
+  b.classList.add('playing');
+  speak(`${$('#card-title').textContent}。${$('#card-body').innerText}`, { onend: () => b.classList.remove('playing') });
+});
 $('#card-close').addEventListener('click', () => { sfx.click(); closeCard(); });
 $('#card-fly').addEventListener('click', () => {
   if (!cardItem) return;
@@ -470,7 +481,7 @@ function renderSettings() {
 }
 $('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); show($('#settings')); });
 $('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
-$('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
+$('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
 let resetArmed = 0;
 $('#set-reset').addEventListener('click', () => {
   const b = $('#set-reset');

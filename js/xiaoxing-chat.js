@@ -1,5 +1,6 @@
 // 小星聊天面板：PC 为右下角面板，手机为全屏抽屉。只调用 askXiaoxing。
 import { askXiaoxing, loadKnowledge } from './xiaoxing-client.js';
+import { speak, stop as stopSpeech } from './tts.js';
 
 // 预设问题必须能在知识库中找到答案（见 eval/xiaoxing-eval.json）
 const PRESETS = ['珠峰有多高？', '世界上最深的湖是哪个？', '撒哈拉沙漠有多大？', '南极洲有人住吗？', '天空之镜在哪里？', '马里亚纳海沟有多深？'];
@@ -45,7 +46,16 @@ export function initChat({ progress, onOpen = () => {} }) {
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
   }
-  function close() { panel.classList.add('hidden'); }
+  function close() { panel.classList.add('hidden'); stopSpeech(); }
+  // 🔊 按钮：点一次朗读，再点停止
+  log.addEventListener('click', (e) => {
+    const b = e.target.closest('.tts-btn'); if (!b) return;
+    const playing = b.classList.contains('playing');
+    log.querySelectorAll('.tts-btn.playing').forEach(x => x.classList.remove('playing'));
+    if (playing) { stopSpeech(); return; }
+    b.classList.add('playing');
+    speak(b.closest('.msg').dataset.say || '', { onend: () => b.classList.remove('playing') });
+  });
 
   async function send(q) {
     q = (q || '').trim().slice(0, 200);
@@ -68,7 +78,8 @@ export function initChat({ progress, onOpen = () => {} }) {
       const labels = await sourceLabels(r.sources);
       const src = labels.length ? `<div class="src">📚 知识来源：${labels.map(esc).join('、')}</div>` : '';
       const mode = r.provider === 'offline' || r.provider === 'mock' ? '<div class="src">（离线模式：直接引用星图资料库）</div>' : '';
-      bubble.innerHTML = esc(r.body).replace(/\n/g, '<br>') + src + mode;
+      bubble.dataset.say = r.body;
+      bubble.innerHTML = esc(r.body).replace(/\n/g, '<br>') + src + mode + '<button type="button" class="tts-btn" aria-label="朗读" title="朗读">🔊</button>';
     } catch {
       bubble.textContent = '哎呀，小星刚才走神了，再问一次好吗？';
     }

@@ -233,3 +233,8 @@ body.questing #toasts { top: 230px; }
 .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 3px solid var(--ink); }
 .chat-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 10px; }
 @media (max-width: 700px) { .chat { inset: 0; width: auto; height: auto; border-radius: 0; border-width: 0; } }
+
+/* 朗读按钮：没有中文语音或声音关闭时整体隐藏 */
+body.no-tts .tts-btn { display: none !important; }
+.msg .tts-btn { display: inline-block; margin-top: 6px; padding: 2px 10px; min-height: 32px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 14px; cursor: pointer; }
+.tts-btn.playing { background: var(--sun); }
