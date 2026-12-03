@@ -52,9 +52,14 @@ export function rankOf(lv) {
 
 // ---- 知识点掌握度 ----
 const CONT_CITY = { AS: '亚洲城市', EU: '欧洲城市', AF: '非洲城市', NA: '北美城市', SA: '南美城市', OC: '大洋洲城市' };
-export const TOPICS = ['大洲', '大洋', ...Object.values(LANDFORM_CATS), ...Object.values(CONT_CITY)];
+// 通用知识（gen-N，N 对应 tools/build-general-facts.mjs 里 TOPICS 的顺序，共 48 个）归并为 7 个大类
+const GEN_GROUPS = { '地球运动与坐标': [0, 1, 2, 3, 4, 38], '地球内部与地壳运动': [6, 7, 8, 9, 46, 47], '大气与天气气候': [11, 12, 14, 15, 16, 17, 18, 19, 20, 36],
+  '水与海洋': [5, 10, 13, 21, 22, 23, 27, 28], '地貌与地图': [24, 25, 26, 29, 30, 31, 32, 33], '人文与资源': [34, 35, 37], '天文': [39, 40, 41, 42, 43, 44, 45] };
+export const GEN_GROUP_OF = Object.fromEntries(Object.entries(GEN_GROUPS).flatMap(([g, ids]) => ids.map(i => [i, g])));
+export const TOPICS = ['大洲', '大洋', ...Object.values(LANDFORM_CATS), ...Object.values(CONT_CITY), ...Object.keys(GEN_GROUPS)];
 // 实体 id → 知识点名称（没有对应知识点返回 null）
 export function topicOf(id) {
+  if (id.startsWith('gen-')) return GEN_GROUP_OF[+id.slice(4)] || null;
   if (id.startsWith('cont-')) return '大洲';
   if (id.startsWith('ocean-')) return '大洋';
   if (id.startsWith('land-')) { const l = LANDFORMS.find(x => x.id === id); return l ? LANDFORM_CATS[LANDFORM_TYPES[l.type].cat] : null; }

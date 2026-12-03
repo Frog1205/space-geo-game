@@ -666,7 +666,8 @@ async function openDaily() {
   let d;
   try {
     const facts = (await loadKnowledge()).facts;
-    d = progress.dailyGet(today, () => buildDaily(today, facts, { weak: progress.state.weak, found: progress.state.found }));
+    const bank = await fetch('data/quizbank.json').then(r => r.json()).then(j => j.questions || []).catch(() => []);
+    d = progress.dailyGet(today, () => buildDaily(today, facts, { weak: progress.state.weak, found: progress.state.found }, 3, bank));
   } catch { $('#daily-body').innerHTML = '<p>题目加载失败了，请稍后再试。</p>'; return; }
   renderDaily();
 }
@@ -695,7 +696,7 @@ $('#daily-body').addEventListener('click', (e) => {
   const r = progress.dailyAnswer(i, k); if (!r) return;
   document.querySelectorAll('.daily-opt').forEach(x => { x.disabled = true; x.classList.toggle('right', +x.dataset.k === q.answer); x.classList.toggle('wrong', +x.dataset.k === k && k !== q.answer); });
   r.correct ? sfx.discover() : sfx.click();
-  $('#daily-fb').innerHTML = `<p>${r.correct ? '答对啦！+' + XP.daily + ' XP 🎉' : '差一点～正确答案是「' + esc2(q.options[q.answer]) + '」'}${r.done ? `<br>🎊 今日挑战完成！额外 +${XP.dailyDone} XP` : ''}</p><button class="btn btn-small" id="daily-next">${r.done ? '看结果' : '下一题'}</button>`;
+  $('#daily-fb').innerHTML = `<p>${r.correct ? '答对啦！+' + XP.daily + ' XP 🎉' : '差一点～正确答案是「' + esc2(q.options[q.answer]) + '」'}${q.explain ? `<br><small>📚 ${esc2(q.explain)}</small>` : ''}${r.done ? `<br>🎊 今日挑战完成！额外 +${XP.dailyDone} XP` : ''}</p><button class="btn btn-small" id="daily-next">${r.done ? '看结果' : '下一题'}</button>`;
   $('#daily-sum').firstChild.textContent = `🔥 连续探索 ${progress.streakNow(dateKey())} 天`;
 });
 $('#btn-daily').addEventListener('click', () => { sfx.open(); openDaily(); });

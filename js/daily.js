@@ -59,7 +59,7 @@ function makeQuestion(e, ents, rnd) {
 }
 
 // facts: knowledge.json 的 facts；state: { weak: {id: {...}}, found: {id: ts} }
-export function buildDaily(date, facts, { weak = {}, found = {} } = {}, n = 3) {
+export function buildDaily(date, facts, { weak = {}, found = {} } = {}, n = 3, bank = []) {
   const ents = index(facts), rnd = rngFor('xingtu-daily-' + date);
   const ok = (id) => ents.has(id) && makeQuestion(ents.get(id), ents, () => 0.9) !== null;   // 能出题才进候选池
   const order = [];
@@ -67,7 +67,13 @@ export function buildDaily(date, facts, { weak = {}, found = {} } = {}, n = 3) {
   add(shuffle(Object.keys(weak), rnd));
   add(shuffle(Object.keys(found).sort(), rnd));
   if (order.length < n) add(shuffle([...ents.keys()].sort(), rnd));
-  const qs = [];
-  for (const id of order) { const q = makeQuestion(ents.get(id), ents, rnd); if (q) qs.push(q); if (qs.length >= n) break; }
+  const qs = [], nEntity = bank.length ? n - 1 : n;     // 有题库时，最后一题来自通用知识题库
+  for (const id of order) { const q = makeQuestion(ents.get(id), ents, rnd); if (q) qs.push(q); if (qs.length >= nEntity) break; }
+  if (bank.length) {
+    const weakGen = bank.filter(b => weak[b.topic]);       // 优先复习答错过的通用知识点
+    const pool = shuffle(weakGen.length ? weakGen : bank, rnd), b = pool[0];
+    const opts = shuffle([b.answer, ...b.distractors], rnd);
+    qs.push({ entity: b.topic, name: b.topicName, q: b.q, options: opts, answer: opts.indexOf(b.answer), fact: [], explain: b.explain, bank: b.id });
+  }
   return qs;
 }
