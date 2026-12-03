@@ -290,7 +290,7 @@ body.age-senior .daily-text, body.age-senior .daily-opt, body.age-senior .daily-
 body.age-senior .craft-why, body.age-senior .craft-stat, body.age-senior .craft-els .el em, body.age-senior .craft-slots .slot { font-size: 18px; }
 
 /* 城市任务（故事线）面板 */
-.qline { position: fixed; left: 16px; bottom: calc(96px + var(--safe-b)); width: 340px; max-height: 50%; overflow-y: auto; z-index: 24; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 10px 14px 12px; }
+.qline { position: fixed; left: 104px; bottom: calc(96px + var(--safe-b)); width: 340px; max-height: 50%; overflow-y: auto; z-index: 24; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 10px 14px 12px; }
 .ql-top { display: flex; align-items: center; gap: 8px; margin-right: 34px; }
 .ql-top small { background: #ede7ff; border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; font-size: 11px; font-weight: 800; }
 .qline .card-close { top: 6px; right: 8px; }
