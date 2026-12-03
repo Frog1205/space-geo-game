@@ -357,3 +357,13 @@ body.age-senior .mastery-row { font-size: 18px; }
   .xpbar em { font-size: 8px; letter-spacing: -0.3px; white-space: nowrap; }
 }
 @media (max-width: 340px) { .xpbar { display: none; } .avatar { width: 28px; height: 28px; } }
+
+/* 手机：任务面板压缩成「标题 + 线索 + 按钮」，真实知识句留在城市卡片里，避免和底部卡片重叠 */
+@media (max-width: 720px) {
+  .qline { max-height: 215px; padding: 8px 12px 10px; }
+  .qline .ql-fact { display: none; }
+  .ql-clue { font-size: 13px; }
+}
+@media (max-width: 720px) {
+  body:has(.qline:not(.hidden)) .card { max-height: 40%; }
+}
