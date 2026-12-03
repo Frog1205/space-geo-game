@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node index.mjs"
+    "start": "node index.mjs",
+    "start:cloud": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-proxy-injected} node index.mjs"
   },
   "engines": {
     "node": ">=20"

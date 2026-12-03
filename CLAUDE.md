@@ -20,7 +20,9 @@
 - API Key 写在环境变量里（参考 `server/.env.example`）；支持 DeepSeek、Kimi、Claude、Grok，按 `XIAOXING_PROVIDERS` 的顺序自动切换，全部失败或都没配置时用模拟模式
 - 前端调用：`import { askXiaoxing } from './js/xiaoxing-client.js'`；连不上服务端时自动改用本地知识库（离线模式）
 - 共用逻辑：`js/xiaoxing-core.js`（系统提示词、安全检查、上下文拼接、模拟作答）
-- 端到端评测（会产生费用）：`node tools/eval-llm.mjs [供应商] [题数]`
+- 端到端评测（会产生费用）：`node tools/eval-llm.mjs [供应商] [题数]`，逐题结果保存在 `eval/results/`
+- **云端会话已配置 DeepSeek**：Key 由网络代理自动注入，环境变量里没有真实 Key。启动服务端用 `cd server && npm run start:cloud`（会设置 `NODE_USE_ENV_PROXY=1`，否则 Node 的 fetch 不走代理；`DEEPSEEK_API_KEY` 只需占位值 `proxy-injected`）。脚本直接调用 DeepSeek 时同理：`NODE_USE_ENV_PROXY=1 DEEPSEEK_API_KEY=proxy-injected node 脚本`
+- 基线（2026-12-03，DeepSeek deepseek-chat）：知识题 96.4%（186/193，其余为表述差异），陷阱题拒答 20/20（加入"不预测未来"规则后）
 
 ## 架构
 - 纯前端 ES 模块 + Three.js r187（`lib/`），通过 importmap 引入，无需构建工具。
