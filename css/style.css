@@ -337,3 +337,23 @@ body.age-senior .mastery-row { font-size: 18px; }
 .box.mascot-box { background: #e8f7ee; }
 .mascot-box h4 small { font-weight: 700; opacity: .7; }
 .mascot-box .btn { margin-top: 6px; }
+
+/* 手机窄屏：HUD 右侧按钮变多后，压缩间距并隐藏称号文字，保证等级条不被按钮盖住 */
+@media (max-width: 480px) {
+  .hud-right { gap: 4px; }
+  .btn-icon { padding: 5px 6px; }
+  .player { padding: 4px 8px 4px 4px; gap: 6px; flex: 0 1 auto; min-width: 88px; }
+  .player .pline span { display: none; }
+  .xpbar { width: 64px; }
+  .avatar { width: 30px; height: 30px; font-size: 16px; }
+  .xpbar em { font-size: 9px; }
+}
+@media (max-width: 400px) {
+  .btn-icon { padding: 4px 5px; font-size: 16px; border-radius: 12px; }
+  .hud-right { gap: 3px; }
+  #hud { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .player { min-width: 0; }
+  .xpbar { width: 52px; }
+  .xpbar em { font-size: 8px; letter-spacing: -0.3px; white-space: nowrap; }
+}
+@media (max-width: 340px) { .xpbar { display: none; } .avatar { width: 28px; height: 28px; } }
