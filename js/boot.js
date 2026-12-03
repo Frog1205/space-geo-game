@@ -37,3 +37,8 @@ if (!webglOk()) {
 } else {
   import('./main.js').catch((e) => { console.warn('主程序加载失败', e); showFallback('load', e && e.message); });
 }
+
+// 离线缓存：仅在 http(s) 下注册；失败不影响游戏
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
