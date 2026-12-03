@@ -238,3 +238,17 @@ body.questing #toasts { top: 230px; }
 body.no-tts .tts-btn { display: none !important; }
 .msg .tts-btn { display: inline-block; margin-top: 6px; padding: 2px 10px; min-height: 32px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 14px; cursor: pointer; }
 .tts-btn.playing { background: var(--sun); }
+
+/* 长辈模式：卡片与聊天字号 ≥ 18px，按钮点击区域 ≥ 44px */
+body.age-senior .card-body, body.age-senior .card-body td, body.age-senior .card-body .stat, body.age-senior .card-body .box h4, body.age-senior .card-body .mini-quest { font-size: 18px; line-height: 1.75; }
+body.age-senior .card-body .lead { font-size: 20px; }
+body.age-senior .card h2 { font-size: 26px; }
+body.age-senior .card-en { font-size: 16px; }
+body.age-senior .msg, body.age-senior .msg .src, body.age-senior .chat-form input, body.age-senior .qchip { font-size: 18px; }
+body.age-senior .msg { max-width: 92%; line-height: 1.6; }
+body.age-senior .btn, body.age-senior .btn-small, body.age-senior .qchip, body.age-senior .chat-form button, body.age-senior .card-close, body.age-senior .tts-btn, body.age-senior .seg button { min-height: 44px; min-width: 44px; font-size: 18px; }
+body.age-senior .chat-form input { min-height: 44px; }
+body.age-senior .card-actions { gap: 10px; }
+
+/* 手机聊天面板：用动态视口高度，输入框始终在可见区域内 */
+@media (max-width: 700px) { .chat { height: 100dvh; } }

@@ -108,6 +108,11 @@ export const progress = {
     if (v === undefined) return state.settings[k];
     state.settings[k] = v; save(); this.emit({ type: 'settings' });
   },
+  // 年龄档：kid / adult / senior。旧存档没有该字段时，按内容深度推断（简明 → kid，其余 → adult）
+  ageType() {
+    const a = state.settings.age;
+    return ['kid', 'adult', 'senior'].includes(a) ? a : (state.settings.depth === 'short' ? 'kid' : 'adult');
+  },
   flag(k, v) { if (v === undefined) return state[k]; state[k] = v; save(); },
   reset() { state = defaults(); save(); this.emit({ type: 'reset' }); },
 };

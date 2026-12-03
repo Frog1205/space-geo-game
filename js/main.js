@@ -475,11 +475,20 @@ $('#pp-grid').addEventListener('click', (e) => {
 });
 
 // ---------- 设置 ----------
+function applyAge() { document.body.classList.toggle('age-senior', progress.ageType() === 'senior'); }
+applyAge();
 function renderSettings() {
+  document.querySelectorAll('#set-age button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.ageType()));
   document.querySelectorAll('#set-depth button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.setting('depth')));
   document.querySelectorAll('#set-sound button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === progress.setting('sound')));
 }
 $('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); show($('#settings')); });
+$('#set-age').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  progress.setting('age', b.dataset.v);
+  progress.setting('depth', b.dataset.v === 'kid' ? 'short' : 'detail');   // 小朋友用简明内容，其余用详细内容
+  applyAge(); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem);
+});
 $('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
 $('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
 let resetArmed = 0;

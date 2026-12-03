@@ -65,7 +65,7 @@ export function initChat({ progress, onOpen = () => {} }) {
     const bubble = add('bot', '<span class="dots">小星思考中…</span>');
     let streamed = '';
     try {
-      const profile = { ...progress.memory(), type: progress.setting('depth') === 'short' ? 'kid' : 'adult' };
+      const profile = { ...progress.memory(), type: progress.ageType() };
       const r = await askXiaoxing({
         question: q, history: history.slice(-6), profile,
         onToken: (t) => {
