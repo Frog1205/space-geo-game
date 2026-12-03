@@ -205,7 +205,7 @@ $('#guide-bot').addEventListener('click', () => {
   say('💡 你知道吗？' + pool[Math.floor(Math.random() * pool.length)], 9000);
 });
 
-const chat = initChat({ progress, onOpen: () => { sfx.click(); onboardEvent('chat'); } });
+const chat = initChat({ progress, onOpen: () => { sfx.click(); closeCard(); onboardEvent('chat'); } });
 $('#guide-chat').addEventListener('click', () => chat.toggle());
 
 // ---------- 开始 ----------
