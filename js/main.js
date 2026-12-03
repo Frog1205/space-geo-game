@@ -772,5 +772,43 @@ document.querySelectorAll('.modal').forEach(m => {
 });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
 
+// ---------- 键盘操作 ----------
+// 画布说明；方向键旋转、+/- 缩放；标签可用 Tab 聚焦、Enter / 空格打开（不可见的标签浏览器本身不会聚焦）
+canvas.setAttribute('tabindex', '0');
+canvas.setAttribute('role', 'application');
+canvas.setAttribute('aria-label', '星球画面。方向键旋转，加号和减号缩放，Tab 键依次选择地点标签，回车键打开介绍。');
+function enhanceLabel(el) {
+  if (!el || el.nodeType !== 1 || el.dataset.kbd) return;
+  el.dataset.kbd = '1'; el.tabIndex = 0; el.setAttribute('role', 'button');
+  el.addEventListener('focus', () => el.setAttribute('aria-label', el.textContent.trim()));
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); el.click(); } });
+}
+document.querySelectorAll('.label-root').forEach(root => {
+  root.childNodes.forEach(enhanceLabel);
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(enhanceLabel))).observe(root, { childList: true });
+});
+const KEY_STEP = 0.12;
+window.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || mode === 'title') return;
+  const t = e.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || t.closest?.('.modal, #chat'))) return;
+  if (document.querySelector('.modal:not(.hidden), #chat:not(.hidden)')) return;
+  if (t && t !== canvas && t !== document.body && /^(BUTTON|A)$/.test(t.tagName) && (e.key === ' ' || e.key === 'Enter')) return;   // 让按钮自己处理
+  const c = current && current.controls; if (!c || !c.enabled) return;
+  const rate = Math.min(1, 0.35 + (c.object.position.length() - 1) * 0.3);   // 越近转得越慢
+  let used = true;
+  switch (e.key) {
+    case 'ArrowLeft': c.rotateLeft(-KEY_STEP * rate); break;
+    case 'ArrowRight': c.rotateLeft(KEY_STEP * rate); break;
+    case 'ArrowUp': c.rotateUp(KEY_STEP * rate); break;
+    case 'ArrowDown': c.rotateUp(-KEY_STEP * rate); break;
+    case '+': case '=': c.dollyIn(1 / 1.2); break;   // OrbitControls：_scale 乘以该值 = 距离变化倍数
+    case '-': case '_': c.dollyOut(1 / 1.2); break;
+    default: used = false;
+  }
+  if (!used) return;
+  e.preventDefault(); c.autoRotate = false; current.idleTimer = 0; current.fly = null;
+});
+
 // 调试/测试入口
 window.__game = { quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
