@@ -322,3 +322,6 @@ body.age-senior .ob-text { font-size: 18px; }
 .compare .cmp span { font-weight: 800; font-size: 13px; }
 .compare .vs { flex: 0 0 auto !important; background: none !important; border: none !important; font-weight: 900; padding: 0 !important; }
 .compare small { opacity: .65; }
+
+/* 旅行明信片 */
+.pc-img { width: 100%; max-width: 420px; aspect-ratio: 1; display: block; margin: 0 auto 8px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }

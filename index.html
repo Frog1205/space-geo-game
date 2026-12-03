@@ -125,10 +125,21 @@
   <div id="passport" class="modal hidden">
     <div class="modal-box wide">
       <button class="card-close" data-close>✕</button>
-      <h2>📔 探险图鉴</h2>
+      <h2>📔 探险图鉴 <button class="btn btn-small" id="btn-postcard" style="vertical-align:middle;margin-left:8px">📮 生成明信片</button></h2>
       <div class="pp-summary" id="pp-summary"></div>
       <div class="tabs" id="pp-tabs"></div>
       <div class="pp-grid" id="pp-grid"></div>
+    </div>
+  </div>
+
+  <!-- 旅行明信片 -->
+  <div id="postcard" class="modal hidden">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2>📮 旅行明信片</h2>
+      <img id="pc-img" class="pc-img" alt="旅行明信片预览" />
+      <p class="fineprint" id="pc-tip">明信片只包含称号、等级和发现数，不含个人信息。手机上可以长按图片保存。</p>
+      <div class="craft-actions"><button class="btn btn-small" id="pc-save">⬇️ 保存图片</button><button class="btn btn-small btn-ghost hidden" id="pc-share">📤 分享</button></div>
     </div>
   </div>
 
