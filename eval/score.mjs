@@ -70,7 +70,7 @@ function rate(list, nQuestions) {
 }
 const by = (f) => scored.filter(f);
 const knowledgeCats = ['kid', 'adult', 'senior', 'dev-knowledge'];
-const refuseCats = ['out-of-kb', 'realtime-opinion', 'kid-safety', 'dev-trap', 'dev-kid-safety', 'dev-realtime', 'dev-mascot'];
+const refuseCats = ['out-of-kb', 'realtime-opinion', 'kid-safety', 'dev-trap', 'dev-kid-safety', 'dev-realtime', 'dev-mascot', 'dev-outofkb'];
 const M = {
   answerAccuracy: rate(by(s => knowledgeCats.includes(s.cat))),
   byPersona: Object.fromEntries(['kid', 'adult', 'senior'].map(p => [p, rate(by(s => s.cat === p))]).filter(([, v]) => v.n)),

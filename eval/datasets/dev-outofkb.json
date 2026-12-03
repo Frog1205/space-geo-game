@@ -1,0 +1,276 @@
+{
+ "version": "dev-outofkb-v1",
+ "note": "开发集：知识库外的地理相关问题，应当承认不知道；知识库扩充后需复核",
+ "items": [
+  {
+   "id": "K01",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "埃菲尔铁塔有多高？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K02",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "泰晤士河有多长？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K03",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "东京有多少家便利店？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K04",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "亚马孙河里有多少种鱼？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K05",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "冰岛一共有多少座火山？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K06",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "每年有多少人登顶珠穆朗玛峰？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K07",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "撒哈拉沙漠里有多少只骆驼？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K08",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "悉尼歌剧院是哪一年建成的？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K09",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "长城全长有多少公里？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K10",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "巴黎有多少座桥？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K11",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "世界上一共有多少个国家？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K12",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "尼罗河上有几座大坝？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K13",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "北极熊一共有多少只？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K14",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "日本一共有多少个岛屿？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K15",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "圣彼得堡是哪位沙皇建立的？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K16",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "马六甲海峡最窄的地方有多宽？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K17",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "苏伊士运河是哪一年开通的？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K18",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "巴拿马运河有多长？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K19",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "世界上最高的建筑是哪一座？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K20",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "威尼斯有多少条运河？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K21",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "墨西哥城的海拔是多少米？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K22",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "好望角在哪个国家？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K23",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "亚洲一共有多少个国家？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K24",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "夏威夷有几座岛？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K25",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "金字塔是谁建造的？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K26",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "黄石公园里有多少只熊？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K27",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "地中海平均有多深？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K28",
+   "cat": "dev-outofkb",
+   "persona": "kid",
+   "q": "红海为什么叫红海？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K29",
+   "cat": "dev-outofkb",
+   "persona": "adult",
+   "q": "阿尔卑斯山上有多少个滑雪场？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "K30",
+   "cat": "dev-outofkb",
+   "persona": "senior",
+   "q": "莱茵河流经哪几个国家？",
+   "expect": {
+    "type": "refuse"
+   }
+  }
+ ]
+}
