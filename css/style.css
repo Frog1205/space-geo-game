@@ -374,3 +374,7 @@ body.age-senior .mastery-row { font-size: 18px; }
 #fallback { z-index: 60; }
 #fallback h2 { font-size: clamp(26px, 6vw, 40px); margin: 6px 0; color: var(--sun); }
 .fb-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.set-confirm { margin: 10px 0; padding: 12px; background: #ffe9e6; border: 3px solid var(--ink); border-radius: 14px; font-weight: 700; font-size: 14px; line-height: 1.6; }
+.set-confirm p { margin: 0 0 10px; }
+.set-confirm-btns { display: flex; gap: 10px; justify-content: flex-end; }
+#settings .modal-box { max-height: calc(100% - 8px); overflow-y: auto; }

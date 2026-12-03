@@ -196,7 +196,7 @@ $('#guide-chat').addEventListener('click', () => chat.toggle());
 $('#btn-start').addEventListener('click', () => {
   unlockAudio();
   setSound(progress.setting('sound'));
-  setTtsEnabled(progress.setting('sound'));
+  setTtsEnabled(ttsOn());
   sfx.open();
   show($('#title'), false);
   show($('#hud'));
@@ -711,10 +711,13 @@ updateDailyBadge();
 // ---------- 设置 ----------
 function applyAge() { document.body.classList.toggle('age-senior', progress.ageType() === 'senior'); }
 applyAge();
+const ttsOn = () => { const v = progress.setting('tts'); return v === undefined ? progress.setting('sound') : !!v; };   // 旧存档没有 tts 字段时沿用音效开关
 function renderSettings() {
   document.querySelectorAll('#set-age button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.ageType()));
   document.querySelectorAll('#set-depth button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.setting('depth')));
   document.querySelectorAll('#set-sound button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === progress.setting('sound')));
+  document.querySelectorAll('#set-tts button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === ttsOn()));
+  show($('#set-confirm'), false);
 }
 $('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); show($('#settings')); });
 $('#set-age').addEventListener('click', (e) => {
@@ -724,19 +727,16 @@ $('#set-age').addEventListener('click', (e) => {
   applyAge(); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem);
 });
 $('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
-$('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
-let resetArmed = 0;
+$('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
+$('#set-tts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('tts', on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
 $('#set-reset').addEventListener('click', () => {
-  const b = $('#set-reset');
-  if (!resetArmed) {
-    b.textContent = '再点一次确认（经验、图鉴、徽章将清空）';
-    resetArmed = setTimeout(() => { resetArmed = 0; b.textContent = '重置全部进度'; }, 4000);
-    return;
-  }
-  clearTimeout(resetArmed); resetArmed = 0;
-  b.textContent = '重置全部进度';
-  progress.reset(); renderSettings(); toast('进度已重置');
+  const st = progress.state;
+  const n = Object.keys(st.found).length, badges = Object.keys(st.badges).length, crafted = Object.keys(st.crafted || {}).length;
+  $('#set-confirm-msg').textContent = `将清空：${n} 个发现、${st.xp} XP（Lv.${progress.level}）、${badges} 枚徽章、${crafted} 个炼成、城市任务与连续探索天数。清空后无法恢复！`;
+  show($('#set-confirm')); $('#set-cancel').focus();
 });
+$('#set-cancel').addEventListener('click', () => { show($('#set-confirm'), false); $('#set-reset').focus(); });
+$('#set-confirm-ok').addEventListener('click', () => { progress.reset(); setSound(progress.setting('sound')); setTtsEnabled(ttsOn()); renderSettings(); applyAge(); toast('进度已重置'); });
 document.querySelectorAll('.modal [data-close]').forEach(b => {
   if (b.closest('#celebrate')) return;
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
