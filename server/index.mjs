@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KnowledgeBase } from '../js/knowledge.js';
-import { SYSTEM_PROMPT, checkInput, buildUserContent, cleanHistory, mockAnswer } from '../js/xiaoxing-core.js';
+import { SYSTEM_PROMPT, checkInput, buildUserContent, cleanHistory, mockAnswer, searchQuery } from '../js/xiaoxing-core.js';
 import { PROVIDERS, providerChain, providerStatus } from './providers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -69,9 +69,10 @@ async function chat(req, res) {
   const check = checkInput(question);
   if (!check.ok) return finish(`${check.reply}\n【来源 无】`, 'guard');
 
-  const result = kb.search(question, 6);
+  const history = cleanHistory(Array.isArray(body.history) ? body.history : []);
+  const result = kb.search(searchQuery(question, history), 6);
   send('meta', { facts: result.hits.map(h => ({ id: h.f.id, name: h.f.name, entity: h.f.entity, status: h.f.status })) });
-  const messages = [...cleanHistory(Array.isArray(body.history) ? body.history : []), { role: 'user', content: buildUserContent(question, result.hits, profile) }];
+  const messages = [...history, { role: 'user', content: buildUserContent(question, result.hits, profile) }];
 
   const abort = new AbortController();
   res.on('close', () => abort.abort());

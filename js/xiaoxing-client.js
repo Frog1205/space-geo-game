@@ -1,7 +1,7 @@
 // 小星前端客户端：调用服务端 /api/xiaoxing/chat（流式）。
 // 服务端不可用时（例如纯静态托管或 claude.ai 预览页），自动改用本地知识库的离线模式。
 import { KnowledgeBase } from './knowledge.js';
-import { checkInput, mockAnswer, splitSources } from './xiaoxing-core.js';
+import { checkInput, mockAnswer, splitSources, searchQuery, cleanHistory } from './xiaoxing-core.js';
 
 const API = (typeof window !== 'undefined' && window.XIAOXING_API) || 'api/xiaoxing';
 let offlineKb = null;
@@ -13,11 +13,11 @@ export function loadKnowledge() {
   return kbData;
 }
 
-async function offline(question, profile) {
+async function offline(question, profile, history = []) {
   if (!offlineKb) offlineKb = new KnowledgeBase((await loadKnowledge()).facts);
   const check = checkInput(question);
   const note = profile.mascot ? '（吉祥物现在没法上线聊天，由小星来回答～）\n' : '';
-  return check.ok ? note + mockAnswer(question, offlineKb.search(question, 6), profile) : `${check.reply}\n【来源 无】`;
+  return check.ok ? note + mockAnswer(question, offlineKb.search(searchQuery(question, cleanHistory(history)), 6), profile) : `${check.reply}\n【来源 无】`;
 }
 
 /**
@@ -60,7 +60,7 @@ export async function askXiaoxing({ question, history = [], profile = {}, provid
     }
   } catch (err) {
     if (signal?.aborted) throw err;
-    if (!text) { text = await offline(question, profile); onToken && onToken(text); usedProvider = 'offline'; }
+    if (!text) { text = await offline(question, profile, history); onToken && onToken(text); usedProvider = 'offline'; }
   }
   return { text, ...splitSources(text), provider: usedProvider };
 }
