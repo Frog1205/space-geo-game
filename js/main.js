@@ -488,7 +488,7 @@ document.querySelectorAll('.modal [data-close]').forEach(b => {
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
 });
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'celebrate') show(m, false); }));
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); } });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
 
 // 调试/测试入口
 window.__game = { progress, earth, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]) };

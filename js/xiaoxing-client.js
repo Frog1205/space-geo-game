@@ -5,12 +5,16 @@ import { checkInput, mockAnswer, splitSources } from './xiaoxing-core.js';
 
 const API = (typeof window !== 'undefined' && window.XIAOXING_API) || 'api/xiaoxing';
 let offlineKb = null;
+let kbData = null;
+
+// 知识库 JSON 只下载一次（约 200KB），离线作答和来源显示共用；失败时允许重试
+export function loadKnowledge() {
+  if (!kbData) kbData = fetch('data/knowledge.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { kbData = null; throw e; });
+  return kbData;
+}
 
 async function offline(question, profile) {
-  if (!offlineKb) {
-    const data = await (await fetch('data/knowledge.json')).json();
-    offlineKb = new KnowledgeBase(data.facts);
-  }
+  if (!offlineKb) offlineKb = new KnowledgeBase((await loadKnowledge()).facts);
   const check = checkInput(question);
   return check.ok ? mockAnswer(question, offlineKb.search(question, 6), profile) : `${check.reply}\n【来源 无】`;
 }
@@ -35,6 +39,7 @@ export async function askXiaoxing({ question, history = [], profile = {}, provid
       body: JSON.stringify({ question, history, profile, provider }),
     });
     if (!res.ok || !res.body || !(res.headers.get('content-type') || '').includes('event-stream')) throw new Error('no-server');
+    usedProvider = 'server'; // 已连上服务端；收到 done 事件后改为实际供应商，避免中途断流被误标为离线
     const reader = res.body.getReader(), decoder = new TextDecoder();
     let buf = '';
     for (;;) {

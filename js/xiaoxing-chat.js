@@ -1,5 +1,5 @@
 // 小星聊天面板：PC 为右下角面板，手机为全屏抽屉。只调用 askXiaoxing。
-import { askXiaoxing } from './xiaoxing-client.js';
+import { askXiaoxing, loadKnowledge } from './xiaoxing-client.js';
 
 // 预设问题必须能在知识库中找到答案（见 eval/xiaoxing-eval.json）
 const PRESETS = ['珠峰有多高？', '世界上最深的湖是哪个？', '撒哈拉沙漠有多大？', '南极洲有人住吗？', '天空之镜在哪里？', '马里亚纳海沟有多深？'];
@@ -12,7 +12,7 @@ async function sourceLabels(ids) {
   if (!ids.length) return [];
   try {
     if (!factIndex) {
-      const data = await (await fetch('data/knowledge.json')).json();
+      const data = await loadKnowledge();
       factIndex = new Map(data.facts.map(f => [f.id, `${f.name} · ${f.topic}`]));
     }
   } catch { return ids; }
@@ -42,7 +42,8 @@ export function initChat({ progress, onOpen = () => {} }) {
   function open() {
     panel.classList.remove('hidden'); onOpen();
     if (!log.children.length) add('bot', '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
-    setTimeout(() => input.focus(), 50);
+    // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
+    if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
   }
   function close() { panel.classList.add('hidden'); }
 
