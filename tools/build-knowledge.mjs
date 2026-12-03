@@ -6,6 +6,7 @@ import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
 import { MOON, MOON_BODY, MOON_TYPES } from '../data/moon.js';
 import { MARS, MARS_BODY, MARS_TYPES } from '../data/mars.js';
+import { GALAXY, GALAXY_BODY, GALAXY_TYPES } from '../data/galaxy.js';
 
 const SRC_TEXTBOOK = '中国中小学地理教材常用数据（待逐条补充出处）';
 const SRC_PUBLIC = '公开资料整理（待逐条补充出处）';
@@ -84,6 +85,19 @@ for (const m of MARS) {
   add(e, '关键数据', `${m.name}的关键数据：${m.stat}。`, { source: SRC_TEXTBOOK });
   add(e, '简介', `${m.name}：${m.short}`);
   sentences(m.detail).forEach(s => add(e, '详解', `${m.name}：${s}`));
+}
+// 银河系 Lite：追加在火星之后
+{
+  const e = { id: 'gal-body', name: '银河系', kind: 'galaxy' };
+  add(e, '概况', '银河系是我们的太阳系所在的星系，夜空中的银河就是从里面看到的银河系的盘面。', { source: SRC_TEXTBOOK });
+  for (const [a, b] of GALAXY_BODY) add(e, a, `银河系的${a}：${b}。`, { source: SRC_TEXTBOOK });
+}
+for (const g of GALAXY) {
+  const e = { id: g.id, name: g.name, kind: 'galaxy' };
+  add(e, '类型', `${g.name}属于「${GALAXY_TYPES[g.type].label}」类的天体 / 位置。`);
+  add(e, '关键数据', `${g.name}的关键数据：${g.stat}。`, { source: SRC_TEXTBOOK });
+  add(e, '简介', `${g.name}：${g.short}`);
+  sentences(g.detail).forEach(x => add(e, '详解', `${g.name}：${x}`));
 }
 // 事实溯源（E1）判为 mismatch / unverified 的条目标上 dispute，小星引用时要提示"不同资料说法不完全一样"
 const srcFile = new URL('../data/sources.json', import.meta.url);

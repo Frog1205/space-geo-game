@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { MOON, MOON_TYPES } from '../data/moon.js';
 import { MARS, MARS_TYPES, MARS_COMPARE } from '../data/mars.js';
+import { GALAXY, GALAXY_TYPES } from '../data/galaxy.js';
 const kb = JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url), 'utf8')).facts;
 const errs = [];
 for (const [name, list, types] of [['月球', MOON, MOON_TYPES], ['火星', MARS, MARS_TYPES]]) {
@@ -25,5 +26,18 @@ for (const [id, c] of Object.entries(MARS_COMPARE)) {
     else if (f.dispute) errs.push(`对比 ${id}：${side.entity} 的事实有争议，不应用于对比`);
   }
 }
-console.log(`月球 ${MOON.length} · 火星 ${MARS.length} 个地标，对比 ${Object.keys(MARS_COMPARE).length} 组，错误 ${errs.length}`); errs.forEach(e => console.log(' -', e));
+if (GALAXY.length !== 10) errs.push(`银河系卡片应为 10 张，实际 ${GALAXY.length}`);
+{
+  const ids = new Set();
+  for (const g of GALAXY) {
+    if (ids.has(g.id)) errs.push(`银河系 id 重复 ${g.id}`); ids.add(g.id);
+    if (!GALAXY_TYPES[g.type]) errs.push(`${g.id} 类型无效`);
+    if (!Array.isArray(g.pos) || g.pos.length !== 2) errs.push(`${g.id} 缺少 pos`);
+    for (const f of ['name', 'stat', 'short', 'detail']) if (!g[f]) errs.push(`${g.id} 缺少 ${f}`);
+    const mine = kb.filter(f => f.entity === g.id);
+    for (const t of ['关键数据', '简介']) if (!mine.some(f => f.topic === t)) errs.push(`${g.id} 知识库缺少「${t}」事实`);
+    if (mine.some(f => f.status !== 'ai-draft')) errs.push(`${g.id} 审核状态应为 ai-draft`);
+  }
+}
+console.log(`月球 ${MOON.length} · 火星 ${MARS.length} 个地标 · 银河系 ${GALAXY.length} 张卡，对比 ${Object.keys(MARS_COMPARE).length} 组，错误 ${errs.length}`); errs.forEach(e => console.log(' -', e));
 process.exit(errs.length ? 1 : 0);

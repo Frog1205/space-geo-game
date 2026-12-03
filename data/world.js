@@ -60,12 +60,12 @@ export const RANKS = [
   [10, '登月宇航员', '🧑‍🚀'], [13, '火星拓荒者', '🚀'], [16, '银河领航员', '🌌'],
 ];
 
-export const XP = { continent: 20, ocean: 20, landform: 15, city: 10, deepRead: 5, detective: 25, detectiveHint: 15, badge: 50, daily: 10, dailyDone: 20, craft: 15, quest: 40, onboard: 30, moon: 15, mars: 15 };
+export const XP = { continent: 20, ocean: 20, landform: 15, city: 10, deepRead: 5, detective: 25, detectiveHint: 15, badge: 50, daily: 10, dailyDone: 20, craft: 15, quest: 40, onboard: 30, moon: 15, mars: 15, galaxy: 15 };
 
 // 星际枢纽中的天体与解锁等级
 export const BODIES = [
   { id: 'earth', name: '地球', unlock: 1, ready: true, desc: '我们的家园 · 七大洲四大洋' },
   { id: 'moon', name: '月球', unlock: 4, ready: true, desc: '地球唯一的天然卫星' },
   { id: 'mars', name: '火星', unlock: 7, ready: true, desc: '红色星球 · 太阳系最高的火山' },
-  { id: 'galaxy', name: '银河系', unlock: 10, ready: false, desc: '我们所在的星系 · 约千亿颗恒星' },
+  { id: 'galaxy', name: '银河系', unlock: 10, ready: true, desc: '我们所在的星系 · 约千亿颗恒星' },
 ];
