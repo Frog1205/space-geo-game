@@ -4,6 +4,7 @@ import { writeFileSync, readFileSync, existsSync } from 'fs';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
+import { MOON, MOON_BODY, MOON_TYPES } from '../data/moon.js';
 
 const SRC_TEXTBOOK = '中国中小学地理教材常用数据（待逐条补充出处）';
 const SRC_PUBLIC = '公开资料整理（待逐条补充出处）';
@@ -56,6 +57,19 @@ for (const c of CITIES) {
   add(e, '人口', `${c.name}都市区人口约${c.pop}万（不同统计口径差异较大，为近似值）。`);
   add(e, '地理', `${c.name}：${c.geo}`);
   add(e, '城市故事', `${c.name}的游戏城市故事（虚构）：${c.story}`, { fiction: true });
+}
+// 月球 Lite：追加在末尾，保证已有事实 id 不变
+{
+  const e = { id: 'moon-body', name: '月球', kind: 'moon' };
+  add(e, '概况', '月球是地球唯一的天然卫星。', { source: SRC_TEXTBOOK });
+  for (const [a, b] of MOON_BODY) add(e, a, `月球的${a}：${b}。`, { source: SRC_TEXTBOOK });
+}
+for (const m of MOON) {
+  const e = { id: m.id, name: m.name, kind: 'moon' };
+  add(e, '位置', `${m.name}是月球上的一处${MOON_TYPES[m.type].label}，大约在月面${m.lat >= 0 ? '北纬' : '南纬'}${Math.abs(m.lat).toFixed(1)}度、${m.lon >= 0 ? '东经' : '西经'}${Math.abs(m.lon).toFixed(1)}度。`);
+  add(e, '关键数据', `${m.name}的关键数据：${m.stat}。`, { source: SRC_TEXTBOOK });
+  add(e, '简介', `${m.name}：${m.short}`);
+  sentences(m.detail).forEach(s => add(e, '详解', `${m.name}：${s}`));
 }
 // 事实溯源（E1）判为 mismatch / unverified 的条目标上 dispute，小星引用时要提示"不同资料说法不完全一样"
 const srcFile = new URL('../data/sources.json', import.meta.url);
