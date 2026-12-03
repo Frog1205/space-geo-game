@@ -741,6 +741,18 @@ document.querySelectorAll('.modal [data-close]').forEach(b => {
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
 });
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'celebrate') show(m, false); }));
+// 弹窗无障碍：role/aria-modal；打开时焦点进入弹窗，关闭后还给原来的元素
+document.querySelectorAll('.modal').forEach(m => {
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  let prev = null;
+  new MutationObserver(() => {
+    if (!m.classList.contains('hidden')) {
+      prev = document.activeElement;
+      const t = m.querySelector('[data-close], .card-close, button, input');
+      if (t) t.focus({ preventScroll: true });
+    } else if (prev) { try { prev.focus({ preventScroll: true }); } catch {} prev = null; }
+  }).observe(m, { attributes: true, attributeFilter: ['class'] });
+});
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
 
 // 调试/测试入口
