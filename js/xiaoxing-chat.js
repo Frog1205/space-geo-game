@@ -27,7 +27,7 @@ export function initChat({ progress, onOpen = () => {} }) {
   const form = panel.querySelector('form');
   const presets = panel.querySelector('.chat-presets');
   const history = [];
-  let busy = false;
+  let busy = false, mascot = null;   // mascot: { city, name, emoji, cityName }；null 表示和小星聊
 
   presets.innerHTML = PRESETS.map(q => `<button type="button" class="qchip">${esc(q)}</button>`).join('');
   presets.addEventListener('click', (e) => { if (e.target.classList.contains('qchip')) send(e.target.textContent); });
@@ -40,9 +40,18 @@ export function initChat({ progress, onOpen = () => {} }) {
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     return d;
   }
-  function open() {
+  const head = panel.querySelector('.chat-head b');
+  function setMascot(m) {
+    mascot = m; history.length = 0; log.innerHTML = '';
+    head.textContent = m ? `${m.emoji} ${m.name}` : '🤖 小星';
+    // 吉祥物模式：预设问题换成这座城市的（都能在知识库里找到答案）
+    const qs = m ? [`${m.cityName}在哪个大洲？`, `${m.cityName}的地理位置有什么特点？`, `${m.cityName}大概有多少人？`] : PRESETS;
+    presets.innerHTML = qs.map(q => `<button type="button" class="qchip">${esc(q)}</button>`).join('');
+    add('bot', m ? `你好呀，我是${esc(m.cityName)}的吉祥物<b>${esc(m.name)}</b>！（游戏里的虚构角色）${esc(m.catchphrase)}想知道${esc(m.cityName)}的什么地理小秘密？` : '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
+  }
+  function open(m = null) {
     panel.classList.remove('hidden'); onOpen();
-    if (!log.children.length) add('bot', '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
+    if ((m?.city || null) !== (mascot?.city || null) || !log.children.length) setMascot(m);
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
   }
@@ -65,7 +74,7 @@ export function initChat({ progress, onOpen = () => {} }) {
     const bubble = add('bot', '<span class="dots">小星思考中…</span>');
     let streamed = '';
     try {
-      const profile = { ...progress.memory(), type: progress.ageType() };
+      const profile = { ...progress.memory(), type: progress.ageType(), ...(mascot ? { mascot: mascot.city } : {}) };
       const r = await askXiaoxing({
         question: q, history: history.slice(-6), profile,
         onToken: (t) => {
@@ -85,5 +94,5 @@ export function initChat({ progress, onOpen = () => {} }) {
     }
     busy = false; log.scrollTop = log.scrollHeight;
   }
-  return { open, close, toggle: () => panel.classList.contains('hidden') ? open() : close() };
+  return { open, openMascot: (m) => open(m), close, toggle: () => panel.classList.contains('hidden') ? open(null) : close() };
 }

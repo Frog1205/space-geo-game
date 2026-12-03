@@ -305,9 +305,15 @@ function countIn(cont) {
   return [all.filter(i => progress.isFound(i.id)).length, all.length];
 }
 
-let QUESTS = [];
+let QUESTS = [], MASCOTS = [];
+fetch('data/mascots.json').then(r => r.json()).then(d => { MASCOTS = d.mascots || []; }).catch(() => {});
+const mascotOf = (cityId) => MASCOTS.find(m => m.city === cityId);
 fetch('data/quests.json').then(r => r.json()).then(d => { QUESTS = d.quests || []; }).catch(() => {});
 const questOf = (cityId) => QUESTS.find(q => q.city === cityId);
+function mascotButton(item) {
+  const m = mascotOf(item.id); if (!m) return '';
+  return `<div class="box mascot-box"><h4>${m.emoji} 城市吉祥物：${m.name}<small>（虚构角色）</small></h4><p>${m.personality}。口头禅：「${m.catchphrase}」</p><button class="btn btn-small" data-mascot-chat="${item.id}">💬 和${m.name}聊聊</button></div>`;
+}
 function questButton(item) {
   const q = questOf(item.id); if (!q) return '';
   const st = progress.questState(item.id);
@@ -336,6 +342,8 @@ function flyToItem(id) {
 $('#ql-go').addEventListener('click', () => { const t = $('#ql-go').dataset.target; if (t) { sfx.click(); flyToItem(t); } });
 $('#ql-close').addEventListener('click', () => { sfx.click(); show($('#qline'), false); });
 $('#card-body').addEventListener('click', (e) => {
+  const mc = e.target.closest('[data-mascot-chat]');
+  if (mc) { const m = mascotOf(mc.dataset.mascotChat); if (m) { sfx.click(); chat.openMascot({ city: m.city, name: m.name, emoji: m.emoji, cityName: m.cityName, catchphrase: m.catchphrase }); } return; }
   const st = e.target.closest('[data-quest-start]'), sh = e.target.closest('[data-quest-show]');
   if (st) { sfx.discover(); progress.questStart(st.dataset.questStart); showQline(st.dataset.questStart); if (cardItem) openCard(cardItem); }
   else if (sh) { sfx.click(); showQline(sh.dataset.questShow); }
@@ -366,6 +374,7 @@ function openCard(item, at = {}) {
     body = `<div class="stat">👥 人口约 ${item.pop} 万（都市区估算）</div>
       <div class="box geo"><h4>🧭 地理小知识</h4><p>${item.geo}</p></div>
       <div class="box story"><h4>📖 城市小故事<small>（虚构剧情）</small></h4><p>${item.story}</p></div>
+      ${mascotButton(item)}
       ${questButton(item)}
       <div class="mini-quest">📍 ${fmtLL(item.lat, item.lon)}</div>`;
   } else if (kind === 'moon') {

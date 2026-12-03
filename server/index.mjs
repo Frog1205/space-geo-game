@@ -11,6 +11,8 @@ import { PROVIDERS, providerChain, providerStatus } from './providers.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
 const PORT = Number(process.env.PORT || 8787);
+// 吉祥物人设：只接受城市 id，人设文字一律取自服务端文件（不接受客户端传来的人设内容，防注入）
+const MASCOTS = new Map((JSON.parse(await readFile(path.join(ROOT, 'data/mascots.json'), 'utf8').catch(() => '{"mascots":[]}')).mascots || []).map(m => [m.city, m]));
 const kb = new KnowledgeBase(JSON.parse(await readFile(path.join(ROOT, 'data/knowledge.json'), 'utf8')).facts);
 
 // 简单的按 IP 限流：每 10 分钟最多 RATE_LIMIT 次提问
@@ -59,6 +61,8 @@ async function chat(req, res) {
   const question = String(body.question || '').trim();
   const list = (v, n) => (Array.isArray(v) ? v : []).map(String).map(x => x.slice(0, 40)).slice(-n);
   const profile = { type: ['kid', 'adult', 'senior'].includes(body?.profile?.type) ? body.profile.type : 'adult', found: list(body?.profile?.found, 12), weak: list(body?.profile?.weak, 6) };
+  const mid = body?.profile?.mascot;
+  if (typeof mid === 'string' && /^city-\d{1,3}$/.test(mid) && MASCOTS.has(mid)) profile.mascot = MASCOTS.get(mid);
 
   const finish = (text, provider) => { send('token', { text }); send('done', { provider }); res.end(); };
   if (!allow(ip)) return finish('小星有点累啦，休息几分钟再来问我吧！\n【来源 无】', 'limit');

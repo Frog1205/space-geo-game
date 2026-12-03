@@ -16,7 +16,8 @@ export function loadKnowledge() {
 async function offline(question, profile) {
   if (!offlineKb) offlineKb = new KnowledgeBase((await loadKnowledge()).facts);
   const check = checkInput(question);
-  return check.ok ? mockAnswer(question, offlineKb.search(question, 6), profile) : `${check.reply}\n【来源 无】`;
+  const note = profile.mascot ? '（吉祥物现在没法上线聊天，由小星来回答～）\n' : '';
+  return check.ok ? note + mockAnswer(question, offlineKb.search(question, 6), profile) : `${check.reply}\n【来源 无】`;
 }
 
 /**

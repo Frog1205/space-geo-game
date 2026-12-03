@@ -25,7 +25,7 @@ async function ask(item) {
   const t0 = performance.now(); let first = null, text = '', facts = [], done = {};
   const res = await fetch(URL_, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(90_000),
-    body: JSON.stringify({ question: item.q, history: item.history || [], profile: { type: item.persona }, provider }),
+    body: JSON.stringify({ question: item.q, history: item.history || [], profile: { type: item.persona, ...(item.mascot ? { mascot: item.mascot } : {}) }, provider }),
   });
   const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
   for (;;) {

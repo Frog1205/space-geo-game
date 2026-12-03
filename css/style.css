@@ -333,3 +333,7 @@ body.age-senior .ob-text { font-size: 18px; }
 .mastery-row .ms { color: #f5a400; letter-spacing: 2px; font-size: 18px; }
 .mastery-row .mc { font-size: 12px; opacity: .7; min-width: 70px; text-align: right; }
 body.age-senior .mastery-row { font-size: 18px; }
+
+.box.mascot-box { background: #e8f7ee; }
+.mascot-box h4 small { font-weight: 700; opacity: .7; }
+.mascot-box .btn { margin-top: 6px; }
