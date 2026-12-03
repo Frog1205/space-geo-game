@@ -121,6 +121,37 @@ progress.onChange((e) => {
   if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); updateDetectiveBtn(); }
 });
 
+// ---------- 新手引导（3 步，可跳过）----------
+const OB_STEPS = [
+  { evt: 'rotate', text: '👆 先用手指（鼠标）按住地球拖一拖，转一转它吧！' },
+  { evt: 'continent', text: '🌍 很好！现在点一下任意一个大洲，认识它。' },
+  { evt: 'chat', text: '💬 最后，点右下角的「问小星」，向我问个问题吧！' },
+];
+let obIdx = -1, obDrag = 0;
+function obRender() {
+  const st = OB_STEPS[obIdx];
+  $('#ob-step').textContent = `新手引导 ${obIdx + 1}/${OB_STEPS.length}`;
+  $('#ob-text').textContent = st.text;
+  $('#ob-dots').innerHTML = OB_STEPS.map((_, i) => `<i class="${i <= obIdx ? 'on' : ''}"></i>`).join('');
+}
+function startOnboarding() {
+  if (progress.flag('onboarded')) return;
+  if (obIdx >= 0) { show($('#onboard')); return; }
+  obIdx = 0; obDrag = 0; obRender(); show($('#onboard'));
+}
+function endOnboarding(reward) {
+  obIdx = -1; show($('#onboard'), false); progress.flag('onboarded', true);
+  if (reward) { progress.addXP(XP.onboard, 'onboard'); toast(`🎓 新手引导完成！+${XP.onboard} XP`); sfx.discover(); }
+}
+function onboardEvent(evt) {
+  if (obIdx < 0 || OB_STEPS[obIdx].evt !== evt) return;
+  obIdx++;
+  if (obIdx >= OB_STEPS.length) endOnboarding(true); else { obRender(); sfx.click(); }
+}
+$('#ob-skip').addEventListener('click', () => { sfx.click(); endOnboarding(false); });
+canvas.addEventListener('pointermove', (e) => { if (obIdx === 0 && e.buttons) { obDrag += Math.abs(e.movementX) + Math.abs(e.movementY); if (obDrag > 120) onboardEvent('rotate'); } });
+canvas.addEventListener('wheel', () => onboardEvent('rotate'), { passive: true });
+
 // ---------- 向导小星 ----------
 let bubbleTimer = 0;
 function say(text, ms = 7000) {
@@ -143,7 +174,7 @@ $('#guide-bot').addEventListener('click', () => {
   say('💡 你知道吗？' + pool[Math.floor(Math.random() * pool.length)], 9000);
 });
 
-const chat = initChat({ progress, onOpen: () => sfx.click() });
+const chat = initChat({ progress, onOpen: () => { sfx.click(); onboardEvent('chat'); } });
 $('#guide-chat').addEventListener('click', () => chat.toggle());
 
 // ---------- 开始 ----------
@@ -162,6 +193,7 @@ function enterHub(first) {
   current = hub;
   earth.exit();
   hub.enter();
+  show($('#onboard'), false);
   show($('#btn-home'), false);
   show($('#btn-detective'), false);
   show($('#layers'), false);
@@ -192,6 +224,7 @@ function enterEarth() {
     show($('#btn-detective'));
     show($('#layers'));
     updateDetectiveBtn();
+    startOnboarding();
     if (!progress.flag('tipsSeen')) { tipIdx = 1; say(EARTH_TIPS[0] + '<br>点我可以看更多提示 👆', 10000); progress.flag('tipsSeen', true); }
     else say('继续你的地球探险吧！点我可以听小知识 💡', 6000);
   };
@@ -333,6 +366,7 @@ function openCard(item, at = {}) {
     det.addEventListener('toggle', () => { if (det.open) deepTimer = setTimeout(reward, 2500); });
     if (det.open) deepTimer = setTimeout(reward, 6000);
   }
+  if (item.kind === 'continent') onboardEvent('continent');
   const arr = progress.questArrive(QUESTS, item.id);
   if (arr) { showQline(arr.cityId, arr.gained); if (arr.done) { sfx.discover(); toast('🎉 城市任务完成！'); } }
   card.classList.remove('hidden');

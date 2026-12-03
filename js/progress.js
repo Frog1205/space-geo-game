@@ -7,13 +7,14 @@ import { isYesterday } from './daily.js';
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
 
-const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, weak: {}, crafted: {}, quests: {}, questActive: '', daily: null, streak: { n: 0, last: '', best: 0 } });
+const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, onboarded: false, weak: {}, crafted: {}, quests: {}, questActive: '', daily: null, streak: { n: 0, last: '', best: 0 } });
 let state = load();
 
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && typeof s.xp === 'number') return { ...defaults(), ...s, settings: { ...defaults().settings, ...(s.settings || {}) } };
+    // 旧存档没有 onboarded 字段：视为老玩家，不再弹出新手引导
+    if (s && typeof s.xp === 'number') return { ...defaults(), onboarded: 'onboarded' in s ? !!s.onboarded : true, ...s, settings: { ...defaults().settings, ...(s.settings || {}) } };
   } catch (e) { /* ignore */ }
   return defaults();
 }

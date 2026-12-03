@@ -87,6 +87,13 @@
     <div class="ql-actions"><button class="btn btn-small" id="ql-go">📍 飞去下一站</button></div>
   </div>
 
+  <!-- 新手引导（不遮挡操作，可随时跳过）-->
+  <div id="onboard" class="onboard hidden" role="status">
+    <div class="ob-top"><span class="ob-step" id="ob-step">新手引导 1/3</span><button class="btn btn-small btn-ghost" id="ob-skip">跳过</button></div>
+    <div class="ob-text" id="ob-text"></div>
+    <div class="ob-dots" id="ob-dots"></div>
+  </div>
+
   <!-- 侦探任务条 -->
   <div id="quest" class="quest hidden">
     <div class="q-top"><span class="q-badge">🕵️ 地理侦探</span><span id="q-streak">连对 0</span></div>

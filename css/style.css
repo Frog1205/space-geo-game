@@ -302,3 +302,14 @@ body.age-senior .craft-why, body.age-senior .craft-stat, body.age-senior .craft-
 .quest-box h4 small { font-weight: 700; opacity: .7; }
 @media (max-width: 720px) { .qline { left: 8px; right: 8px; bottom: auto; top: calc(74px + var(--safe-t)); width: auto; max-height: 38%; } }
 body.age-senior .ql-fact, body.age-senior .ql-clue, body.age-senior .ql-prog { font-size: 18px; }
+
+/* 新手引导横幅：不拦截点击（除跳过按钮） */
+.onboard { position: fixed; left: 50%; top: calc(74px + var(--safe-t)); transform: translateX(-50%); z-index: 23; width: min(440px, calc(100% - 24px)); background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 8px 14px 10px; pointer-events: none; }
+.onboard .btn { pointer-events: auto; }
+.ob-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ob-step { font-weight: 800; font-size: 12px; background: var(--sun); border: 2px solid var(--ink); border-radius: 10px; padding: 1px 8px; }
+.ob-text { font-weight: 800; font-size: 15px; line-height: 1.5; margin: 6px 0 4px; }
+.ob-dots { display: flex; gap: 6px; }
+.ob-dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.ob-dots i.on { background: var(--sun); }
+body.age-senior .ob-text { font-size: 18px; }
