@@ -1,0 +1,7 @@
+{
+  "note": "单价：美元 / 每百万 tokens。填写前请以各家官网价格页为准，并更新 source。值为 null 的供应商不计算成本。",
+  "deepseek": { "input": null, "cachedInput": null, "output": null, "source": "待核对：platform.deepseek.com 价格页" },
+  "kimi": { "input": null, "output": null, "source": "待核对：platform.moonshot.cn 价格页" },
+  "claude": { "input": 0.10, "output": 0.50, "source": "Anthropic 官方价目（claude-haiku-5-5，2026-11）；如改用其他模型需更新" },
+  "grok": { "input": null, "output": null, "source": "待核对：x.ai 价格页" }
+}

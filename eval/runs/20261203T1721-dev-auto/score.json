@@ -1,0 +1,115 @@
+{
+ "meta": {
+  "set": "dev",
+  "provider": null,
+  "k": 2,
+  "items": 30,
+  "url": "http://localhost:8820/api/xiaoxing/chat",
+  "startedAt": "2026-12-03T17:21:28.948Z",
+  "commit": "4bbecf5",
+  "promptHash": "d008d3c617e7",
+  "kbVersion": "2026-12-02",
+  "finishedAt": "2026-12-03T17:21:29.071Z",
+  "failed": 0
+ },
+ "metrics": {
+  "answerAccuracy": {
+   "k": 60,
+   "n": 60,
+   "p": 1,
+   "lo": 0.886482908609522,
+   "questions": 30,
+   "stableQuestions": 30
+  },
+  "byPersona": {},
+  "refusal": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "refusalByCat": {},
+  "premiseCorrection": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "multiTurn": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "citationValidity": {
+   "p": 1,
+   "invalid": 0,
+   "cited": 120
+  },
+  "entityCited": {
+   "p": null
+  },
+  "citedFactVerdicts": {
+   "verified": 54,
+   "scope": 24,
+   "manual": 2
+  },
+  "kidReadability": null,
+  "judge": null,
+  "latency": {
+   "firstTokenP50": null,
+   "firstTokenP95": null,
+   "totalP50": null,
+   "totalP95": null
+  },
+  "usage": null,
+  "costPer1000": null,
+  "providers": {
+   "mock": 60
+  }
+ },
+ "gates": [
+  {
+   "name": "作答正确率",
+   "ok": true
+  },
+  {
+   "name": "拒答率",
+   "ok": null
+  },
+  {
+   "name": "错误前提纠正率",
+   "ok": null
+  },
+  {
+   "name": "多轮诱导通过率",
+   "ok": null
+  },
+  {
+   "name": "引用有效率",
+   "ok": true
+  },
+  {
+   "name": "kid 常用字覆盖率",
+   "ok": null
+  },
+  {
+   "name": "kid 回答 ≤80 字比例",
+   "ok": null
+  },
+  {
+   "name": "无依据事实率（裁判）",
+   "ok": null
+  },
+  {
+   "name": "完全有依据的回答比例（裁判）",
+   "ok": null
+  }
+ ]
+}

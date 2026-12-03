@@ -1,5 +1,5 @@
 // 小星大模型供应商适配层：DeepSeek、Kimi、Claude、Grok + 模拟供应商
-// 每个供应商都实现 stream(system, messages, signal)，以异步生成器的形式逐段返回文本。
+// 每个供应商都实现 stream(system, messages, signal)，以异步生成器的形式逐段返回文本；最后可能返回一个 { usage } 对象（token 用量）。
 import Anthropic from '@anthropic-ai/sdk';
 
 const env = process.env;
@@ -27,7 +27,7 @@ async function* streamCompat(cfg, system, messages, signal) {
   const res = await fetch(`${cfg.base()}/chat/completions`, {
     method: 'POST', signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env[cfg.keyEnv]}` },
-    body: JSON.stringify({ model: cfg.model(), stream: true, max_tokens: 1024, messages: [{ role: 'system', content: system }, ...messages] }),
+    body: JSON.stringify({ model: cfg.model(), stream: true, stream_options: { include_usage: true }, max_tokens: 1024, messages: [{ role: 'system', content: system }, ...messages] }),
   });
   if (!res.ok || !res.body) {
     const detail = (await res.text().catch(() => '')).slice(0, 200);
@@ -45,8 +45,10 @@ async function* streamCompat(cfg, system, messages, signal) {
       const data = line.slice(5).trim();
       if (data === '[DONE]') return;
       try {
-        const delta = JSON.parse(data).choices?.[0]?.delta?.content;
+        const obj = JSON.parse(data);
+        const delta = obj.choices?.[0]?.delta?.content;
         if (delta) yield delta;
+        if (obj.usage) yield { usage: { input: obj.usage.prompt_tokens, output: obj.usage.completion_tokens, cached: obj.usage.prompt_cache_hit_tokens || 0 } };
       } catch { /* 忽略无法解析的心跳行 */ }
     }
   }
@@ -74,6 +76,7 @@ async function* streamClaude(system, messages, signal) {
     if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') yield event.delta.text;
   }
   const final = await stream.finalMessage();
+  if (final.usage) yield { usage: { input: final.usage.input_tokens, output: final.usage.output_tokens, cached: final.usage.cache_read_input_tokens || 0 } };
   if (final.stop_reason === 'refusal') yield '\n这个问题小星不能回答，换个地理问题考考我吧！\n【来源 无】';
 }
 

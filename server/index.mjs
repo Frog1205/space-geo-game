@@ -72,13 +72,14 @@ async function chat(req, res) {
   const abort = new AbortController();
   res.on('close', () => abort.abort());
   for (const id of providerChain(body.provider)) {
-    let started = false;
+    let started = false, usage = null;
     try {
-      for await (const text of PROVIDERS[id].stream(SYSTEM_PROMPT, messages, abort.signal)) {
+      for await (const chunk of PROVIDERS[id].stream(SYSTEM_PROMPT, messages, abort.signal)) {
+        if (typeof chunk === 'object') { usage = chunk.usage; continue; }
         started = true;
-        send('token', { text });
+        send('token', { text: chunk });
       }
-      send('done', { provider: id, model: PROVIDERS[id].model() });
+      send('done', { provider: id, model: PROVIDERS[id].model(), usage });
       return res.end();
     } catch (err) {
       console.error(`[xiaoxing] ${id} 失败：${err?.status || ''} ${err?.message?.slice(0, 160)}`);
