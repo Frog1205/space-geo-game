@@ -499,6 +499,7 @@ function handleQuestPick(item, at) {
   if (ok) {
     quest.solved = true;
     if (quest.tries === 0 && !quest.hint) progress.mastered(t.id);
+    progress.answered(t.id, quest.tries === 0);
     streak++;
     const amount = quest.hint ? XP.detectiveHint : XP.detective;
     sfx.discover();
@@ -512,7 +513,7 @@ function handleQuestPick(item, at) {
     earth.flyTo(t.lon, t.lat, t.kind === 'continent' || t.kind === 'ocean' ? 2.6 : 1.8);
     openCard(earth.items.get(t.id)?.item || t);
   } else {
-    if (quest.tries === 0) progress.miss(t.id, t.name);
+    if (quest.tries === 0) { progress.miss(t.id, t.name); progress.answered(t.id, false); }
     quest.tries++;
     sfx.wrong();
     const q = $('#quest'); q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake');
@@ -547,7 +548,7 @@ function renderPassport() {
     `🌙 月球 ${Object.keys(progress.state.found).filter(k => k.startsWith('moon-')).length}/15`, `🔴 火星 ${Object.keys(progress.state.found).filter(k => k.startsWith('mars-')).length}/15`, `🔥 连续探索 ${progress.streakNow(dateKey())} 天`,
     `🗺️ 城市任务 ${Object.values(progress.state.quests || {}).filter(q => q.done).length}/${QUESTS.length || 91}`,
   ].map(s => `<span class="pill">${s}</span>`).join('');
-  const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市']];
+  const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市'], ['mastery', '🎯 掌握度']];
   $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" class="${ppTab === k ? 'on' : ''}">${n}</button>`).join('');
   let html = '';
   if (ppTab === 'overview') {
@@ -563,6 +564,11 @@ function renderPassport() {
       const arr = f('landform').filter(l => LANDFORM_TYPES[l.type].cat === cat).map(l => ({ ...l, sub: contName(l.cont) }));
       html += `<div class="pp-section">${label} · ${cnt(arr)}</div>` + arr.map(stampCell).join('');
     }
+  } else if (ppTab === 'mastery') {
+    const { rows, review } = progress.mastery();
+    html = `<div class="pp-section">📌 建议复习</div><div class="mastery-review">${review.length ? review.map(r => `<span class="pill">${r.name}${r.r + r.w ? `（答错 ${r.w} 次）` : '（还没练过）'}</span>`).join('') : '<span class="pill">太棒了，暂时没有需要复习的！</span>'}</div>
+      <div class="pp-section">🎯 知识点掌握度（来自你自己的答题记录，只保存在本机）</div>` +
+      rows.map(r => `<div class="mastery-row"><span class="mn">${r.name}</span><span class="ms" aria-label="${r.stars} 星">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span class="mc">对 ${r.r} · 错 ${r.w}</span></div>`).join('');
   } else {
     for (const k of ['AS', 'EU', 'AF', 'NA', 'SA', 'OC']) {
       const arr = f('city').filter(c => c.cont === k).sort((a, b) => b.pop - a.pop).map(c => ({ ...c, icon: c.m, sub: `约${c.pop}万` }));

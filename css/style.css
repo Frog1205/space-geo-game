@@ -325,3 +325,11 @@ body.age-senior .ob-text { font-size: 18px; }
 
 /* 旅行明信片 */
 .pc-img { width: 100%; max-width: 420px; aspect-ratio: 1; display: block; margin: 0 auto 8px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+
+/* 知识点掌握度 */
+.mastery-review { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.mastery-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; font-weight: 800; font-size: 14px; }
+.mastery-row .mn { flex: 1; }
+.mastery-row .ms { color: #f5a400; letter-spacing: 2px; font-size: 18px; }
+.mastery-row .mc { font-size: 12px; opacity: .7; min-width: 70px; text-align: right; }
+body.age-senior .mastery-row { font-size: 18px; }

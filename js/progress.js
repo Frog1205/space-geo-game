@@ -1,13 +1,13 @@
 // 成长系统：经验、等级、发现记录、徽章（保存在 localStorage）
 import { LEVELS, RANKS, XP, CONTINENTS, OCEANS } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
-import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
+import { LANDFORMS, LANDFORM_TYPES, LANDFORM_CATS } from '../data/landforms.js';
 import { isYesterday } from './daily.js';
 
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
 
-const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, onboarded: false, weak: {}, crafted: {}, quests: {}, questActive: '', daily: null, streak: { n: 0, last: '', best: 0 } });
+const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, onboarded: false, weak: {}, knowledge: {}, crafted: {}, quests: {}, questActive: '', daily: null, streak: { n: 0, last: '', best: 0 } });
 let state = load();
 
 function load() {
@@ -50,6 +50,24 @@ export function rankOf(lv) {
   return { title: r[1], icon: r[2] };
 }
 
+// ---- 知识点掌握度 ----
+const CONT_CITY = { AS: '亚洲城市', EU: '欧洲城市', AF: '非洲城市', NA: '北美城市', SA: '南美城市', OC: '大洋洲城市' };
+export const TOPICS = ['大洲', '大洋', ...Object.values(LANDFORM_CATS), ...Object.values(CONT_CITY)];
+// 实体 id → 知识点名称（没有对应知识点返回 null）
+export function topicOf(id) {
+  if (id.startsWith('cont-')) return '大洲';
+  if (id.startsWith('ocean-')) return '大洋';
+  if (id.startsWith('land-')) { const l = LANDFORMS.find(x => x.id === id); return l ? LANDFORM_CATS[LANDFORM_TYPES[l.type].cat] : null; }
+  if (id.startsWith('city-')) { const c = CITIES.find(x => x.id === id); return c ? CONT_CITY[c.cont] || null : null; }
+  return null;
+}
+// 星级：答对 ≥1 → 1 星，≥3 → 2 星，≥6 且最近一次没有答错 → 3 星
+export function starsOf(k) {
+  if (!k || !k.r) return 0;
+  if (k.r >= 6 && !(k.tw && k.tw > (k.t || 0))) return 3;
+  return k.r >= 3 ? 2 : 1;
+}
+
 export const progress = {
   get state() { return state; },
   get level() { return levelOf(state.xp); },
@@ -89,6 +107,22 @@ export const progress = {
     w.n++; w.t = Date.now(); state.weak[id] = w; save();
   },
   mastered(id) { if (state.weak[id]) { delete state.weak[id]; save(); } },
+  // 记录一次答题结果（侦探 / 每日挑战）；只存在本机
+  answered(entityId, correct) {
+    const topic = topicOf(entityId); if (!topic) return;
+    if (!state.knowledge) state.knowledge = {};
+    const k = state.knowledge[topic] || (state.knowledge[topic] = { r: 0, w: 0, t: 0, tw: 0 });
+    if (correct) { k.r++; k.t = Date.now(); } else { k.w++; k.tw = Date.now(); }
+    save(); this.emit({ type: 'knowledge' });
+  },
+  // 掌握度列表与建议复习的 3 个知识点
+  mastery() {
+    const kn = state.knowledge || {};
+    const rows = TOPICS.map(name => ({ name, ...(kn[name] || { r: 0, w: 0 }), stars: starsOf(kn[name]) }));
+    const review = rows.filter(r => r.w > 0 && r.stars < 3).sort((a, b) => (b.w - b.r) - (a.w - a.r)).slice(0, 3);
+    if (review.length < 3) for (const r of rows.filter(x => x.r + x.w === 0)) { if (review.length >= 3) break; review.push(r); }
+    return { rows, review };
+  },
   // 给小星的记忆：最近发现的名称 + 容易答错的名称
   memory() {
     const names = new Map(allItems().map(i => [i.id, i.name]));
@@ -142,6 +176,7 @@ export const progress = {
     const correct = choice === q.answer;
     let gained = 0;
     if (correct) { gained += XP.daily; this.mastered(q.entity); } else this.miss(q.entity, q.name);
+    this.answered(q.entity, correct);
     let done = false;
     if (d.qs.every((_, k) => d.ans[k] !== undefined)) {
       done = d.done = true;
