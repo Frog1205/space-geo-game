@@ -14,12 +14,12 @@
  },
  "metrics": {
   "answerAccuracy": {
-   "k": 127,
+   "k": 137,
    "n": 198,
-   "p": 0.6414141414141414,
-   "lo": 0.5157941737921341,
+   "p": 0.6919191919191919,
+   "lo": 0.5778096544417833,
    "questions": 66,
-   "stableQuestions": 36
+   "stableQuestions": 40
   },
   "byPersona": {},
   "refusal": {

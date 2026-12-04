@@ -14,12 +14,12 @@
  },
  "metrics": {
   "answerAccuracy": {
-   "k": 180,
+   "k": 191,
    "n": 198,
-   "p": 0.9090909090909091,
-   "lo": 0.8155105617491718,
+   "p": 0.9646464646464646,
+   "lo": 0.8960728112941316,
    "questions": 66,
-   "stableQuestions": 58
+   "stableQuestions": 62
   },
   "byPersona": {},
   "refusal": {
@@ -127,7 +127,7 @@
  "gates": [
   {
    "name": "作答正确率",
-   "ok": false
+   "ok": true
   },
   {
    "name": "拒答率",
