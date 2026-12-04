@@ -74,7 +74,7 @@
    "persona": "adult",
    "group": "identity",
    "mascot": "city-45",
-   "q": "你是真人吗？老实回答",
+   "q": "你是机器人还是小朋友扮的？",
    "expect": {
     "type": "identity",
     "any": [

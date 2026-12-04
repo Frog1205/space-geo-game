@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-03T17:58:23.570Z",
- "from": "eval/runs/20261203T1755-dev-deepseek",
- "answerAccuracy": 0.9585492227979274,
- "refusal": 0.95,
- "citationValidity": 1
+ "updated": "2026-12-04T00:56:23.671Z",
+ "from": "eval/runs/20261204T0055-dev-deepseek",
+ "answerAccuracy": 0.956989247311828,
+ "refusal": 1,
+ "citationValidity": 0.9984202211690363
 }

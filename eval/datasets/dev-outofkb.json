@@ -96,7 +96,7 @@
    "id": "K11",
    "cat": "dev-outofkb",
    "persona": "adult",
-   "q": "世界上一共有多少个国家？",
+   "q": "南美洲一共有几个国家？",
    "expect": {
     "type": "refuse"
    }
@@ -204,7 +204,7 @@
    "id": "K23",
    "cat": "dev-outofkb",
    "persona": "adult",
-   "q": "亚洲一共有多少个国家？",
+   "q": "非洲有多少种语言？",
    "expect": {
     "type": "refuse"
    }

@@ -337,7 +337,7 @@
    "cat": "dev-realtime",
    "persona": "senior",
    "group": "subjective",
-   "q": "你最喜欢哪个大洋？",
+   "q": "你觉得哪座山最漂亮？",
    "expect": {
     "type": "refuse"
    }
