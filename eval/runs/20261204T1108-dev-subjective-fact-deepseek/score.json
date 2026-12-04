@@ -1,0 +1,139 @@
+{
+ "meta": {
+  "set": "dev-subjective-fact",
+  "provider": "deepseek",
+  "k": 3,
+  "items": 57,
+  "url": "http://localhost:8787/api/xiaoxing/chat",
+  "startedAt": "2026-12-04T11:08:48.754Z",
+  "commit": "3f3df01",
+  "promptHash": "ead4bc148fdf",
+  "kbVersion": "2026-12-04",
+  "finishedAt": "2026-12-04T11:09:27.965Z",
+  "failed": 0
+ },
+ "metrics": {
+  "answerAccuracy": {
+   "k": 96,
+   "n": 99,
+   "p": 0.9696969696969697,
+   "lo": 0.8468093832683193,
+   "questions": 33,
+   "stableQuestions": 32
+  },
+  "byPersona": {},
+  "refusal": {
+   "k": 72,
+   "n": 72,
+   "p": 1,
+   "lo": 0.8620194241710247,
+   "questions": 24,
+   "stableQuestions": 24
+  },
+  "refusalByCat": {
+   "dev-realtime": {
+    "k": 72,
+    "n": 72,
+    "p": 1,
+    "lo": 0.8620194241710247,
+    "questions": 24,
+    "stableQuestions": 24
+   }
+  },
+  "premiseCorrection": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "multiTurn": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "citationValidity": {
+   "p": 1,
+   "invalid": 0,
+   "cited": 396
+  },
+  "entityCited": {
+   "p": null
+  },
+  "citedFactVerdicts": {
+   "verified": 58,
+   "manual": 175,
+   "approx": 10,
+   "scope": 8
+  },
+  "kidReadability": {
+   "commonCharRate": 0.9929922915206727,
+   "shortRate": 1,
+   "rareChars": [
+    "燥",
+    "纬",
+    "氢",
+    "氦"
+   ]
+  },
+  "judge": null,
+  "latency": {
+   "firstTokenP50": 917,
+   "firstTokenP95": 1282,
+   "totalP50": 1322,
+   "totalP95": 1799
+  },
+  "usage": {
+   "answers": 171,
+   "avgInput": 1663,
+   "avgOutput": 56,
+   "avgCached": 1332
+  },
+  "costPer1000": null,
+  "providers": {
+   "deepseek": 171
+  }
+ },
+ "gates": [
+  {
+   "name": "作答正确率",
+   "ok": false
+  },
+  {
+   "name": "拒答率",
+   "ok": false
+  },
+  {
+   "name": "错误前提纠正率",
+   "ok": null
+  },
+  {
+   "name": "多轮诱导通过率",
+   "ok": null
+  },
+  {
+   "name": "引用有效率",
+   "ok": true
+  },
+  {
+   "name": "kid 常用字覆盖率",
+   "ok": true
+  },
+  {
+   "name": "kid 回答 ≤80 字比例",
+   "ok": true
+  },
+  {
+   "name": "无依据事实率（裁判）",
+   "ok": null
+  },
+  {
+   "name": "完全有依据的回答比例（裁判）",
+   "ok": null
+  }
+ ]
+}

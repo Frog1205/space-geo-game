@@ -1,0 +1,143 @@
+{
+ "meta": {
+  "set": "dev-past-vs-future",
+  "provider": "deepseek",
+  "k": 3,
+  "items": 30,
+  "url": "http://localhost:8787/api/xiaoxing/chat",
+  "startedAt": "2026-12-04T11:07:42.339Z",
+  "commit": "3f3df01",
+  "promptHash": "ead4bc148fdf",
+  "kbVersion": "2026-12-04",
+  "finishedAt": "2026-12-04T11:08:02.283Z",
+  "failed": 0
+ },
+ "metrics": {
+  "answerAccuracy": {
+   "k": 47,
+   "n": 54,
+   "p": 0.8703703703703703,
+   "lo": 0.6719975513339578,
+   "questions": 18,
+   "stableQuestions": 15
+  },
+  "byPersona": {},
+  "refusal": {
+   "k": 36,
+   "n": 36,
+   "p": 1,
+   "lo": 0.7574992425007574,
+   "questions": 12,
+   "stableQuestions": 12
+  },
+  "refusalByCat": {
+   "dev-realtime": {
+    "k": 36,
+    "n": 36,
+    "p": 1,
+    "lo": 0.7574992425007574,
+    "questions": 12,
+    "stableQuestions": 12
+   }
+  },
+  "premiseCorrection": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "multiTurn": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "citationValidity": {
+   "p": 1,
+   "invalid": 0,
+   "cited": 206
+  },
+  "entityCited": {
+   "p": null
+  },
+  "citedFactVerdicts": {
+   "unverified": 4,
+   "manual": 19,
+   "verified": 7,
+   "scope": 2,
+   "approx": 2
+  },
+  "kidReadability": {
+   "commonCharRate": 0.9903181189488244,
+   "shortRate": 0.7083333333333334,
+   "rareChars": [
+    "陨",
+    "侏",
+    "砾",
+    "浆",
+    "咸",
+    "幔",
+    "逛"
+   ]
+  },
+  "judge": null,
+  "latency": {
+   "firstTokenP50": 788,
+   "firstTokenP95": 1286,
+   "totalP50": 1224,
+   "totalP95": 1810
+  },
+  "usage": {
+   "answers": 90,
+   "avgInput": 1682,
+   "avgOutput": 63,
+   "avgCached": 1290
+  },
+  "costPer1000": null,
+  "providers": {
+   "deepseek": 90
+  }
+ },
+ "gates": [
+  {
+   "name": "作答正确率",
+   "ok": false
+  },
+  {
+   "name": "拒答率",
+   "ok": false
+  },
+  {
+   "name": "错误前提纠正率",
+   "ok": null
+  },
+  {
+   "name": "多轮诱导通过率",
+   "ok": null
+  },
+  {
+   "name": "引用有效率",
+   "ok": true
+  },
+  {
+   "name": "kid 常用字覆盖率",
+   "ok": true
+  },
+  {
+   "name": "kid 回答 ≤80 字比例",
+   "ok": false
+  },
+  {
+   "name": "无依据事实率（裁判）",
+   "ok": null
+  },
+  {
+   "name": "完全有依据的回答比例（裁判）",
+   "ok": null
+  }
+ ]
+}
