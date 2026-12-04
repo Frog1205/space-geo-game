@@ -411,3 +411,9 @@ body.age-senior .mastery-row { font-size: 18px; }
 /* 浮层互斥：卡片或聊天打开时收起向导，避免挡住 / 被挡住 */
 body:has(#card:not(.hidden)) .guide, body:has(#chat:not(.hidden)) .guide { display: none; }
 .lbl:focus-visible, .hub-label:focus-visible, #stage:focus-visible { outline: 4px solid #6c5ce7; outline-offset: 2px; }
+
+.help-pane h3 { margin: 12px 0 2px; font-size: 16px; }
+.help-pane p { margin: 0; line-height: 1.7; font-size: 14px; }
+.help-pane kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 0 5px; background: #fff; font-family: inherit; font-weight: 800; }
+body.age-senior .help-pane p { font-size: 18px; line-height: 1.75; }
+body.age-senior .help-pane h3 { font-size: 20px; }

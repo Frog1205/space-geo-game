@@ -987,6 +987,12 @@ function renderSettings() {
   document.querySelectorAll('#set-motion button').forEach(b => b.classList.toggle('on', b.dataset.v === (progress.setting('motion') || 'auto')));
   show($('#set-confirm'), false);
 }
+$('#set-help').addEventListener('click', () => { sfx.click(); showHelpTab('play'); show($('#help')); });
+function showHelpTab(t) {
+  document.querySelectorAll('#help-tabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('#help-play').classList.toggle('hidden', t !== 'play'); $('#help-about').classList.toggle('hidden', t !== 'about');
+}
+document.querySelectorAll('#help-tabs button').forEach(b => b.addEventListener('click', () => { sfx.click(); showHelpTab(b.dataset.tab); }));
 $('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); updMsg(''); showVersion(); show($('#settings')); });
 $('#set-age').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;

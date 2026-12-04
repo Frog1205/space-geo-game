@@ -266,12 +266,36 @@
         <input type="file" id="set-file" accept=".json,application/json" class="hidden" aria-label="选择存档文件" />
       </div>
       <p class="fineprint" id="set-save-msg" role="status" aria-live="polite"></p>
+      <div class="set-row"><span>帮助</span><button class="btn btn-small btn-ghost" id="set-help">❓ 玩法与关于</button></div>
       <div class="set-row"><span>进度</span><button class="btn btn-small btn-danger" id="set-reset">重置全部进度</button></div>
       <div id="set-confirm" class="set-confirm hidden" role="alertdialog" aria-labelledby="set-confirm-msg">
         <p id="set-confirm-msg"></p>
         <div class="set-confirm-btns"><button class="btn btn-small btn-ghost" id="set-cancel">取消</button><button class="btn btn-small btn-danger" id="set-confirm-ok">确认清空</button></div>
       </div>
       <p class="fineprint">本作品为科普原型。地图为卡通示意，大洲轮廓基于 Natural Earth 公共数据，不表示国界；城市人口为都市区近似值；城市故事为虚构内容。</p>
+    </div>
+  </div>
+
+  <div id="help" class="modal hidden" aria-labelledby="help-title">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2 id="help-title">❓ 玩法与关于</h2>
+      <div class="tabs" id="help-tabs" role="tablist">
+        <button data-tab="play" class="on" role="tab">玩法</button><button data-tab="about" role="tab">关于</button>
+      </div>
+      <div id="help-play" class="help-pane">
+        <h3>🌍 地球探索</h3><p>拖动旋转地球，滚轮或双指缩放；点城市、地貌的标签，打开知识卡片。</p>
+        <h3>🔍 侦探模式</h3><p>根据线索找到目标地点，答错会有提示；答对获得经验值。</p>
+        <h3>⚗️ 地貌炼成</h3><p>把两种元素合在一起，炼出真实的地貌，再飞去看看它在哪里。</p>
+        <h3>💬 问小星</h3><p>点“问小星”，用自己的话提问，小星会根据资料回答并附上来源。</p>
+        <h3>⌨️ 键盘操作</h3><p>方向键旋转，<kbd>+</kbd> / <kbd>-</kbd> 缩放，<kbd>Tab</kbd> 切换地点标签，<kbd>Enter</kbd> 打开，<kbd>Esc</kbd> 关闭窗口。</p>
+      </div>
+      <div id="help-about" class="help-pane hidden">
+        <h3>📚 事实从哪里来</h3><p>科普事实来自项目知识库，小星回答时会附上来源编号。</p>
+        <h3>🎭 虚构内容</h3><p>城市任务、吉祥物等故事都是虚构的，页面上会标注“虚构剧情”。</p>
+        <h3>🗺️ 关于地图</h3><p>地图为卡通示意，不绘制国界线，也不表示任何国家或地区的边界。</p>
+        <h3>💾 数据存在哪里</h3><p>进度和设置只保存在这台设备的浏览器里；可以在设置里导出存档。</p>
+      </div>
     </div>
   </div>
 
