@@ -5,7 +5,7 @@ import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
 import { MOON, MOON_BODY, MOON_TYPES } from '../data/moon.js';
-import { MARS, MARS_BODY, MARS_TYPES } from '../data/mars.js';
+import { MARS, MARS_BODY, MARS_TYPES, MARS_COMPARE, compareNote } from '../data/mars.js';
 import { GALAXY, GALAXY_BODY } from '../data/galaxy.js';
 
 const SRC_TEXTBOOK = '中国中小学地理教材常用数据（待逐条补充出处）';
@@ -105,6 +105,11 @@ if (existsSync(new URL('../data/general-facts.json', import.meta.url))) {
     const e = { id: 'gen-' + i, name: t.name, kind: 'general' };
     for (const f of t.facts) add(e, '知识点', f.text, { source: '通用科普知识（AI 起草 + AI 核对，待专家审核）' });
   });
+}
+// 火星与地球对比（C4）：追加在通用知识点之后；数值来自两个已有的「关键数据」事实，倍数由脚本计算，不手写
+for (const c of Object.values(MARS_COMPARE)) {
+  const e = { id: c.a.entity, name: c.a.label, kind: 'mars' };
+  add(e, '地球对比', `${c.title.replace('？', '')}：${c.a.label}（火星）${c.a.value}，${c.b.label}（地球）${c.b.value}。${compareNote(c)}`, { source: '由两个已有「关键数据」事实的数值直接计算（倍数四舍五入到 1 位小数）；原始数值待专家审核' });
 }
 // 事实溯源（E1）判为 mismatch / unverified 的条目标上 dispute，小星引用时要提示"不同资料说法不完全一样"
 const srcFile = new URL('../data/sources.json', import.meta.url);

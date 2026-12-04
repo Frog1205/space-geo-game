@@ -40,8 +40,16 @@ export const MARS = [
   { id: 'mars-14', name: '凤凰号着陆点', en: 'Phoenix landing site', lat: 68.2, lon: -125.7, type: 'lander', stat: '2008年5月 · 在北极附近着陆', short: '凤凰号在这里挖到了水冰。', detail: '凤凰号于2008年5月在火星北极附近着陆，挖开土壤后发现了水冰。' },
 ];
 
-// 火星与地球对比：value 必须逐字出现在对应实体的「关键数据」事实里（tools/check-planets.mjs 校验）
+// 火星与地球对比：value 必须逐字出现在对应实体的「关键数据」事实里；m（换算成米的数值）必须和 value 里的数字一致；
+// 倍数由 m 计算（compareRatio），note 里用 {ratio} 占位，不手写数字。tools/build-knowledge.mjs 会把这组对比写进知识库（主题「地球对比」），
+// tools/check-planets.mjs 校验：value 在知识库里、m 与 value 一致、知识库里有对应的对比事实且倍数相同。
 export const MARS_COMPARE = {
-  'mars-0': { title: '谁更高？', a: { entity: 'mars-0', label: '奥林帕斯山', value: '高约 21.9 公里' }, b: { entity: 'land-0', label: '珠穆朗玛峰', value: '海拔 8848.86 米' }, note: '把两个数字相除，奥林帕斯山大约是珠穆朗玛峰的 2.5 倍高（计算结果）。' },
-  'mars-2': { title: '谁更深？', a: { entity: 'mars-2', label: '水手谷', value: '最深约 7 公里' }, b: { entity: 'land-52', label: '马里亚纳海沟', value: '最深约 11000 米' }, note: '地球上最深的海沟，比水手谷还要深一些。' },
+  'mars-0': { title: '谁更高？', a: { entity: 'mars-0', label: '奥林帕斯山', value: '高约 21.9 公里', m: 21900 }, b: { entity: 'land-0', label: '珠穆朗玛峰', value: '海拔 8848.86 米', m: 8848.86 }, note: '把两个数字相除，{big}{dim}大约是{small}的 {ratio} 倍（计算结果）。' },
+  'mars-2': { title: '谁更深？', a: { entity: 'mars-2', label: '水手谷', value: '最深约 7 公里', m: 7000 }, b: { entity: 'land-52', label: '马里亚纳海沟', value: '最深约 11000 米', m: 11000 }, note: '把两个数字相除，{big}{dim}大约是{small}的 {ratio} 倍（计算结果）。' },
+};
+// 倍数（大 / 小，保留 1 位小数）和说明文字
+export const compareRatio = (c) => (Math.max(c.a.m, c.b.m) / Math.min(c.a.m, c.b.m)).toFixed(1);
+export const compareNote = (c) => {
+  const [big, small] = c.a.m >= c.b.m ? [c.a, c.b] : [c.b, c.a];
+  return c.note.replace('{big}', big.label).replace('{dim}', c.title.includes('高') ? '的高度' : '的深度').replace('{small}', small.label).replace('{ratio}', compareRatio(c));
 };

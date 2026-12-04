@@ -15,7 +15,7 @@ import { renderPostcard, postcardBlob } from './postcard.js';
 import { GalaxyScene } from './galaxy.js';
 import { GALAXY, GALAXY_TYPES } from '../data/galaxy.js';
 import { MOON, MOON_TYPES } from '../data/moon.js';
-import { MARS, MARS_TYPES, MARS_COMPARE } from '../data/mars.js';
+import { MARS, MARS_TYPES, MARS_COMPARE, compareNote } from '../data/mars.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -440,7 +440,7 @@ function openCard(item, at = {}) {
   } else if (kind === 'mars') {
     const t = MARS_TYPES[item.type], cmp = MARS_COMPARE[item.id];
     icon = t.icon; chip = '火星 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#d9572b';
-    const box = cmp ? `<div class="box compare"><h4>🆚 和地球比一比：${cmp.title}</h4><div class="cmp"><div><b>${cmp.a.label}</b><span>${cmp.a.value}</span></div><div class="vs">VS</div><div><b>${cmp.b.label}</b><span>${cmp.b.value}</span></div></div><p>${cmp.note}</p><small>数据来自星图知识库（待专家审核）</small></div>` : '';
+    const box = cmp ? `<div class="box compare"><h4>🆚 和地球比一比：${cmp.title}</h4><div class="cmp"><div><b>${cmp.a.label}</b><span>${cmp.a.value}</span></div><div class="vs">VS</div><div><b>${cmp.b.label}</b><span>${cmp.b.value}</span></div></div><p>${compareNote(cmp)}</p><small>数据来自星图知识库（待专家审核）</small></div>` : '';
     body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${box}${deepBlock(item.detail)}<div class="mini-quest">📍 火星面坐标 ${fmtMoon(item.lat, item.lon)}</div>`;
   } else {
     icon = '💧'; chip = '湖泊'; title = '内陆湖泊';

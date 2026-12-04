@@ -1,7 +1,7 @@
 // 校验月球 / 火星数据：15 个地标、id 唯一、类型合法、坐标范围、知识库里都有对应事实；火星对比数值逐字出现在知识库「关键数据」中
 import { readFileSync } from 'node:fs';
 import { MOON, MOON_TYPES } from '../data/moon.js';
-import { MARS, MARS_TYPES, MARS_COMPARE } from '../data/mars.js';
+import { MARS, MARS_TYPES, MARS_COMPARE, compareRatio, compareNote } from '../data/mars.js';
 import { GALAXY, GALAXY_TYPES } from '../data/galaxy.js';
 const kb = JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url), 'utf8')).facts;
 const errs = [];
@@ -25,6 +25,21 @@ for (const [id, c] of Object.entries(MARS_COMPARE)) {
     else if (!f.text.includes(side.value)) errs.push(`对比 ${id}：「${side.value}」不在知识库事实「${f.text}」中`);
     else if (f.dispute) errs.push(`对比 ${id}：${side.entity} 的事实有争议，不应用于对比`);
   }
+}
+// C4：对比卡的数值与倍数都要能在知识库里找到——m 与 value 里的数字一致，知识库有「地球对比」事实且倍数相同
+const toMeters = (v) => { const m = /([\d.]+)\s*(公里|米)/.exec(v); return m ? parseFloat(m[1]) * (m[2] === '公里' ? 1000 : 1) : NaN; };
+for (const [id, c] of Object.entries(MARS_COMPARE)) {
+  for (const side of [c.a, c.b]) {
+    const real = toMeters(side.value);
+    if (!(Math.abs(real - side.m) <= side.m * 0.001)) errs.push(`对比 ${id}：${side.label} 的 m=${side.m} 与 value「${side.value}」（${real} 米）不一致`);
+  }
+  const f = kb.find(x => x.entity === c.a.entity && x.topic === '地球对比');
+  if (!f) errs.push(`对比 ${id}：知识库缺少「地球对比」事实（请运行 node tools/build-knowledge.mjs）`);
+  else {
+    for (const need of [c.a.value, c.b.value, `${compareRatio(c)} 倍`]) if (!f.text.includes(need)) errs.push(`对比 ${id}：知识库对比事实缺少「${need}」：${f.text}`);
+    if (!f.text.includes(compareNote(c))) errs.push(`对比 ${id}：卡片说明与知识库对比事实不一致`);
+  }
+  if (/\d/.test(c.note.replace('{ratio}', ''))) errs.push(`对比 ${id}：note 里不应手写数字（用 {ratio}）`);
 }
 if (GALAXY.length !== 10) errs.push(`银河系卡片应为 10 张，实际 ${GALAXY.length}`);
 {
