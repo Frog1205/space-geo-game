@@ -207,7 +207,7 @@ body.questing #toasts { top: 230px; }
   .guide { left: 10px; bottom: calc(82px + var(--safe-b)); }
   .bot { width: 48px; height: 48px; font-size: 30px; }
   .bubble { font-size: 13px; }
-  .quest { top: calc(62px + var(--safe-t)); }
+  .quest { top: calc(70px + var(--safe-t)); }
   .q-text { font-size: 17px; }
   .lbl { font-size: 11px; }
   .lbl-big { font-size: 18px; }
@@ -308,6 +308,7 @@ body.age-senior .ql-fact, body.age-senior .ql-clue, body.age-senior .ql-prog { f
 /* 新手引导横幅：不拦截点击（除跳过按钮） */
 .onboard { position: fixed; left: 50%; top: calc(74px + var(--safe-t)); transform: translateX(-50%); z-index: 23; width: min(440px, calc(100% - 24px)); background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 8px 14px 10px; pointer-events: none; }
 .onboard .btn { pointer-events: auto; }
+.onboard.ob-suppressed { visibility: hidden; }
 .ob-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ob-step { font-weight: 800; font-size: 12px; background: var(--sun); border: 2px solid var(--ink); border-radius: 10px; padding: 1px 8px; }
 .ob-text { font-weight: 800; font-size: 15px; line-height: 1.5; margin: 6px 0 4px; }

@@ -178,12 +178,31 @@ function endOnboarding(reward) {
   if (reward) { progress.addXP(XP.onboard, 'onboard'); toast(`🎓 新手引导完成！+${XP.onboard} XP`); sfx.discover(); }
 }
 function onboardEvent(evt) {
-  if (obIdx < 0 || OB_STEPS[obIdx].evt !== evt) return;
+  // 只在地球场景、且引导横幅可见时推进（在月球拖动、在枢纽开聊天不算）
+  if (obIdx < 0 || mode !== 'earth' || $('#onboard').classList.contains('hidden') || OB_STEPS[obIdx].evt !== evt) return;
   obIdx++;
   if (obIdx >= OB_STEPS.length) endOnboarding(true); else { obRender(); sfx.click(); }
 }
+// 引导横幅与侦探任务面板（.quest）/ 城市任务面板（#qline）同时出现时，横幅下移避免重叠
+function placeOnboard() {
+  const ob = $('#onboard'); if (ob.classList.contains('hidden')) return;
+  let bottom = 0;
+  for (const sel of ['#quest', '#qline']) {
+    const e = $(sel); if (!e || e.classList.contains('hidden')) continue;
+    const r = e.getBoundingClientRect(); if (r.height) bottom = Math.max(bottom, r.bottom);
+  }
+  ob.style.top = bottom ? `${Math.round(bottom + 8)}px` : '';
+  // 下移后已经没有足够空间（例如手机横屏）：暂时隐藏横幅，任务面板关闭后自动恢复
+  const want = !!bottom && ob.getBoundingClientRect().bottom > window.innerHeight - 150;
+  if (want !== ob.classList.contains('ob-suppressed')) ob.classList.toggle('ob-suppressed', want);   // 只在状态变化时改 class，避免 MutationObserver 自触发死循环
+}
+{
+  const mo = new MutationObserver(placeOnboard), ro = new ResizeObserver(placeOnboard);
+  for (const sel of ['#quest', '#qline', '#onboard']) { const e = $(sel); if (e) { mo.observe(e, { attributes: true, attributeFilter: ['class'] }); ro.observe(e); } }
+  window.addEventListener('resize', placeOnboard);
+}
 $('#ob-skip').addEventListener('click', () => { sfx.click(); endOnboarding(false); });
-canvas.addEventListener('pointermove', (e) => { if (obIdx === 0 && e.buttons) { obDrag += Math.abs(e.movementX) + Math.abs(e.movementY); if (obDrag > 120) onboardEvent('rotate'); } });
+canvas.addEventListener('pointermove', (e) => { if (obIdx === 0 && mode === 'earth' && e.buttons) { obDrag += Math.abs(e.movementX) + Math.abs(e.movementY); if (obDrag > 120) onboardEvent('rotate'); } });
 canvas.addEventListener('wheel', () => onboardEvent('rotate'), { passive: true });
 
 // ---------- 向导小星 ----------
@@ -368,7 +387,7 @@ function flyToItem(id) {
   const entry = earth.items.get(id); if (!entry) return;
   if (quest) stopDetective();
   earth.flyTo(entry.item.lon, entry.item.lat, 1.7); sfx.whoosh();
-  setTimeout(() => openCard(entry.item), 900);
+  setTimeout(() => { if (mode === 'earth') openCard(entry.item); }, 900);   // 900ms 内可能已返回枢纽或进了别的星球
 }
 $('#ql-go').addEventListener('click', () => { const t = $('#ql-go').dataset.target; if (t) { sfx.click(); flyToItem(t); } });
 $('#ql-close').addEventListener('click', () => { sfx.click(); show($('#qline'), false); });
@@ -694,6 +713,7 @@ function updateDailyBadge() {
 async function openDaily() {
   const today = dateKey();
   show($('#daily')); $('#daily-body').innerHTML = '<p>正在准备今天的题目…</p>';
+  updateDailyBadge();   // 跨零点后徽章不再显示昨天的 ✓
   let d;
   try {
     const facts = (await loadKnowledge()).facts;
@@ -761,7 +781,7 @@ $('#set-reset').addEventListener('click', () => {
   show($('#set-confirm')); $('#set-cancel').focus();
 });
 $('#set-cancel').addEventListener('click', () => { show($('#set-confirm'), false); $('#set-reset').focus(); });
-$('#set-confirm-ok').addEventListener('click', () => { progress.reset(); setSound(progress.setting('sound')); setTtsEnabled(ttsOn()); renderSettings(); applyAge(); toast('进度已重置'); });
+$('#set-confirm-ok').addEventListener('click', () => { progress.reset(); setSound(progress.setting('sound')); setTtsEnabled(ttsOn()); renderSettings(); applyAge(); updateDailyBadge(); toast('进度已重置'); });
 document.querySelectorAll('.modal [data-close]').forEach(b => {
   if (b.closest('#celebrate')) return;
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
@@ -820,4 +840,4 @@ window.addEventListener('keydown', (e) => {
 });
 
 // 调试/测试入口
-window.__game = { quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
+window.__game = { startOnboarding, quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
