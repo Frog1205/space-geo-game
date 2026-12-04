@@ -14,7 +14,7 @@ const FAKE = () => {
     addEventListener() {},
     speak(u) {
       if (current) log.maxConcurrent = Math.max(log.maxConcurrent, 2);
-      current = u; log.speaks.push({ t: performance.now(), text: u.text });
+      current = u; log.speaks.push({ t: performance.now(), text: u.text, rate: u.rate });
       if (log.mode === 'stall' && log.speaks.length === 1) return;   // 永不结束
       setTimeout(() => { if (current === u) { current = null; u.onend && u.onend({}); } }, 10);
     },
@@ -83,6 +83,21 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
     await p.waitForFunction(() => !document.querySelector('#card-speak').classList.contains('playing'), null, { timeout: 25000 }).catch(() => {});
     ok(await p.evaluate(() => !document.querySelector('#card-speak').classList.contains('playing')), `${name} 看门狗应在 20 秒后复位按钮`);
   }
+  // 6. 朗读速度（F16）：三档对应 0.75 / 0.95 / 1.15；试听按钮用当前速度；设置会保存
+  await p.evaluate(() => { window.__tts.mode = 'normal'; document.querySelector('#btn-settings').click(); });
+  await p.waitForTimeout(400);
+  for (const [v, want] of [['slow', 0.75], ['normal', 0.95], ['fast', 1.15]]) {
+    await p.evaluate((v) => document.querySelector(`#set-rate button[data-v="${v}"]`).click(), v);
+    ok(await p.evaluate((v) => document.querySelector(`#set-rate button[data-v="${v}"]`).classList.contains('on') && window.__game.progress.setting('ttsRate') === v, v), `${name} 选"${v}"后应高亮并保存`);
+    ok(await p.evaluate(() => !document.querySelector('#set-rate-test').disabled), `${name} 有语音时试听按钮应可用`);
+    await p.evaluate(() => { window.__tts.speaks.length = 0; document.querySelector('#set-rate-test').click(); });
+    await p.waitForTimeout(400);
+    const r = await p.evaluate(() => window.__tts.speaks.map(s => s.rate));
+    ok(r.length >= 1 && r.every(x => x === want), `${name} "${v}"档试听的 rate 应为 ${want}（实际 ${JSON.stringify(r)}）`);
+  }
+  await p.evaluate(() => document.querySelector('#set-tts button[data-v="off"]').click());
+  ok(await p.evaluate(() => document.querySelector('#set-rate-test').disabled), `${name} 朗读关闭时试听按钮应置灰`);
+  await p.evaluate(() => document.querySelector('#set-tts button[data-v="on"]').click());
   ok(errs.length === 0, `${name} 控制台错误 ${errs[0]}`);
   await b.close();
 }

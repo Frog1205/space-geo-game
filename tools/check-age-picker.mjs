@@ -27,11 +27,12 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.evaluate(() => document.querySelector('#age-pick [data-age="senior"]').click()); await p.waitForTimeout(500);
   ok(await p.evaluate(() => window.__game.progress.ageType() === 'senior' && document.body.classList.contains('age-senior') && window.__game.progress.setting('depth') === 'detail'), `${name} 选"长辈"后应为 senior / age-senior / 详细内容`);
   ok(!(await pickerShown(p)) && await titleHidden(p), `${name} 选择后应关闭选择层并进入游戏`);
+  ok(await p.evaluate(() => window.__game.progress.setting('ttsRate') === 'slow'), `${name} 选"长辈"后朗读速度默认应为慢`);
   ok(p.errs.length === 0, `${name} 控制台错误 ${p.errs[0]}`);
   // 2. 小朋友 → 简明内容；先跳过 → 大朋友
   p = await page(null); await p.click('#btn-start'); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector('#age-pick [data-age="kid"]').click()); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => window.__game.progress.ageType() === 'kid' && window.__game.progress.setting('depth') === 'short'), `${name} 选"小朋友"应为 kid / 简明内容`);
+  ok(await p.evaluate(() => window.__game.progress.ageType() === 'kid' && window.__game.progress.setting('depth') === 'short' && window.__game.progress.setting('ttsRate') === undefined), `${name} 选"小朋友"应为 kid / 简明内容，朗读速度保持默认`);
   p = await page(null); await p.click('#btn-start'); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector('#age-skip').click()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => window.__game.progress.ageType() === 'adult' && window.__game.progress.flag('ageAsked') === true), `${name} "先跳过"应按大朋友处理并记下已问过`);

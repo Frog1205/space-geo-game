@@ -3,6 +3,11 @@
 //   onChange(cb) 可用状态变化时回调；cleanText(text) 去掉来源标记和表情符号。
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 let enabled = true;
+// 朗读速度：慢 / 正常 / 快（设置里选，长辈档首次默认慢）
+const RATES = { slow: 0.75, normal: 0.95, fast: 1.15 };
+let rate = RATES.normal;
+export function setRate(name) { rate = RATES[name] ?? RATES.normal; }
+export const RATE_NAMES = Object.keys(RATES);
 const listeners = new Set();
 
 const isZh = (v) => /^zh/i.test(v.lang) || /chinese|中文|普通话/i.test(v.name);
@@ -66,7 +71,7 @@ export function speak(text, { onend } = {}) {
     try {
       const u = new SpeechSynthesisUtterance(chunks[i]);
       const v = pickVoice();
-      u.voice = v; u.lang = v?.lang || 'zh-CN'; u.rate = 0.95;
+      u.voice = v; u.lang = v?.lang || 'zh-CN'; u.rate = rate;
       const advance = () => { if (my !== session || finished) return; clearTimeout(watchdog); next(i + 1); };
       u.onend = advance;
       u.onerror = (e) => { if (e && (e.error === 'canceled' || e.error === 'interrupted') && my !== session) return; advance(); };

@@ -7,8 +7,8 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']], ['小屏横向', { viewport: { width: 667, height: 320 }, hasTouch: true, isMobile: true }]]) {
   const b = await chromium.launch({ executablePath: exe, args }); const p = await (await b.newContext(opts)).newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
-  await p.goto('http://localhost:8000/'); await p.click('#btn-start');
-  await p.waitForFunction(() => window.__game?.earth, null, { timeout: 60000 }); await p.waitForTimeout(800);
+  await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');
+  await p.waitForTimeout(800);
   await p.click('#btn-settings'); await p.waitForTimeout(300);
   const rows = await p.$$eval('#settings .set-row > span', e => e.map(x => x.textContent));
   ok(['我是', '内容深度', '音效', '朗读（🔊 读给我听）', '进度'].every(r => rows.includes(r)), `${name} 设置项不全：${rows}`);

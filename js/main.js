@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { HubScene } from './hub.js';
 import { EarthScene, lonLatToVec } from './earth.js';
-import { speak, stop as stopSpeech, setEnabled as setTtsEnabled } from './tts.js';
+import { speak, stop as stopSpeech, setEnabled as setTtsEnabled, setRate as setTtsRate, supported as ttsSupported } from './tts.js';
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
 import { loadKnowledge } from './xiaoxing-client.js';
@@ -272,7 +272,7 @@ function beginGame() {
 $('#btn-start').addEventListener('click', () => {
   unlockAudio();
   setSound(progress.setting('sound'));
-  setTtsEnabled(ttsOn());
+  setTtsEnabled(ttsOn()); setTtsRate(progress.setting('ttsRate'));
   sfx.open();
   if (needAgePick()) { show($('#age-pick')); return; }
   beginGame();
@@ -280,6 +280,7 @@ $('#btn-start').addEventListener('click', () => {
 function pickAge(v) {   // v: kid / adult / senior（"先跳过"按大朋友处理，但记下已经问过）
   progress.setting('age', v);
   progress.setting('depth', v === 'kid' ? 'short' : 'detail');   // 与设置面板里的联动一致
+  if (v === 'senior' && !progress.setting('ttsRate')) { progress.setting('ttsRate', 'slow'); setTtsRate('slow'); }   // 长辈档默认慢速朗读，之后用户改动优先
   progress.flag('ageAsked', true);
   applyAge(); renderSettings();
   show($('#age-pick'), false);
@@ -910,6 +911,8 @@ function renderSettings() {
   document.querySelectorAll('#set-depth button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.setting('depth')));
   document.querySelectorAll('#set-sound button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === progress.setting('sound')));
   document.querySelectorAll('#set-tts button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === ttsOn()));
+  document.querySelectorAll('#set-rate button').forEach(b => b.classList.toggle('on', b.dataset.v === (progress.setting('ttsRate') || 'normal')));
+  $('#set-rate-test').disabled = !(ttsOn() && ttsSupported());
   document.querySelectorAll('#set-motion button').forEach(b => b.classList.toggle('on', b.dataset.v === (progress.setting('motion') || 'auto')));
   show($('#set-confirm'), false);
 }
@@ -922,6 +925,8 @@ $('#set-age').addEventListener('click', (e) => {
 });
 $('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
 $('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
+$('#set-rate').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('ttsRate', b.dataset.v); setTtsRate(b.dataset.v); renderSettings(); sfx.click(); } });
+$('#set-rate-test').addEventListener('click', () => { if (!$('#set-rate-test').disabled) speak('你好，我是小星，这就是现在的朗读速度。'); });
 $('#set-motion').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('motion', b.dataset.v); refreshMotion(); renderSettings(); sfx.click(); } });
 $('#set-tts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('tts', on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
 // ---- 检查更新（PWA）----
@@ -995,7 +1000,7 @@ $('#set-confirm-ok').addEventListener('click', () => {
     setTimeout(() => location.reload(), 700);
     return;
   }
-  progress.reset(); setSound(progress.setting('sound')); setTtsEnabled(ttsOn()); renderSettings(); applyAge(); updateDailyBadge(); toast('进度已重置'); });
+  progress.reset(); setSound(progress.setting('sound')); setTtsEnabled(ttsOn()); setTtsRate(progress.setting('ttsRate')); renderSettings(); applyAge(); updateDailyBadge(); toast('进度已重置'); });
 document.querySelectorAll('.modal [data-close]').forEach(b => {
   if (b.closest('#celebrate')) return;
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
