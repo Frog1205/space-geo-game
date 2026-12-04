@@ -227,7 +227,7 @@ $('#guide-bot').addEventListener('click', () => {
   say('💡 你知道吗？' + pool[Math.floor(Math.random() * pool.length)], 9000);
 });
 
-const chat = initChat({ progress, onOpen: () => { sfx.click(); closeCard(); onboardEvent('chat'); } });
+const chat = initChat({ progress, onOpen: () => { sfx.click(); closeCard(); onboardEvent('chat'); }, onSource: (ent) => goToSource(ent) });
 $('#guide-chat').addEventListener('click', () => chat.toggle());
 
 // ---------- 开始 ----------
@@ -700,6 +700,44 @@ const craft = initCraft({
     openCard(entry.item);
   },
 });
+// ---------- 小星"知识来源"跳转 ----------
+const sceneOfEntity = (ent) => /^(cont|ocean|land|city)-/.test(ent) ? 'earth' : /^moon-/.test(ent) ? 'moon' : /^mars-/.test(ent) ? 'mars' : /^gal-/.test(ent) ? 'galaxy' : /^gen-/.test(ent) ? 'know' : '';
+async function openKnowledge(ent) {
+  show($('#know')); $('#know-title').textContent = '📚 知识点'; $('#know-body').innerHTML = '<p>正在翻资料…</p>';
+  try {
+    const facts = (await loadKnowledge()).facts.filter(f => f.entity === ent);
+    if (!facts.length) throw new Error('empty');
+    $('#know-title').textContent = `📚 ${facts[0].name}`;
+    $('#know-body').innerHTML = facts.slice(0, 8).map(f => `<p>${esc2(f.text)}</p>`).join('');
+  } catch { $('#know-body').innerHTML = '<p>这条资料暂时打不开，请稍后再试。</p>'; }
+}
+function goToSource(ent) {
+  const kind = sceneOfEntity(ent);
+  if (!kind) return;
+  if (kind === 'know') return openKnowledge(ent);
+  const body = hub.bodies.find(b => b.id === kind);
+  if (body && !body.unlocked) { sfx.wrong(); toast(`🔒 达到 Lv${body.unlock} 才能解锁${body.name}`); return; }
+  sfx.whoosh();
+  const scene = kind === 'earth' ? earth : planets[kind];
+  const arrive = () => {   // 等场景就绪（首次进入要构建），再飞到地点并打开知识卡
+    const t0 = performance.now();
+    const tryOpen = () => {
+      const entry = mode === kind ? scene.items?.get?.(ent) : null;   // 地球首次进入要先构建，mode 稍后才切换
+      if (entry) {
+        if (kind === 'earth' && quest) stopDetective();
+        if (scene.flyTo && entry.item.lon !== undefined) scene.flyTo(entry.item.lon, entry.item.lat, 1.7);
+        setTimeout(() => { if (mode === kind) openCard(entry.item); }, 900);
+      } else if (!/-body$/.test(ent) && performance.now() - t0 < 8000) setTimeout(tryOpen, 150);
+    };
+    tryOpen();
+  };
+  if (mode === kind) return arrive();
+  fadeSwap(() => {
+    if (mode !== 'hub') enterHub(false);   // 先回到枢纽，让当前星球收起来
+    ({ earth: enterEarth, moon: enterMoon, mars: enterMars, galaxy: enterGalaxy })[kind]();
+    arrive();
+  });
+}
 $('#btn-craft').addEventListener('click', () => { sfx.open(); craft.open(); });
 
 // ---------- 每日挑战 ----------

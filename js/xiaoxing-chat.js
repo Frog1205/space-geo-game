@@ -7,20 +7,28 @@ const PRESETS = ['珠峰有多高？', '世界上最深的湖是哪个？', '撒
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const stripSources = (t) => t.replace(/【来源[^】]*】?\s*$/, '').replace(/【[^】]*$/, '');
 
-// 来源编号 → "地点 · 主题"，用于展示
+// 来源编号 → { l: "地点 · 主题", e: 实体编号 }，用于展示和点击跳转
 let factIndex = null;
 async function sourceLabels(ids) {
   if (!ids.length) return [];
   try {
     if (!factIndex) {
       const data = await loadKnowledge();
-      factIndex = new Map(data.facts.map(f => [f.id, `${f.name} · ${f.topic}`]));
+      factIndex = new Map(data.facts.map(f => [f.id, { l: `${f.name} · ${f.topic}`, e: f.entity }]));
     }
-  } catch { return ids; }
-  return [...new Set(ids.map(id => factIndex.get(id) || id))];
+  } catch { return ids.map(id => ({ l: id, e: '' })); }
+  const seen = new Set(), out = [];
+  for (const id of ids) {
+    const x = factIndex.get(id) || { l: id, e: '' };
+    if (!seen.has(x.l)) { seen.add(x.l); out.push(x); }
+  }
+  return out;
 }
+const srcChips = (srcs) => srcs.map(s => s.e
+  ? `<button type="button" class="src-chip" data-ent="${esc(s.e)}" title="去看看：${esc(s.l)}">${esc(s.l)}</button>`
+  : `<span class="src-chip off" aria-disabled="true">${esc(s.l)}</span>`).join('');
 
-export function initChat({ progress, onOpen = () => {} }) {
+export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   const panel = document.getElementById('chat');
   const log = panel.querySelector('.chat-log');
   const input = panel.querySelector('input');
@@ -56,6 +64,12 @@ export function initChat({ progress, onOpen = () => {} }) {
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
   }
   function close() { panel.classList.add('hidden'); stopSpeech(); ctrl && ctrl.abort(); }
+  // 知识来源标签：点击后去对应的地点 / 知识点（手机上先收起全屏抽屉）
+  log.addEventListener('click', (e) => {
+    const c = e.target.closest('.src-chip[data-ent]'); if (!c) return;
+    if (matchMedia('(max-width: 720px)').matches) close();
+    onSource(c.dataset.ent);
+  });
   // 🔊 按钮：点一次朗读，再点停止
   log.addEventListener('click', (e) => {
     const b = e.target.closest('.tts-btn'); if (!b) return;
@@ -74,7 +88,9 @@ export function initChat({ progress, onOpen = () => {} }) {
   progress.onChange?.((e) => { if (e && e.type === 'reset') { clearSaved(); history.length = 0; if (!mascot) setMascot(null); } });
 
   function renderBot(bubble, body, labels, provider) {
-    const src = labels.length ? `<div class="src">📚 知识来源：${labels.map(esc).join('、')}</div>` : '';
+    // labels：[{ l, e }]；旧存档里是字符串数组（没有实体编号，显示为不可点击的灰色标签）
+    const srcs = labels.map(x => typeof x === 'string' ? { l: x, e: '' } : x);
+    const src = srcs.length ? `<div class="src">📚 知识来源：${srcChips(srcs)}</div>` : '';
     const mode = provider === 'offline' || provider === 'mock' ? '<div class="src">（离线模式：直接引用星图资料库）</div>' : '';
     bubble.dataset.say = body;
     bubble.innerHTML = esc(body).replace(/\n/g, '<br>') + src + mode + '<button type="button" class="tts-btn" aria-label="朗读" title="朗读">🔊</button>';

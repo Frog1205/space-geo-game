@@ -5,7 +5,7 @@ const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => e
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 async function enter(p) {
-  await p.goto('http://localhost:8000/'); await p.click('#btn-start');
+  await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');
   await p.waitForFunction(() => window.__game?.earth && document.querySelector('#title').classList.contains('hidden'), null, { timeout: 60000 }); await p.waitForTimeout(600);
   await p.evaluate(() => window.__game.progress.flag('onboarded', true));
 }
@@ -46,6 +46,30 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   ok(n >= 2 && n <= 10, `${name} 已保存问答数异常：${n}`);
   await p.evaluate(() => window.__game.progress.reset());
   ok(await p.evaluate(() => localStorage.getItem('xingtu-chat-v1') === null), `${name} 重置进度后应清除对话历史`);
+  // 6. 知识来源可点击（F6）：地点来源 → 进入地球并打开对应知识卡；知识点来源 → 弹出知识点；旧存档的纯文字来源 → 灰色不可点
+  await p.evaluate(() => { document.querySelector('#chat .chat-log').innerHTML = ''; });
+  await p.reload(); await enter(p);
+  await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(300);
+  await p.fill('.chat-form input', '珠峰有多高？'); await p.click('.chat-form button');
+  await p.waitForSelector('.src-chip[data-ent="land-0"]', { timeout: 20000 });
+  ok(await p.evaluate(() => { const c = document.querySelector('.src-chip[data-ent="land-0"]'); return c.tagName === 'BUTTON'; }), `${name} 来源应是可聚焦的按钮`);
+  await p.focus('.src-chip[data-ent="land-0"]'); await p.keyboard.press('Enter');
+  await p.waitForFunction(() => window.__game && !document.querySelector('#card').classList.contains('hidden') && document.querySelector('#card-title')?.textContent.includes('珠穆朗玛'), null, { timeout: 90000 }).catch(() => {});
+  ok(await p.evaluate(() => document.querySelector('#card-title')?.textContent.includes('珠穆朗玛') && !document.querySelector('#card').classList.contains('hidden')), `${name} 点击来源应打开「珠穆朗玛峰」知识卡`);
+  if (name === 'iPhone 13') ok(await p.evaluate(() => document.querySelector('#chat').classList.contains('hidden')), `${name} 手机上点击来源后应收起聊天抽屉`);
+  await p.evaluate(() => window.__game.progress.flag('onboarded', true));
+  await p.evaluate(() => { document.querySelector('#chat').classList.remove('hidden'); });
+  await p.fill('.chat-form input', '为什么会有四季？'); await p.click('.chat-form button');
+  await p.waitForSelector('.src-chip[data-ent^="gen-"]', { timeout: 20000 }).catch(() => {});
+  if (await p.$('.src-chip[data-ent^="gen-"]')) {
+    await p.evaluate(() => document.querySelector('.src-chip[data-ent^="gen-"]').click()); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => !document.querySelector('#know').classList.contains('hidden') && document.querySelector('#know-body').textContent.length > 20), `${name} 点击知识点来源应弹出知识点`);
+    ok(await p.evaluate(() => !document.querySelector('#know-body').innerHTML.includes('<script')), `${name} 知识点内容应转义`);
+  } else ok(false, `${name} 「为什么会有四季」应出现通用知识点来源`);
+  await p.evaluate(() => localStorage.setItem('xingtu-chat-v1', JSON.stringify([{ q: '旧问题', body: '旧回答', labels: ['某地 · 旧主题'], provider: 'offline' }])));
+  await p.reload(); await enter(p);
+  await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => { const c = document.querySelector('.src-chip.off'); return !!c && c.tagName === 'SPAN'; }), `${name} 旧存档的纯文字来源应显示为灰色不可点击标签`);
   ok(errs.length === 0, `${name} 控制台错误 ${errs[0]}`);
   await b.close();
 }

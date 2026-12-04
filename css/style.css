@@ -190,7 +190,7 @@ body.questing #toasts { top: 230px; }
   #hud { padding: calc(8px + var(--safe-t)) 8px 8px; gap: 6px; }
   .btn-icon { padding: 5px 8px; font-size: 18px; }
   .btn-icon .lbl-txt { display: none; }
-  .btn-icon, .btn-small, .tabs button, .seg button, .qchip { min-width: 44px; min-height: 44px; }
+  .btn-icon, .btn-small, .tabs button, .seg button, .qchip, button.src-chip { min-width: 44px; min-height: 44px; }
   .card-close { width: 44px; height: 44px; }
   .xpbar { width: 96px; }
   .avatar { width: 34px; height: 34px; font-size: 18px; }
@@ -229,6 +229,10 @@ body.questing #toasts { top: 230px; }
 .msg.bot { align-self: flex-start; background: #fff; }
 .msg.user { align-self: flex-end; background: var(--sun); }
 .msg .src { margin-top: 6px; font-size: 12px; opacity: .75; }
+.msg .src:has(.src-chip) { opacity: 1; }
+.src-chip { display: inline-block; font: inherit; font-size: 12px; font-weight: 700; margin: 2px 4px 2px 0; padding: 1px 9px; background: #eaf6ff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
+.src-chip:hover { background: var(--sun); }
+.src-chip.off { background: #eee; opacity: .6; cursor: default; }
 .chat-presets { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 8px; }
 .chat-presets.hidden { display: none; }
 .qchip { font: inherit; font-size: 13px; font-weight: 700; padding: 4px 10px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
@@ -246,7 +250,7 @@ body.age-senior .card-body, body.age-senior .card-body td, body.age-senior .card
 body.age-senior .card-body .lead { font-size: 20px; }
 body.age-senior .card h2 { font-size: 26px; }
 body.age-senior .card-en { font-size: 16px; }
-body.age-senior .msg, body.age-senior .msg .src, body.age-senior .chat-form input, body.age-senior .qchip { font-size: 18px; }
+body.age-senior .msg, body.age-senior .msg .src, body.age-senior .chat-form input, body.age-senior .qchip, body.age-senior .src-chip { font-size: 18px; }
 body.age-senior .msg { max-width: 92%; line-height: 1.6; }
 body.age-senior .btn, body.age-senior .btn-small, body.age-senior .qchip, body.age-senior .chat-form button, body.age-senior .card-close, body.age-senior .tts-btn, body.age-senior .seg button { min-height: 44px; min-width: 44px; font-size: 18px; }
 body.age-senior .chat-form input { min-height: 44px; }
