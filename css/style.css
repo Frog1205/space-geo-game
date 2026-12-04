@@ -436,3 +436,16 @@ body.age-senior .craft-book small { font-size: 16px; }
   .title-card .hint { margin-top: 8px; }
   #btn-about { margin-top: 4px; }
 }
+
+/* 高对比模式（设置 → 高对比）：文字与背景对比度 ≥ 7:1 */
+body.hc { --ink: #000; --paper: #fff; --danger: #a1121d; --primary: #3b2f9e; }
+body.hc .fineprint, body.hc .card-en, body.hc .card-body td:first-child, body.hc .mini-quest, body.hc .pp-note, body.hc .stampcell .d { color: #1d2340; }
+body.hc .box.story h4 small { color: #7a1f4f; }
+body.hc .stamp { color: #a1121d; border-color: #a1121d; }
+body.hc .lbl .s { color: #5c3d00; }
+body.hc .lbl.found .s { color: #0a5c3e; }
+body.hc .mastery-row .ms { color: #5c3d00; }
+body.hc .search-results .sr small, body.hc .search-results .empty, body.hc .daily-no, body.hc #craft-out .hint, body.hc .craft-why small, body.hc .ql-prog,
+body.hc .quest-box h4 small, body.hc .compare small, body.hc .mastery-row .mc, body.hc .mascot-box h4 small, body.hc .msg .src, body.hc .craft-book li.todo { opacity: 1; }
+body.hc .btn, body.hc .seg button, body.hc .lbl { border-color: #000; }
+body.hc .seg button.on { background: var(--sun); color: #000; outline: 2px solid #000; outline-offset: -4px; }

@@ -57,6 +57,7 @@ export function sanitizeSave(raw) {
   st.settings.sound = s.sound === undefined ? true : !!s.sound;
   if (s.tts !== undefined) st.settings.tts = !!s.tts;
   if (['kid', 'adult', 'senior'].includes(s.age)) st.settings.age = s.age;
+  if (s.contrast !== undefined) st.settings.contrast = !!s.contrast;
   if (['auto', 'normal', 'reduce'].includes(s.motion)) st.settings.motion = s.motion;
   if (['slow', 'normal', 'fast'].includes(s.ttsRate)) st.settings.ttsRate = s.ttsRate;
   if (isObj(p.streak)) st.streak = { n: int(p.streak.n, 0, 9999), last: DATE_RE.test(p.streak.last) ? p.streak.last : '', best: int(p.streak.best, 0, 9999) };

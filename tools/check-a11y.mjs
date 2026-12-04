@@ -69,6 +69,20 @@ async function run(name, ctxOpts) {
     return out;
   });
   for (const c of cols) { const a = lum(c.fg) + .05, b = lum(c.bg) + .05; const ratio = Math.max(a, b) / Math.min(a, b); if (ratio < 4.5) note(`[${name}] 对比度 ${ratio.toFixed(2)} < 4.5：${c.sel}`); }
+  // 5：高对比模式文字对比度 ≥ 7:1（hidden 元素的计算颜色同样有效）
+  await page.evaluate(() => document.body.classList.add('hc'));
+  const hc = await page.evaluate(() => {
+    const SELS = ['.fineprint', '.card-en', '.card-body td:first-child', '.mini-quest', '.pp-note', '.btn', '.btn-danger', '.btn-ghost', '.seg button', '.seg button.on', '.pill', '.lbl-city', '.lbl-land', '.lbl .s', '.lbl.found .s', '.msg.bot', '.msg.user', '.tabs button', '.help-pane p', '.craft-book small', '.mastery-row .ms', '.box.story h4 small', '.stamp'];
+    const parse = (c) => c.match(/[\d.]+/g).map(Number);
+    const out = [];
+    for (const sel of SELS) {
+      const el = document.querySelector(sel); if (!el) continue;
+      let bg = null, e = el, op = +getComputedStyle(el).opacity; while (e) { const cs = getComputedStyle(e); if (!bg) { const m = parse(cs.backgroundColor); if (m.length < 4 || m[3] > .5) bg = m.slice(0, 3); } e = e.parentElement; }
+      const f = parse(getComputedStyle(el).color); out.push({ sel, fg: f.slice(0, 3), bg: bg || [255, 255, 255], op });
+    }
+    return out;
+  });
+  for (const c of hc) { const bgl = lum(c.bg), fgl = lum(c.fg.map((v, i) => v * c.op + c.bg[i] * (1 - c.op))); const ratio = (Math.max(bgl, fgl) + .05) / (Math.min(bgl, fgl) + .05); if (ratio < 7) note(`[${name}] 高对比 ${ratio.toFixed(2)} < 7：${c.sel}`); }
   if (errs.length) note(`[${name}] 控制台错误 ${errs.length} 条：${errs[0].slice(0, 120)}`);
   await browser.close();
 }
