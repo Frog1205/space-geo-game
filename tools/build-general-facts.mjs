@@ -43,7 +43,10 @@ if (args.includes('--requestions')) {
   writeFileSync(new URL('../data/general-facts.json', import.meta.url), JSON.stringify(g, null, 1));
   console.log(`已重新生成评测问题 ${k} 条`); process.exit(0);
 }
-const todo = TOPICS.slice(0, LIMIT), out = [];
+// --append "主题1,主题2"：只为新主题生成事实，追加在 general-facts.json 末尾（旧主题和旧事实原样保留，知识库 id 不变）
+const appendIdx = args.indexOf('--append');
+const APPEND = appendIdx >= 0 ? String(args[appendIdx + 1] || '').split(/[,，]/).map(s => s.trim()).filter(Boolean) : null;
+const todo = APPEND || TOPICS.slice(0, LIMIT), out = [];
 let next = 0, dropped = 0;
 async function worker() {
   while (next < todo.length) {
@@ -60,6 +63,13 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: 5 }, worker));
+if (APPEND) {
+  const file = new URL('../data/general-facts.json', import.meta.url), g = JSON.parse(readFileSync(file, 'utf8'));
+  const fresh = out.filter(t => t && t.facts.length && !g.topics.some(x => x.name === t.name));
+  if (!args.includes('--dry')) writeFileSync(file, JSON.stringify({ ...g, topics: [...g.topics, ...fresh] }, null, 1));
+  console.log(`追加主题 ${fresh.length} 个：${fresh.map(t => `${t.name}（${t.facts.length} 条）`).join('、')}；核对后丢弃 ${dropped} 条`);
+  process.exit(0);
+}
 const topics = out.filter(Boolean), total = topics.reduce((s, t) => s + t.facts.length, 0);
 if (!args.includes('--dry')) writeFileSync(new URL('../data/general-facts.json', import.meta.url), JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), status: 'ai-draft', note: 'AI 起草 + AI 独立核对（只保留判为准确的），尚无专家审核', topics }, null, 1));
 console.log(`主题 ${topics.length} 个，事实 ${total} 条（核对后丢弃 ${dropped} 条），带评测问题 ${topics.reduce((s, t) => s + t.facts.filter(f => f.q).length, 0)} 条`);

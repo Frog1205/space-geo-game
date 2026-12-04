@@ -24,13 +24,18 @@ async function chat(batch) {
   }
 }
 if (!args.includes('--report')) {
-  const kb = read('../data/knowledge.json').facts.filter(f => ['moon', 'mars', 'galaxy', 'general'].includes(f.kind));
+  // --since f1430：只复核编号大于它的新事实，并把结论合并进已有的 audit-new-facts.json（旧结论不动）
+  const sinceIdx = args.indexOf('--since'), SINCE = sinceIdx >= 0 ? args[sinceIdx + 1] : null;
+  const kb = read('../data/knowledge.json').facts.filter(f => ['moon', 'mars', 'galaxy', 'general'].includes(f.kind) && (!SINCE || f.id > SINCE));
   const LIMIT = Number(args[args.indexOf('--limit') + 1]) || kb.length;
   const todo = kb.slice(0, LIMIT), batches = []; for (let i = 0; i < todo.length; i += 20) batches.push(todo.slice(i, i + 20));
   const results = {}; let next = 0;
   await Promise.all(Array.from({ length: 4 }, async () => { while (next < batches.length) { const b = batches[next++]; for (const r of await chat(b)) if (r && typeof r.id === 'string') results[r.id] = { v: r.v, note: r.note || '', fix: r.fix || '' }; } }));
-  const out = { generated: new Date().toISOString().slice(0, 10), model: 'deepseek-reasoner（独立于出题的 deepseek-chat 调用）', note: 'AI 复核，不能替代专家审核', total: todo.length, results };
+  const prev = SINCE && existsSync(OUT) ? read('../data/audit-new-facts.json') : null;
+  const keepOld = prev ? Object.fromEntries(Object.entries(prev.results).filter(([id]) => id <= SINCE)) : {};   // 编号大于 SINCE 的旧结论可能已经过期（事实被剔除后编号会前移），先清掉再合并
+  const merged = prev ? { ...keepOld, ...results } : results;
+  const out = { generated: new Date().toISOString().slice(0, 10), model: 'deepseek-reasoner（独立于出题的 deepseek-chat 调用）', note: 'AI 复核，不能替代专家审核', total: Object.keys(merged).length, results: merged };
   writeFileSync(OUT, JSON.stringify(out, null, 1));
-  const c = (v) => Object.values(results).filter(r => r.v === v).length;
+  const c = (v) => Object.values(results).filter(r => r.v === v).length;   // 本次复核的结果（--since 时只统计新事实）
   console.log(`复核 ${Object.keys(results).length}/${todo.length}：准确 ${c('准确')}，有疑问 ${c('有疑问')}，错误 ${c('错误')}`);
 }

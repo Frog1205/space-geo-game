@@ -99,18 +99,22 @@ for (const g of GALAXY) {
   sentences(g.detail).forEach(x => add(e, '详解', `${g.name}：${x}`));
 }
 // 通用地理 / 天文知识点（D4）：追加在银河系之后；由 tools/build-general-facts.mjs 生成，AI 起草 + AI 核对，状态 ai-draft
-if (existsSync(new URL('../data/general-facts.json', import.meta.url))) {
-  const g = JSON.parse(readFileSync(new URL('../data/general-facts.json', import.meta.url), 'utf8'));
-  g.topics.forEach((t, i) => {
-    const e = { id: 'gen-' + i, name: t.name, kind: 'general' };
-    for (const f of t.facts) add(e, '知识点', f.text, { source: '通用科普知识（AI 起草 + AI 核对，待专家审核）' });
-  });
-}
+// 前 BASE_TOPICS 个主题是 D4 的原始 48 个；之后用 --append 追加的主题（C5 起）放在「火星对比事实」之后，这样已发布的事实 id 都不变
+const BASE_TOPICS = 48;
+const generalTopics = existsSync(new URL('../data/general-facts.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('../data/general-facts.json', import.meta.url), 'utf8')).topics : [];
+const addGeneral = (from, to) => generalTopics.forEach((t, i) => {
+  if (i < from || i >= to) return;
+  const e = { id: 'gen-' + i, name: t.name, kind: 'general' };
+  for (const f of t.facts) add(e, '知识点', f.text, { source: '通用科普知识（AI 起草 + AI 核对，待专家审核）' });
+});
+addGeneral(0, BASE_TOPICS);
 // 火星与地球对比（C4）：追加在通用知识点之后；数值来自两个已有的「关键数据」事实，倍数由脚本计算，不手写
 for (const c of Object.values(MARS_COMPARE)) {
   const e = { id: c.a.entity, name: c.a.label, kind: 'mars' };
   add(e, '地球对比', `${c.title.replace('？', '')}：${c.a.label}（火星）${c.a.value}，${c.b.label}（地球）${c.b.value}。${compareNote(c)}`, { source: '由两个已有「关键数据」事实的数值直接计算（倍数四舍五入到 1 位小数）；原始数值待专家审核' });
 }
+// C5 起追加的通用主题（gen-48 及以后）
+addGeneral(BASE_TOPICS, Infinity);
 // 事实溯源（E1）判为 mismatch / unverified 的条目标上 dispute，小星引用时要提示"不同资料说法不完全一样"
 const srcFile = new URL('../data/sources.json', import.meta.url);
 if (existsSync(srcFile)) {
