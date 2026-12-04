@@ -10,7 +10,7 @@ async function enter(p) {
   await p.evaluate(() => window.__game.progress.flag('onboarded', true));
 }
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args }); const ctx = await b.newContext(opts); const p = await ctx.newPage();
+  const b = await chromium.launch({ executablePath: exe, args }); const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' }); const p = await ctx.newPage();   // 屏蔽 SW：否则缓存里的知识库让"失败重试"场景无法复现
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await enter(p);
   const openChat = async () => { await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(300); };

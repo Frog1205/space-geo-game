@@ -25,7 +25,10 @@ const DETECTIVE_LV = 2;
 // ---------- 渲染器 ----------
 const canvas = $('#stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); window.__bootFallback && window.__bootFallback('webgl', '图形上下文丢失'); });
+// 上下文丢失（iOS 切后台、显存紧张时常见）：Three.js 会自动恢复；只有 4 秒内没恢复才显示兜底页
+let ctxLostTimer = 0;
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); clearTimeout(ctxLostTimer); ctxLostTimer = setTimeout(() => window.__bootFallback && window.__bootFallback('webgl', '图形上下文丢失'), 4000); });
+canvas.addEventListener('webglcontextrestored', () => clearTimeout(ctxLostTimer));
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -64,7 +67,7 @@ function adaptQuality(now) {
   if (quality.ratio > 1) {
     quality.ratio = quality.ratio > 1.5 ? 1.5 : 1; quality.steps++;
     renderer.setPixelRatio(quality.ratio); resize();
-  } else if (earth.clouds && earth.clouds.visible) { earth.clouds.visible = false; quality.steps++; }
+  } else if (earth.clouds && earth.layers.clouds) { earth.setLayer('clouds', false); document.querySelector('#layers button[data-layer="clouds"]')?.classList.remove('on'); quality.steps++; }
 }
 const clock = new THREE.Timer();
 function loop(now = performance.now()) {
@@ -148,7 +151,7 @@ progress.onChange((e) => {
     sfx.badge();
     celebrate(e.badge.icon, `获得徽章：${e.badge.name}`, `${e.badge.desc}<br><b>+${XP.badge} XP</b>`);
   }
-  if (e.type === 'discover') earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id));
+  if (e.type === 'discover') { earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id)); for (const pl of Object.values(planets)) { const it = pl.built && pl.items?.get(e.id); if (it) pl.refreshLabel(it); } }
   if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); moon.built && moon.refreshAllLabels(); mars.built && mars.refreshAllLabels(); galaxy.built && galaxy.refreshAllLabels(); updateDetectiveBtn(); }
 });
 
@@ -334,7 +337,7 @@ const mascotOf = (cityId) => MASCOTS.find(m => m.city === cityId);
 const questOf = (cityId) => QUESTS.find(q => q.city === cityId);
 function mascotButton(item) {
   const m = mascotOf(item.id); if (!m) return '';
-  return `<div class="box mascot-box"><h4>${m.emoji} 城市吉祥物：${m.name}<small>（虚构角色）</small></h4><p>${m.personality}。口头禅：「${m.catchphrase}」</p><button class="btn btn-small" data-mascot-chat="${item.id}">💬 和${m.name}聊聊</button></div>`;
+  return `<div class="box mascot-box"><h4>${m.emoji} 城市吉祥物：${m.name}<small>（虚构剧情 · 虚构角色）</small></h4><p>${m.personality}。口头禅：「${m.catchphrase}」</p><button class="btn btn-small" data-mascot-chat="${item.id}">💬 和${m.name}聊聊</button></div>`;
 }
 function questButton(item) {
   const q = questOf(item.id); if (!q) return '';

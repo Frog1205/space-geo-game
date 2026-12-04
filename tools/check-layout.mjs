@@ -9,7 +9,7 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 for (const [w, h] of SIZES) {
   const mobile = w < 800;
   const b = await chromium.launch({ executablePath: exe, args });
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:8000/'); await p.click('#btn-start');
   await p.waitForFunction(() => window.__game?.earth && document.querySelector('#title').classList.contains('hidden'), null, { timeout: 60000 }); await p.waitForTimeout(800);

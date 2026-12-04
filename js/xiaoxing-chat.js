@@ -47,7 +47,7 @@ export function initChat({ progress, onOpen = () => {} }) {
     // 吉祥物模式：预设问题换成这座城市的（都能在知识库里找到答案）
     const qs = m ? [`${m.cityName}在哪个大洲？`, `${m.cityName}的地理位置有什么特点？`, `${m.cityName}大概有多少人？`] : PRESETS;
     presets.innerHTML = qs.map(q => `<button type="button" class="qchip">${esc(q)}</button>`).join('');
-    add('bot', m ? `你好呀，我是${esc(m.cityName)}的吉祥物<b>${esc(m.name)}</b>！（游戏里的虚构角色）${esc(m.catchphrase)}想知道${esc(m.cityName)}的什么地理小秘密？` : '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
+    add('bot', m ? `你好呀，我是${esc(m.cityName)}的吉祥物<b>${esc(m.name)}</b>！（虚构剧情：游戏里的虚构角色）${esc(m.catchphrase)}想知道${esc(m.cityName)}的什么地理小秘密？` : '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
   }
   function open(m = null) {
     panel.classList.remove('hidden'); onOpen();
