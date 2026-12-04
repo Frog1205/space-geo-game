@@ -28,8 +28,10 @@
 - 纯前端 ES 模块 + Three.js r187（`lib/`），通过 importmap 引入，无需构建工具。
 - `js/main.js` 界面与流程 · `js/earth.js` 地球场景 · `js/hub.js` 星际枢纽 · `js/texture.js` 程序化贴图（大洲轮廓按需 `loadShapes()`）· `js/models.js` 卡通模型 · `js/progress.js` 成长系统（经验、发现、答题、掌握度、每日挑战、城市任务、炼成存档）· `js/knowledge.js` 小星知识检索
 - 星球与玩法：`js/planet.js` 通用行星场景（`js/moon.js`、`js/mars.js` 只提供贴图与配置）· `js/galaxy.js` 银河系 · `js/craft.js` 地貌炼成 · `js/daily.js` 每日挑战选题 · `js/postcard.js` 明信片 · `js/tts.js` 朗读 · `js/xiaoxing-core.js`（提示词、输入过滤、检索查询）· `js/xiaoxing-client.js` / `js/xiaoxing-chat.js` 小星对话
-- 数据：`data/cities.js`（91 城）、`data/landforms.js`（53 处地貌）、`data/world.js`（大洲、大洋、等级、XP）、`data/moon.js` / `mars.js` / `galaxy.js`（星球地标）、`data/recipes.js`（炼成配方）；由脚本生成、不要手改：`data/knowledge.json`（`tools/build-knowledge.mjs`，**只能在末尾追加，保证旧事实 id 不变**）、`data/quests.json`、`data/mascots.json`、`data/general-facts.json`、`data/quizbank.json`
+- 体验与设置：`js/motion.js` 动态效果开关（`isReduced` / `flyDur` / `fadeMs`，新增动画请走它）· `js/save.js` 存档导出 / 导入（`sanitizeSave` 白名单校验；**新增存档字段要同步加白名单**）· `js/tts.js` 分句排队朗读（`stop()` 会触发 `onend`，界面按钮靠它复位）
+- 数据：`data/cities.js`（91 城）、`data/landforms.js`（53 处地貌）、`data/world.js`（大洲、大洋、等级、XP）、`data/moon.js` / `mars.js` / `galaxy.js`（星球地标）、`data/recipes.js`（炼成配方）、`data/routes.js`（主题探险路线）、`data/landform-en.js`（地貌英文名，搜索用）；由脚本生成、不要手改：`data/knowledge.json`（`tools/build-knowledge.mjs`，**只能在末尾追加，保证旧事实 id 不变**）、`data/quests.json`、`data/mascots.json`、`data/general-facts.json`、`data/quizbank.json`
 - 校验脚本（改了对应数据后运行）：`node tools/check-quests.mjs` · `check-mascots.mjs` · `check-recipes.mjs` · `check-planets.mjs` · `check-quizbank.mjs` · `measure-startup.mjs`（启动体积）
+- 前端检查脚本（`tools/check-*.mjs`，先起 8000 端口静态服务器，PC 1400×860 + iPhone 13）：layout（可加尺寸参数，如 `667x375`）· a11y · keyboard · settings · chat · offline · tts · save · motion · routes · hint · search · badges · age-picker · onboard · shapes-fail。写新脚本的约定：① 点 `#btn-start` 前先 `waitForFunction(() => window.__game?.earth)`（否则点击会早于监听器）；② 首次启动的年龄选择层在 `navigator.webdriver` 下默认不弹，测试它加 `?agepick=1`；③ 云端软件渲染很慢，整套约 10 分钟，建议逐个运行；④ 需要停掉渲染循环时在页面里 `window.requestAnimationFrame = () => 0`
 - 评测：`eval/`（见 `eval/README.md`）。开发集在 `eval/datasets/dev-*.json`，运行 `node eval/run.mjs --set dev-xxx --provider deepseek --k 3`；服务端要用 `RATE_LIMIT=100000 npm run start:cloud` 启动（否则默认限流会拦掉大部分样本）。**锁定集不得查看逐题结果**
 
 ## 规则
