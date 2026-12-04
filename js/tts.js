@@ -18,19 +18,65 @@ export function cleanText(text) {
     .replace(/[·•▪►★☆]/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }
-export function stop() { try { synth?.cancel(); } catch {} }
+// ---- 分句排队朗读 ----
+// 桌面 Chrome 的 speechSynthesis 对长文本约 15 秒后会静默截断（onend 不触发），所以按句号 / 问号 / 感叹号拆成短句，一句读完再读下一句；
+// 每句加看门狗（超时强制结束并复位）；cancel() 之后延迟再 speak()，避免 Safari 偶发无声。
+const MAX_CHUNK = 80;            // 单句最长字数，过长的句子再按逗号 / 顿号拆
+const WATCHDOG_MS = 20000;       // 单句最长等待
+const AFTER_CANCEL_MS = 60;      // cancel() 之后等一小会儿再 speak()
+let session = 0, watchdog = 0, active = null;   // active：当前这次朗读的收尾函数，被 stop() / 新的 speak() 打断时也要让界面复位
+
+export function splitSentences(text) {
+  const parts = String(text).match(/[^。！？!?；;\n]+[。！？!?；;]*/g) || [];
+  const out = [];
+  for (let p of parts) {
+    p = p.trim(); if (!p) continue;
+    while (p.length > MAX_CHUNK) {                       // 过长：优先在逗号 / 顿号处断开，否则硬切
+      const cut = Math.max(p.lastIndexOf('，', MAX_CHUNK), p.lastIndexOf('、', MAX_CHUNK), p.lastIndexOf(',', MAX_CHUNK));
+      const at = cut > 10 ? cut + 1 : MAX_CHUNK;
+      out.push(p.slice(0, at)); p = p.slice(at).trim();
+    }
+    if (p) out.push(p);
+  }
+  // 太短的句子（< 6 字）并入前一句，避免一字一顿
+  const merged = [];
+  for (const c of out) {
+    if (merged.length && c.length < 6 && merged[merged.length - 1].length + c.length <= MAX_CHUNK) merged[merged.length - 1] += c;
+    else merged.push(c);
+  }
+  return merged;
+}
+export function stop() {
+  const a = active; active = null;
+  session++; clearTimeout(watchdog);
+  try { synth?.cancel(); } catch {}
+  a?.();   // 与旧行为一致：被打断时同样触发 onend，调用方据此复位"播放中"按钮
+}
 export function speak(text, { onend } = {}) {
   stop();
-  const t = cleanText(text);
-  if (!enabled || !t || !supported()) { onend?.(); return false; }
-  try {
-    const u = new SpeechSynthesisUtterance(t);
-    const v = pickVoice();
-    u.voice = v; u.lang = v.lang || 'zh-CN'; u.rate = 0.95;
-    u.onend = u.onerror = () => onend?.();
-    synth.speak(u);
-    return true;
-  } catch { onend?.(); return false; }
+  const chunks = splitSentences(cleanText(text));
+  if (!enabled || !chunks.length || !supported()) { onend?.(); return false; }
+  const my = session;
+  let finished = false;
+  const finish = () => { if (finished) return; finished = true; clearTimeout(watchdog); if (active === finish) active = null; if (my === session) session++; onend?.(); };
+  active = finish;
+  const next = (i) => {
+    if (my !== session || finished) return;
+    if (i >= chunks.length) return finish();
+    try {
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      const v = pickVoice();
+      u.voice = v; u.lang = v?.lang || 'zh-CN'; u.rate = 0.95;
+      const advance = () => { if (my !== session || finished) return; clearTimeout(watchdog); next(i + 1); };
+      u.onend = advance;
+      u.onerror = (e) => { if (e && (e.error === 'canceled' || e.error === 'interrupted') && my !== session) return; advance(); };
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => { if (my !== session || finished) return; try { synth.cancel(); } catch {} finish(); }, WATCHDOG_MS);
+      synth.speak(u);
+    } catch { finish(); }
+  };
+  setTimeout(() => next(0), AFTER_CANCEL_MS);
+  return true;
 }
 export function setEnabled(on) { enabled = !!on; if (!enabled) stop(); notify(); }
 export function onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); }
