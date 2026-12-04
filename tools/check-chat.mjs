@@ -70,6 +70,31 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.reload(); await enter(p);
   await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(400);
   ok(await p.evaluate(() => { const c = document.querySelector('.src-chip.off'); return !!c && c.tagName === 'SPAN'; }), `${name} 旧存档的纯文字来源应显示为灰色不可点击标签`);
+  // 7. 地点卡片"💬 问小星"（F9）：城市 / 地貌 / 月球地标各点一次，聊天里出现该地点的回答并带知识来源；湖泊卡片不显示按钮
+  await p.evaluate(() => localStorage.removeItem('xingtu-chat-v1'));
+  await p.reload(); await enter(p);
+  await p.evaluate(() => window.__game.enterEarth());
+  await p.waitForFunction(() => window.__game.earth.controls?.enabled, null, { timeout: 120000 });
+  await p.evaluate(() => { const c = document.querySelector('#chat'); c.classList.add('hidden'); });
+  const picks = [
+    ['城市', () => [...window.__game.earth.items.values()].find(e => e.item.kind === 'city').item],
+    ['地貌', () => [...window.__game.earth.items.values()].find(e => e.item.kind === 'landform').item],
+    ['月球', () => ({ ...window.__game.moon.data[0], kind: 'moon', icon: '🌙' })],
+  ];
+  for (const [label, pick] of picks) {
+    await p.evaluate(() => { document.querySelector('#chat .chat-log').innerHTML = ''; });
+    const nm = await p.evaluate((src) => { const it = (new Function(`return (${src})()`))(); window.__game.openCard(it); return it.name; }, pick.toString());
+    ok(await p.evaluate(() => !document.querySelector('#card-ask').classList.contains('hidden')), `${name} ${label}卡片应有"问小星"按钮`);
+    await p.evaluate(() => document.querySelector('#card-ask').click());
+    await p.waitForSelector('.chat-log .msg.bot .src-chip', { timeout: 20000 }).catch(() => {});
+    const userMsg = await p.evaluate(() => [...document.querySelectorAll('.chat-log .msg.user')].pop()?.textContent || '');
+    ok(userMsg.includes(nm), `${name} ${label}：自动发送的问题应包含地点名（${userMsg}）`);
+    ok(await p.evaluate(() => !!document.querySelector('.chat-log .msg.bot .src-chip')), `${name} ${label}：回答应带知识来源`);
+    ok(await p.evaluate(() => document.querySelector('#card').classList.contains('hidden')), `${name} ${label}：点击后应关闭卡片`);
+    await p.waitForFunction(() => document.querySelector('.chat-form button')?.textContent === '发送', null, { timeout: 15000 }).catch(() => {});
+  }
+  await p.evaluate(() => window.__game.openCard({ id: 'lake', kind: 'lake', name: '内陆湖泊' }));
+  ok(await p.evaluate(() => document.querySelector('#card-ask').classList.contains('hidden')), `${name} 湖泊卡片不应显示"问小星"`);
   ok(errs.length === 0, `${name} 控制台错误 ${errs[0]}`);
   await b.close();
 }

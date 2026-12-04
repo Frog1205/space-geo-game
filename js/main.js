@@ -477,6 +477,7 @@ function openCard(item, at = {}) {
   const arr = progress.questArrive(QUESTS, item.id);
   if (arr) { showQline(arr.cityId, arr.gained); if (arr.done) { sfx.discover(); toast('🎉 城市任务完成！'); } }
   card.classList.remove('hidden');
+  $('#card-ask').classList.toggle('hidden', !askQuestion(item));
   card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
   (planets[kind] || earth).select(item.id);
 }
@@ -493,6 +494,21 @@ $('#card-speak').addEventListener('click', (e) => {
   if (playing) { stopSpeech(); b.classList.remove('playing'); return; }
   b.classList.add('playing');
   speak(`${$('#card-title').textContent}。${$('#card-body').innerText}`, { onend: () => b.classList.remove('playing') });
+});
+// 卡片上的"问小星"：按地点类型生成一个知识库里一定有答案的问题
+function askQuestion(item) {
+  if (!item || !item.name || item.id === 'lake') return '';
+  const k = item.kind;
+  if (k === 'city') return `${item.name}在哪个大洲？`;
+  if (k === 'continent') return `${item.name}有什么特点？`;
+  if (k === 'ocean') return `${item.name}有多大？`;
+  if (k === 'landform') return `${item.name}有什么特点？`;
+  if (k === 'moon' || k === 'mars' || k === 'galaxy') return `${item.name}是什么？`;
+  return '';
+}
+$('#card-ask').addEventListener('click', () => {
+  const q = askQuestion(cardItem); if (!q) return;
+  sfx.click(); closeCard(); chat.ask(q);
 });
 $('#card-close').addEventListener('click', () => { sfx.click(); closeCard(); });
 $('#card-fly').addEventListener('click', () => {

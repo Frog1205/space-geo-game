@@ -149,5 +149,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
     }
     setBusy(false); ctrl = null; log.scrollTop = log.scrollHeight;
   }
-  return { open, openMascot: (m) => open(m), close, toggle: () => panel.classList.contains('hidden') ? open(null) : close() };
+  // 从别处（地点卡片）直接向小星提一个问题：打开面板（吉祥物对话会切回小星）并发送
+  const ask_ = (q) => { open(null); send(q); };
+  return { open, ask: ask_, openMascot: (m) => open(m), close, toggle: () => panel.classList.contains('hidden') ? open(null) : close() };
 }

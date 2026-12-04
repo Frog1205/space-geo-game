@@ -25,6 +25,13 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.evaluate(() => document.querySelector('#stage').dispatchEvent(new WheelEvent('wheel', { deltaY: 100 })));
   await p.waitForTimeout(300);
   ok((await step()) !== s0, `${name} 在地球滚轮应推进引导`);
+  // 2b. 点大洲卡片 → 第 3 步；卡片上的"问小星"按钮也能完成"问小星"这一步（F9）
+  await p.evaluate(() => { const it = [...window.__game.earth.items.values()].find(e => e.item.kind === 'continent').item; window.__game.openCard(it); });
+  await p.waitForTimeout(300);
+  ok((await step()).includes('3/3'), `${name} 点开大洲卡片后应到第 3 步（${await step()}）`);
+  await p.evaluate(() => document.querySelector('#card-ask').click());
+  await p.waitForTimeout(400);
+  ok(await p.evaluate(() => window.__game.progress.flag('onboarded') === true), `${name} 通过卡片"问小星"应完成新手引导`);
   // 3. 每日挑战徽章：今天已完成显示 ✓；重置进度后应刷新为 !
   await p.evaluate(() => {
     const g = window.__game, d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
