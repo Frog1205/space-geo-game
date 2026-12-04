@@ -7,7 +7,7 @@ import { initChat } from './xiaoxing-chat.js';
 import { loadKnowledge } from './xiaoxing-client.js';
 import { isReduced, fadeMs, refreshMotion } from './motion.js';
 import { sanitizeSave, exportSave, summaryText, SAVE_MAX_BYTES } from './save.js';
-import { buildDaily, dateKey } from './daily.js';
+import { buildDaily, dateKey, shareText } from './daily.js';
 import { initCraft } from './craft.js';
 import { createMoon } from './moon.js';
 import { createMars } from './mars.js';
@@ -960,6 +960,7 @@ function renderDaily() {
   if (d.done) {
     const right = d.qs.filter((q, i) => d.ans[i] === q.answer).length;
     body.innerHTML = `<div class="daily-done"><div class="big">${right === total ? '🌟' : '👍'}</div><p><b>今天的挑战完成啦！</b>答对 ${right} / ${total} 题。</p><p>明天再来，连续天数就会继续增加～</p>
+      <p><button class="btn btn-small" id="daily-share">📋 复制成绩</button></p><p class="fineprint" id="daily-share-msg" role="status" aria-live="polite"></p><textarea id="daily-share-text" class="hidden" readonly aria-label="成绩文字" rows="2"></textarea>
       <ul class="daily-review">${d.qs.map((q, i) => `<li>${d.ans[i] === q.answer ? '✅' : '❌'} ${esc2(q.q)} <b>${esc2(q.options[q.answer])}</b></li>`).join('')}</ul></div>`;
     return;
   }
@@ -967,7 +968,17 @@ function renderDaily() {
   body.innerHTML = `<div class="daily-q"><div class="daily-no">第 ${i + 1} / ${total} 题</div><p class="daily-text">${esc2(q.q)}</p>
     <div class="daily-opts">${q.options.map((o, k) => `<button class="btn daily-opt" data-i="${i}" data-k="${k}">${esc2(o)}</button>`).join('')}</div><div class="daily-fb" id="daily-fb"></div></div>`;
 }
+async function shareDaily() {
+  sfx.click();
+  const d = progress.state.daily, today = dateKey();
+  const txt = shareText(today, d.qs.filter((q, i) => d.ans[i] === q.answer).length, d.qs.length, progress.streakNow(today));
+  const msg = $('#daily-share-msg');
+  try { await navigator.clipboard.writeText(txt); msg.textContent = '已复制：' + txt; return; } catch {}
+  const ta = $('#daily-share-text'); ta.value = txt; ta.classList.remove('hidden'); ta.focus(); ta.select();
+  msg.textContent = '请长按 / 按 Ctrl+C 复制上面的文字';
+}
 $('#daily-body').addEventListener('click', (e) => {
+  if (e.target.closest('#daily-share')) { shareDaily(); return; }
   const next = e.target.closest('#daily-next');
   if (next) { sfx.click(); renderDaily(); updateDailyBadge(); return; }
   const b = e.target.closest('.daily-opt'); if (!b || b.disabled) return;

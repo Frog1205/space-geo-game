@@ -77,3 +77,7 @@ export function buildDaily(date, facts, { weak = {}, found = {} } = {}, n = 3, b
   }
   return qs;
 }
+
+// 分享文案：纯文字，不含个人信息
+export const shareText = (date, right, total, streak) =>
+  `星图旅人 ${date.slice(5)} 每日挑战 ${right}/${total}${streak > 0 ? ` 🔥连续 ${streak} 天` : ''}`;
