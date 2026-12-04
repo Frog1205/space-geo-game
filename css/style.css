@@ -424,3 +424,15 @@ body.age-senior .help-pane h3 { font-size: 20px; }
 .craft-book small { font-size: 12px; line-height: 1.5; }
 .craft-book .book-sum { margin: 0 0 4px; font-weight: 800; }
 body.age-senior .craft-book small { font-size: 16px; }
+.title-save { margin: 6px 0 10px; font-weight: 800; }
+#btn-about { margin-top: 10px; }
+.screen { overflow-y: auto; }
+@media (max-height: 460px) {
+  .title-card { padding: 8px 16px; }
+  .logo-orbit { width: 56px; height: 56px; }
+  .logo-orbit span { font-size: 30px; }
+  .title-card h1 { font-size: 36px; margin: 2px 0; }
+  .title-card .sub { margin: 0 0 8px; }
+  .title-card .hint { margin-top: 8px; }
+  #btn-about { margin-top: 4px; }
+}

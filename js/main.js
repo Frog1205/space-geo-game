@@ -270,6 +270,14 @@ function beginGame() {
   show($('#hud'));
   enterHub(true);
 }
+function renderTitleSave() {
+  const n = Object.keys(progress.state.found || {}).length, has = progress.state.xp > 0 || n > 0;
+  $('#btn-start').textContent = has ? '🚀 继续探险' : '🚀 开始探索';
+  const t = $('#title-save'); t.classList.toggle('hidden', !has);
+  if (has) t.textContent = `Lv.${progress.level} ${rankOf(progress.level).title} · 已发现 ${n} 处`;
+}
+renderTitleSave();
+$('#btn-about').addEventListener('click', () => { sfx.click(); showHelpTab('about'); show($('#help')); });
 $('#btn-start').addEventListener('click', () => {
   unlockAudio();
   setSound(progress.setting('sound'));
