@@ -149,6 +149,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(10,6,40,.6); padding: 14px; }
 .modal-box { position: relative; background: var(--paper); border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--ink); padding: 20px; width: min(460px, 100%); max-height: 100%; overflow-y: auto; animation: pop .35s cubic-bezier(.3,1.5,.6,1); touch-action: pan-y; }
 .modal-box.wide { width: min(860px, 100%); }
+.age-pick-btns { display: grid; gap: 10px; margin: 12px 0; }
+.age-pick-btns .btn { min-height: 56px; font-size: 20px; justify-content: center; }
+#age-skip { min-height: 44px; }
 .modal-box h2 { margin: 0 0 12px; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed #d5d3e6; font-weight: 800; flex-wrap: wrap; }
 .seg { display: flex; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }

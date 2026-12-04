@@ -233,15 +233,33 @@ const chat = initChat({ progress, onOpen: () => { sfx.click(); closeCard(); onbo
 $('#guide-chat').addEventListener('click', () => chat.toggle());
 
 // ---------- 开始 ----------
+// 首次启动选择年龄档：没有存档、没选过、没做过新手引导才问；自动化浏览器（navigator.webdriver）默认跳过，测试可加 ?agepick=1 强制显示
+const needAgePick = () => (new URLSearchParams(location.search).has('agepick') || !navigator.webdriver)
+  && !progress.setting('age') && !progress.flag('onboarded') && !progress.flag('ageAsked');
+function beginGame() {
+  show($('#title'), false);
+  show($('#hud'));
+  enterHub(true);
+}
 $('#btn-start').addEventListener('click', () => {
   unlockAudio();
   setSound(progress.setting('sound'));
   setTtsEnabled(ttsOn());
   sfx.open();
-  show($('#title'), false);
-  show($('#hud'));
-  enterHub(true);
+  if (needAgePick()) { show($('#age-pick')); return; }
+  beginGame();
 });
+function pickAge(v) {   // v: kid / adult / senior（"先跳过"按大朋友处理，但记下已经问过）
+  progress.setting('age', v);
+  progress.setting('depth', v === 'kid' ? 'short' : 'detail');   // 与设置面板里的联动一致
+  progress.flag('ageAsked', true);
+  applyAge(); renderSettings();
+  show($('#age-pick'), false);
+  sfx.click();
+  beginGame();
+}
+document.querySelectorAll('#age-pick [data-age]').forEach(b => b.addEventListener('click', () => pickAge(b.dataset.age)));
+$('#age-skip').addEventListener('click', () => pickAge('adult'));
 
 function enterHub(first) {
   mode = 'hub';
@@ -879,7 +897,7 @@ document.querySelectorAll('.modal [data-close]').forEach(b => {
   if (b.closest('#celebrate')) return;
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
 });
-document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'celebrate') show(m, false); }));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'celebrate' && m.id !== 'age-pick') show(m, false); }));
 // 弹窗无障碍：role/aria-modal；打开时焦点进入弹窗，关闭后还给原来的元素
 document.querySelectorAll('.modal').forEach(m => {
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
@@ -892,7 +910,7 @@ document.querySelectorAll('.modal').forEach(m => {
     } else if (prev) { try { prev.focus({ preventScroll: true }); } catch {} prev = null; }
   }).observe(m, { attributes: true, attributeFilter: ['class'] });
 });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate):not(#age-pick)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
 
 // ---------- 键盘操作 ----------
 // 画布说明；方向键旋转、+/- 缩放；标签可用 Tab 聚焦、Enter / 空格打开（不可见的标签浏览器本身不会聚焦）
