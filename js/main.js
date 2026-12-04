@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { HubScene } from './hub.js';
-import { EarthScene } from './earth.js';
+import { EarthScene, lonLatToVec } from './earth.js';
 import { speak, stop as stopSpeech, setEnabled as setTtsEnabled } from './tts.js';
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
@@ -227,10 +227,32 @@ const EARTH_TIPS = [
   '左侧工具栏可以切换图层，试试 🎨 换成"自然风貌"！',
   `升到 Lv${DETECTIVE_LV} 解锁 🕵️ 地理侦探，Lv4 解锁月球！`,
 ];
-let tipIdx = 0;
+let tipIdx = 0, hintTurn = true, lastHint = '';
+// 下一站推荐：相机朝向附近、还没发现的地点（大洲 / 大洋 / 地貌 / 城市；隐藏发现不推荐）。不新增存档字段
+function nearestUnfound(exclude = '') {
+  const cam = earth.camera.position.clone().normalize();
+  let best = null, bd = Infinity;
+  for (const i of allItems()) {
+    if (i.hidden || progress.isFound(i.id) || i.id === exclude) continue;
+    const d = lonLatToVec(i.lon, i.lat).normalize().angleTo(cam);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best || (exclude ? nearestUnfound('') : null);
+}
+function sayNextStop() {
+  const it = nearestUnfound(lastHint);
+  if (!it) { say('🎉 地球上的地点你都发现啦！去 📔 图鉴看看主题路线，或者做做 📅 每日挑战吧。', 9000); return; }
+  lastHint = it.id;
+  say(`💡 离你不远还有 <button type="button" class="hint-go" data-id="${it.id}">${esc2(it.name)}</button> 没发现，去看看？`, 12000);
+}
+$('#guide-bubble').addEventListener('click', (e) => {
+  const b = e.target.closest('.hint-go'); if (!b || mode !== 'earth') return;
+  const entry = earth.items.get(b.dataset.id); if (entry) { sfx.click(); flyToPlace(entry); }
+});
 $('#guide-bot').addEventListener('click', () => {
   sfx.click();
   if (tipIdx < EARTH_TIPS.length) { say(EARTH_TIPS[tipIdx++]); return; }
+  if (mode === 'earth' && (hintTurn = !hintTurn) === false) { sayNextStop(); return; }   // 下一站推荐和小知识轮流出现
   const pool = [...LANDFORMS.map(l => l.short), ...Object.values(CONTINENTS).map(c => c.short), ...Object.values(OCEANS).filter(o => !o.hidden).map(o => o.short)];
   say('💡 你知道吗？' + pool[Math.floor(Math.random() * pool.length)], 9000);
 });
@@ -324,7 +346,7 @@ function enterEarth() {
     updateDetectiveBtn();
     startOnboarding();
     if (!progress.flag('tipsSeen')) { tipIdx = 1; say(EARTH_TIPS[0] + '<br>点我可以看更多提示 👆', 10000); progress.flag('tipsSeen', true); }
-    else say('继续你的地球探险吧！点我可以听小知识 💡', 6000);
+    else { tipIdx = EARTH_TIPS.length; say('继续你的地球探险吧！点我可以听小知识 💡', 6000); }   // 老玩家不再重复看基础提示
   };
   if (!earth.built) {
     show($('#loading'));

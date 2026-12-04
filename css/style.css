@@ -144,6 +144,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 @keyframes hover { 50% { transform: translateY(-5px); } }
 .bubble { background: #fff; border: 3px solid var(--ink); border-radius: 16px 16px 16px 4px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; box-shadow: 0 3px 0 var(--ink); }
 .bubble:empty { display: none; }
+.hint-go { font: inherit; font-weight: 900; color: var(--primary-d); background: #fff4cc; border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px; cursor: pointer; }
 
 /* ---------- 弹窗 ---------- */
 .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(10,6,40,.6); padding: 14px; }
@@ -203,7 +204,7 @@ body.questing #toasts { top: 230px; }
   #hud { padding: calc(8px + var(--safe-t)) 8px 8px; gap: 6px; }
   .btn-icon { padding: 5px 8px; font-size: 18px; }
   .btn-icon .lbl-txt { display: none; }
-  .btn-icon, .btn-small, .tabs button, .seg button, .qchip, button.src-chip { min-width: 44px; min-height: 44px; }
+  .btn-icon, .btn-small, .tabs button, .seg button, .qchip, button.src-chip, button.hint-go { min-width: 44px; min-height: 44px; }
   .card-close { width: 44px; height: 44px; }
   .xpbar { width: 96px; }
   .avatar { width: 34px; height: 34px; font-size: 18px; }
