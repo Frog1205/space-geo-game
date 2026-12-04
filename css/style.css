@@ -182,6 +182,8 @@ body.questing #toasts { top: 230px; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(-10px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .loading { position: fixed; inset: 0; z-index: 48; display: grid; place-content: center; text-align: center; color: #fff; font-weight: 800; background: rgba(10,6,40,.5); }
 .spinner { font-size: 60px; animation: spin 1.6s linear infinite; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+.reduce-motion .fade { transition-duration: .1s !important; }
 .fade { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 46; transition: opacity .35s; }
 .fade.on { opacity: 1; }
 

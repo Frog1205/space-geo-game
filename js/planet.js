@@ -1,5 +1,6 @@
 // 通用行星场景（月球 / 火星共用）：程序化卡通星球 + 地标 + 标签 + 交互（旋转 / 点击 / 飞过去）
 import * as THREE from 'three';
+import { isReduced, flyDur } from './motion.js';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { lonLatToVec } from './earth.js';
 import { progress } from './progress.js';
@@ -55,7 +56,7 @@ export class PlanetScene {
       this.refreshLabel(entry);
     }
     const controls = this.controls = new OrbitControls(camera, this.renderer.domElement);
-    Object.assign(controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 1.22, maxDistance: 6, zoomSpeed: 0.8, autoRotate: true, autoRotateSpeed: 0.35, enabled: false });
+    Object.assign(controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 1.22, maxDistance: 6, zoomSpeed: 0.8, autoRotate: !isReduced(), autoRotateSpeed: 0.35, enabled: false });
     controls.addEventListener('start', () => { this.idleTimer = 0; controls.autoRotate = false; this.fly = null; });
     this.bindPointer();
   }
@@ -88,13 +89,13 @@ export class PlanetScene {
   }
   flyTo(lon, lat, dist) {
     const from = this.camera.position.clone(), d0 = from.length();
-    this.fly = { q0: from.clone().normalize(), q1: lonLatToVec(lon, lat).normalize(), d0, d1: dist ?? Math.min(d0, 2.1), t: 0, dur: 1.3 };
+    this.fly = { q0: from.clone().normalize(), q1: lonLatToVec(lon, lat).normalize(), d0, d1: dist ?? Math.min(d0, 2.1), t: 0, dur: flyDur(1.3) };
     this.controls.autoRotate = false; this.idleTimer = 0;
   }
   enter() {
     this.build(); this.active = true; this.controls.enabled = true; this.labelRoot.style.display = 'block';
     this.camera.position.setLength(5.8);
-    this.fly = { q0: this.camera.position.clone().normalize(), q1: lonLatToVec(this.start[0], this.start[1]).normalize(), d0: 5.8, d1: this.w / this.h < 0.8 ? 4.0 : 3.1, t: 0, dur: 2.0 };
+    this.fly = { q0: this.camera.position.clone().normalize(), q1: lonLatToVec(this.start[0], this.start[1]).normalize(), d0: 5.8, d1: this.w / this.h < 0.8 ? 4.0 : 3.1, t: 0, dur: flyDur(2.0) };
     this.refreshAllLabels(); requestAnimationFrame(() => this.measure());
   }
   exit() { this.active = false; if (this.controls) this.controls.enabled = false; this.labelRoot.style.display = 'none'; }
@@ -112,7 +113,8 @@ export class PlanetScene {
       cam.lookAt(0, 0, 0); if (f.t >= 1) this.fly = null;
     }
     const dist = cam.position.length(); controls.rotateSpeed = 0.18 + (dist - 1) * 0.22;
-    this.idleTimer += dt; if (this.idleTimer > 10 && !this.selected && !this.fly) controls.autoRotate = true;
+    this.idleTimer += dt; if (this.idleTimer > 10 && !this.selected && !this.fly && !isReduced()) controls.autoRotate = true;
+    if (isReduced() && controls.autoRotate) controls.autoRotate = false;
     controls.update();
     const k = THREE.MathUtils.clamp(Math.sqrt(dist / 3), 0.62, 1.2);
     for (const m of this.markers) {

@@ -1,5 +1,6 @@
 // 银河系 Lite 场景：程序化旋臂星系（点云）+ 10 个天体 / 位置标记 + 标签。数据见 data/galaxy.js
 import * as THREE from 'three';
+import { isReduced } from './motion.js';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { GALAXY, GALAXY_TYPES } from '../data/galaxy.js';
 import { progress } from './progress.js';
@@ -58,7 +59,7 @@ export class GalaxyScene {
       this.refreshLabel(entry);
     }
     const controls = this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    Object.assign(controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 1.4, maxDistance: 9, autoRotate: true, autoRotateSpeed: 0.5, enabled: false });
+    Object.assign(controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 1.4, maxDistance: 9, autoRotate: !isReduced(), autoRotateSpeed: 0.5, enabled: false });
     controls.addEventListener('start', () => { this.idleTimer = 0; controls.autoRotate = false; });
     const dom = this.renderer.domElement; let down = null;
     dom.addEventListener('pointerdown', (e) => { if (this.active) down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
@@ -95,7 +96,8 @@ export class GalaxyScene {
   resize(w, h) { this.w = w; this.h = h; this.camera.aspect = w / h; this.camera.fov = w / h < 0.8 ? 58 : 45; this.camera.updateProjectionMatrix(); }
   update(dt) {
     if (!this.built) return;
-    this.time += dt; this.idleTimer += dt; if (this.idleTimer > 10 && !this.selected) this.controls.autoRotate = true;
+    this.time += dt; this.idleTimer += dt; if (this.idleTimer > 10 && !this.selected && !isReduced()) this.controls.autoRotate = true;
+    if (isReduced() && this.controls.autoRotate) this.controls.autoRotate = false;
     this.controls.update();
     const dist = this.camera.position.length(), k = THREE.MathUtils.clamp(Math.sqrt(dist / 3), 0.7, 2);
     const placed = [], overlaps = (x, y, w, h) => placed.some(r => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);

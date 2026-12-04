@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { paintEarth, regionAt, loadShapes } from './texture.js';
+import { isReduced, flyDur } from './motion.js';
 import { buildCity, buildLandform } from './models.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -170,7 +171,7 @@ export class EarthScene {
     controls.minDistance = 1.22;
     controls.maxDistance = 6;
     controls.zoomSpeed = 0.8;
-    controls.autoRotate = true;
+    controls.autoRotate = !isReduced();
     controls.autoRotateSpeed = 0.35;
     controls.addEventListener('start', () => { this.idleTimer = 0; controls.autoRotate = false; this.fly = null; });
     controls.enabled = false;
@@ -324,7 +325,7 @@ export class EarthScene {
     const from = this.camera.position.clone();
     const d0 = from.length();
     const d1 = dist ?? Math.min(d0, 2.1);
-    this.fly = { q0: from.clone().normalize(), q1: lonLatToVec(lon, lat).normalize(), d0, d1, t: 0, dur: 1.3 };
+    this.fly = { q0: from.clone().normalize(), q1: lonLatToVec(lon, lat).normalize(), d0, d1, t: 0, dur: flyDur(1.3) };
     this.controls.autoRotate = false;
     this.idleTimer = 0;
   }
@@ -342,7 +343,7 @@ export class EarthScene {
     this.labelRoot.style.display = 'block';
     this.camera.position.setLength(5.8);
     const d1 = this.w / this.h < 0.8 ? 4.0 : 3.1;
-    this.fly = { q0: this.camera.position.clone().normalize(), q1: lonLatToVec(105, 25).normalize(), d0: 5.8, d1, t: 0, dur: 2.0 };
+    this.fly = { q0: this.camera.position.clone().normalize(), q1: lonLatToVec(105, 25).normalize(), d0: 5.8, d1, t: 0, dur: flyDur(2.0) };
     requestAnimationFrame(() => this.measure());
   }
   exit() {
@@ -372,7 +373,7 @@ export class EarthScene {
       const e = f.t < 0.5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2;
       const q = new THREE.Quaternion().setFromUnitVectors(f.q0, f.q1);
       const dir = f.q0.clone().applyQuaternion(new THREE.Quaternion().slerp(q, e));
-      const hop = Math.sin(e * Math.PI) * Math.min(0.8, f.q0.angleTo(f.q1) * 0.5);
+      const hop = isReduced() ? 0 : Math.sin(e * Math.PI) * Math.min(0.8, f.q0.angleTo(f.q1) * 0.5);
       cam.position.copy(dir.multiplyScalar(f.d0 + (f.d1 - f.d0) * e + hop));
       cam.lookAt(0, 0, 0);
       if (f.t >= 1) this.fly = null;
@@ -380,7 +381,8 @@ export class EarthScene {
     const dist = cam.position.length();
     controls.rotateSpeed = 0.18 + (dist - 1) * 0.22;
     this.idleTimer += dt;
-    if (this.idleTimer > 10 && !this.selected && !this.fly && !this.detective) controls.autoRotate = true;
+    if (this.idleTimer > 10 && !this.selected && !this.fly && !this.detective && !isReduced()) controls.autoRotate = true;
+    if (isReduced() && controls.autoRotate) controls.autoRotate = false;
     controls.update();
 
     this.clouds.rotation.y += dt * 0.01;

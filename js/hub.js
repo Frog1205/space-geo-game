@@ -1,5 +1,6 @@
 // 星际枢纽：地球、月球、火星、银河系四个入口
 import * as THREE from 'three';
+import { isReduced } from './motion.js';
 import { paintEarth, paintMoon, paintMars, loadShapes } from './texture.js';
 import { BODIES } from '../data/world.js';
 import { progress } from './progress.js';
@@ -185,14 +186,13 @@ export class HubScene {
 
   update(dt) {
     this.time += dt;
-    this.stars.rotation.y += dt * 0.004;
+    if (!isReduced()) this.stars.rotation.y += dt * 0.004;
     for (const b of this.bodies) {
       const hov = this.hover === b ? 1.12 : 1;
       const sc = b.obj.scale.x + (hov * (this.portrait ? 0.9 : 1) - b.obj.scale.x) * Math.min(1, dt * 8);
       b.obj.scale.setScalar(sc);
-      b.obj.position.copy(b.home).add(new THREE.Vector3(0, Math.sin(this.time * 0.9 + b.phase) * 0.08, 0));
-      if (b.obj.userData.spin) b.obj.userData.spin.rotation.y += dt * (b.id === 'earth' ? 0.25 : 0.15);
-      else b.obj.rotation.z += dt * 0.05;
+      b.obj.position.copy(b.home).add(new THREE.Vector3(0, isReduced() ? 0 : Math.sin(this.time * 0.9 + b.phase) * 0.08, 0));
+      if (!isReduced()) { if (b.obj.userData.spin) b.obj.userData.spin.rotation.y += dt * (b.id === 'earth' ? 0.25 : 0.15); else b.obj.rotation.z += dt * 0.05; }
       const p = b.obj.position.clone().add(new THREE.Vector3(0, this.portrait ? -1.05 : -1.25, 0)).project(this.camera);
       b.el.style.transform = `translate3d(${((p.x + 1) / 2 * this.w).toFixed(1)}px,${((1 - p.y) / 2 * this.h).toFixed(1)}px,0) translate(-50%,0)`;
       b.el.classList.toggle('hover', this.hover === b);

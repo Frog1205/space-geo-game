@@ -5,6 +5,7 @@ import { speak, stop as stopSpeech, setEnabled as setTtsEnabled } from './tts.js
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
 import { loadKnowledge } from './xiaoxing-client.js';
+import { isReduced, fadeMs, refreshMotion } from './motion.js';
 import { sanitizeSave, exportSave, summaryText, SAVE_MAX_BYTES } from './save.js';
 import { buildDaily, dateKey } from './daily.js';
 import { initCraft } from './craft.js';
@@ -94,7 +95,7 @@ const show = (el, on = true) => el.classList.toggle('hidden', !on);
 function fadeSwap(fn) {
   const f = $('#fade');
   f.classList.add('on');
-  setTimeout(() => { fn(); requestAnimationFrame(() => f.classList.remove('on')); }, 380);
+  setTimeout(() => { fn(); requestAnimationFrame(() => f.classList.remove('on')); }, fadeMs(380));
 }
 const contName = (k) => CONTINENTS[k]?.name || '';
 
@@ -801,6 +802,7 @@ function renderSettings() {
   document.querySelectorAll('#set-depth button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.setting('depth')));
   document.querySelectorAll('#set-sound button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === progress.setting('sound')));
   document.querySelectorAll('#set-tts button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === ttsOn()));
+  document.querySelectorAll('#set-motion button').forEach(b => b.classList.toggle('on', b.dataset.v === (progress.setting('motion') || 'auto')));
   show($('#set-confirm'), false);
 }
 $('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); show($('#settings')); });
@@ -812,6 +814,7 @@ $('#set-age').addEventListener('click', (e) => {
 });
 $('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
 $('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
+$('#set-motion').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('motion', b.dataset.v); refreshMotion(); renderSettings(); sfx.click(); } });
 $('#set-tts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('tts', on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
 // ---- 存档导出 / 导入 ----
 let pendingImport = null;   // 已校验、等待用户二次确认的存档
