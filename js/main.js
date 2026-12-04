@@ -5,6 +5,7 @@ import { speak, stop as stopSpeech, setEnabled as setTtsEnabled } from './tts.js
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
 import { loadKnowledge } from './xiaoxing-client.js';
+import { sanitizeSave, exportSave, summaryText, SAVE_MAX_BYTES } from './save.js';
 import { buildDaily, dateKey } from './daily.js';
 import { initCraft } from './craft.js';
 import { createMoon } from './moon.js';
@@ -812,14 +813,49 @@ $('#set-age').addEventListener('click', (e) => {
 $('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
 $('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
 $('#set-tts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('tts', on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
+// ---- 存档导出 / 导入 ----
+let pendingImport = null;   // 已校验、等待用户二次确认的存档
+const saveMsg = (t) => { $('#set-save-msg').textContent = t; };
+$('#set-export').addEventListener('click', () => {
+  sfx.click();
+  try {
+    const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = `xingtu-save-${dateKey()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    saveMsg('存档已导出。请把文件保存在安全的地方，换设备时用"导入存档"恢复。');
+  } catch { saveMsg('导出失败了，请换个浏览器再试。'); }
+});
+$('#set-import').addEventListener('click', () => { sfx.click(); $('#set-file').value = ''; $('#set-file').click(); });
+$('#set-file').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  pendingImport = null; saveMsg('');
+  if (f.size > SAVE_MAX_BYTES) { saveMsg('文件太大了（超过 1MB），不像是星图旅人的存档。当前进度没有改动。'); return; }
+  let r;
+  try { r = sanitizeSave(await f.text()); } catch { r = { ok: false, error: '读不出文件内容。' }; }
+  if (!r.ok) { sfx.wrong(); saveMsg(`${r.error}当前进度没有改动。`); return; }
+  pendingImport = r.state;
+  const cur = progress.state;
+  $('#set-confirm-msg').textContent = `将用存档里的内容覆盖当前进度。存档：${summaryText(r.summary)}。当前：${Object.keys(cur.found).length} 个发现、${cur.xp} XP（Lv.${progress.level}）。覆盖后无法恢复，建议先导出当前存档！`;
+  $('#set-confirm-ok').textContent = '确认导入';
+  show($('#set-confirm')); $('#set-cancel').focus();
+});
 $('#set-reset').addEventListener('click', () => {
   const st = progress.state;
   const n = Object.keys(st.found).length, badges = Object.keys(st.badges).length, crafted = Object.keys(st.crafted || {}).length;
-  $('#set-confirm-msg').textContent = `将清空：${n} 个发现、${st.xp} XP（Lv.${progress.level}）、${badges} 枚徽章、${crafted} 个炼成、城市任务与连续探索天数。清空后无法恢复！`;
+  pendingImport = null; $('#set-confirm-ok').textContent = '确认清空';
+  $('#set-confirm-msg').textContent = `将清空：${n} 个发现、${st.xp} XP（Lv.${progress.level}）、${badges} 枚徽章、${crafted} 个炼成、城市任务与连续探索天数。清空后无法恢复！建议先点上面的"导出存档"。`;
   show($('#set-confirm')); $('#set-cancel').focus();
 });
-$('#set-cancel').addEventListener('click', () => { show($('#set-confirm'), false); $('#set-reset').focus(); });
-$('#set-confirm-ok').addEventListener('click', () => { progress.reset(); setSound(progress.setting('sound')); setTtsEnabled(ttsOn()); renderSettings(); applyAge(); updateDailyBadge(); toast('进度已重置'); });
+$('#set-cancel').addEventListener('click', () => { pendingImport = null; show($('#set-confirm'), false); $('#set-reset').focus(); });
+$('#set-confirm-ok').addEventListener('click', () => {
+  if (pendingImport) {   // 导入：整体替换后刷新页面，让界面、场景和对话全部用新进度重建
+    progress.importState(pendingImport); pendingImport = null;
+    try { localStorage.removeItem('xingtu-chat-v1'); } catch {}
+    toast('存档已导入，正在刷新…'); show($('#set-confirm'), false);
+    setTimeout(() => location.reload(), 700);
+    return;
+  }
+  progress.reset(); setSound(progress.setting('sound')); setTtsEnabled(ttsOn()); renderSettings(); applyAge(); updateDailyBadge(); toast('进度已重置'); });
 document.querySelectorAll('.modal [data-close]').forEach(b => {
   if (b.closest('#celebrate')) return;
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });

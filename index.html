@@ -209,6 +209,11 @@
       <div class="set-row"><span>朗读（🔊 读给我听）</span>
         <div class="seg" id="set-tts"><button data-v="on">开</button><button data-v="off">关</button></div>
       </div>
+      <div class="set-row"><span>存档</span>
+        <div class="set-btns"><button class="btn btn-small" id="set-export">⬇️ 导出存档</button><button class="btn btn-small btn-ghost" id="set-import">⬆️ 导入存档</button></div>
+        <input type="file" id="set-file" accept=".json,application/json" class="hidden" aria-label="选择存档文件" />
+      </div>
+      <p class="fineprint" id="set-save-msg" role="status" aria-live="polite"></p>
       <div class="set-row"><span>进度</span><button class="btn btn-small btn-danger" id="set-reset">重置全部进度</button></div>
       <div id="set-confirm" class="set-confirm hidden" role="alertdialog" aria-labelledby="set-confirm-msg">
         <p id="set-confirm-msg"></p>

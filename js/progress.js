@@ -217,6 +217,8 @@ export const progress = {
   },
   flag(k, v) { if (v === undefined) return state[k]; state[k] = v; save(); },
   reset() { state = defaults(); save(); this.emit({ type: 'reset' }); },
+  // 导入已经过 js/save.js 校验的存档（整体替换，调用方随后应刷新页面）
+  importState(clean) { state = { ...defaults(), ...clean, settings: { ...defaults().settings, ...(clean.settings || {}) } }; save(); },
 };
 
 export function allItems() {
