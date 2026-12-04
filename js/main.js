@@ -891,7 +891,7 @@ function renderSettings() {
   document.querySelectorAll('#set-motion button').forEach(b => b.classList.toggle('on', b.dataset.v === (progress.setting('motion') || 'auto')));
   show($('#set-confirm'), false);
 }
-$('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); show($('#settings')); });
+$('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); updMsg(''); showVersion(); show($('#settings')); });
 $('#set-age').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   progress.setting('age', b.dataset.v);
@@ -902,6 +902,35 @@ $('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('b
 $('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
 $('#set-motion').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('motion', b.dataset.v); refreshMotion(); renderSettings(); sfx.click(); } });
 $('#set-tts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('tts', on); setTtsEnabled(on); renderSettings(); sfx.click(); } });
+// ---- 检查更新（PWA）----
+const hasSW = 'serviceWorker' in navigator && location.protocol.startsWith('http');
+const swVersion = (timeout = 1500) => new Promise((resolve) => {   // 向当前接管页面的 SW 询问版本
+  const c = navigator.serviceWorker?.controller; if (!c) return resolve('');
+  const t = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', on); resolve(''); }, timeout);
+  const on = (e) => { if (e.data?.type === 'version') { clearTimeout(t); navigator.serviceWorker.removeEventListener('message', on); resolve(e.data.version); } };
+  navigator.serviceWorker.addEventListener('message', on); c.postMessage('version');
+});
+async function showVersion() { const v = hasSW ? await swVersion() : ''; $('#set-ver').textContent = v ? `（${v}）` : (hasSW ? '（未安装离线包）' : ''); }
+if (!hasSW) show($('#set-update-row'), false);
+const updMsg = (t) => { $('#set-update-msg').textContent = t; };
+$('#set-update').addEventListener('click', async () => {
+  sfx.click(); updMsg('正在检查…');
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) { updMsg('还没有安装离线包（刷新页面后会自动安装）。'); return; }
+    const before = await swVersion();
+    await Promise.race([reg.update(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 20000))]);   // 弱网 / 卡住时 20 秒放弃
+    await new Promise(r => setTimeout(r, 400));
+    const pending = reg.installing || reg.waiting;
+    const after = await swVersion();
+    if (pending || (before && after && before !== after)) {
+      updMsg('发现新版本，正在更新…');
+      // 新版本 skipWaiting 后会接管页面；等它接管（最多 8 秒）再刷新。只刷新页面，不动存档
+      await new Promise(r => { const t = setTimeout(r, 8000); navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); r(); }, { once: true }); if (!pending) { clearTimeout(t); r(); } });
+      setTimeout(() => location.reload(), 300);
+    } else updMsg('已经是最新版本。');
+  } catch { updMsg('暂时检查不了更新，请联网后再试。'); }
+});
 // ---- 存档导出 / 导入 ----
 let pendingImport = null;   // 已校验、等待用户二次确认的存档
 const saveMsg = (t) => { $('#set-save-msg').textContent = t; };

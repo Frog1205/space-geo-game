@@ -1,6 +1,6 @@
 // 星图旅人 Service Worker：离线可玩。版本号与预缓存清单由 tools/build-sw.mjs 生成。
 // 策略：/api/ 与非 GET 一律走网络；data/ assets/ lib/ 缓存优先；html/css/js 网络优先，失败回退缓存。
-const VERSION = 'f363fb027d';
+const VERSION = '6839bb18f1';
 const PRECACHE = [
   "./",
   "manifest.webmanifest",
@@ -57,6 +57,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('xingtu-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// 页面通过 postMessage('version') 询问当前运行的离线包版本（设置里的"检查更新"用）
+self.addEventListener('message', (e) => { if (e.data === 'version' && e.source) e.source.postMessage({ type: 'version', version: VERSION }); });
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/')) return;
