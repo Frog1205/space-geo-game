@@ -19,7 +19,25 @@ export function initCraft({ progress, onFly = () => {}, sfx = {} }) {
     slotA.classList.toggle('on', !!a); slotB.classList.toggle('on', !!b);
   }
   function renderSummary() { sum.textContent = `已合成 ${crafted().length} / ${new Set(RECIPES.map(r => r.product)).size} 种地貌`; }
-  function reset() { a = b = null; locked = false; out.innerHTML = '<p class="hint">点两个元素，看看会变出什么！</p>'; renderSlots(); renderSummary(); }
+  const book = root.querySelector('#craft-book'), bookBtn = root.querySelector('#craft-book-btn');
+  const total = RECIPES.length;
+  function renderBook() {
+    const done = new Set(crafted());
+    const n = RECIPES.filter(r => done.has(r.product)).length;
+    book.innerHTML = `<p class="book-sum">已炼成 ${n} / ${total}</p><ul>` + RECIPES.map(r => {
+      const item = LANDFORMS.find(l => l.id === r.product);
+      if (done.has(r.product)) return `<li class="done"><b>${el(r.a).icon}${el(r.a).name} ＋ ${el(r.b).icon}${el(r.b).name} → ${esc(item.name)}</b><small>🔬 ${esc(r.why)}</small></li>`;
+      const hint = r.a === r.b ? '需要两个相同的元素' : '需要两种不同的元素';
+      return `<li class="todo"><b>？？？</b><small>${hint}（${LANDFORM_TYPES[item.type].label}）</small></li>`;
+    }).join('') + '</ul>';
+  }
+  function toggleBook(on) {
+    const open = on ?? book.classList.contains('hidden');
+    book.classList.toggle('hidden', !open); bookBtn.setAttribute('aria-expanded', open);
+    if (open) renderBook();
+  }
+  bookBtn.addEventListener('click', () => { sfx.click?.(); toggleBook(); });
+  function reset() { toggleBook(false); a = b = null; locked = false; out.innerHTML = '<p class="hint">点两个元素，看看会变出什么！</p>'; renderSlots(); renderSummary(); }
 
   function result() {
     const r = findRecipe(a, b);

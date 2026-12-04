@@ -417,3 +417,10 @@ body:has(#card:not(.hidden)) .guide, body:has(#chat:not(.hidden)) .guide { displ
 .help-pane kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 0 5px; background: #fff; font-family: inherit; font-weight: 800; }
 body.age-senior .help-pane p { font-size: 18px; line-height: 1.75; }
 body.age-senior .help-pane h3 { font-size: 20px; }
+.craft-book { max-height: 48vh; overflow-y: auto; border: 2px dashed #d5d3e6; border-radius: 12px; padding: 8px 10px; margin: 8px 0; }
+.craft-book ul { list-style: none; margin: 0; padding: 0; }
+.craft-book li { padding: 6px 0; border-bottom: 1px dashed #e4e2f0; display: flex; flex-direction: column; gap: 2px; }
+.craft-book li.todo { opacity: .7; }
+.craft-book small { font-size: 12px; line-height: 1.5; }
+.craft-book .book-sum { margin: 0 0 4px; font-weight: 800; }
+body.age-senior .craft-book small { font-size: 16px; }
