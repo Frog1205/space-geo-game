@@ -167,6 +167,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 .tabs button { flex: none; font-family: inherit; font-weight: 800; font-size: 14px; border: 2px solid var(--ink); background: #fff; border-radius: 12px; padding: 5px 12px; cursor: pointer; }
 .tabs button.on { background: var(--primary); color: #fff; }
 .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.modal-box #search-q { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; }
+.search-results { display: grid; gap: 6px; margin-top: 10px; }
+.search-results .sr { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; font-weight: 800; padding: 8px 12px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; cursor: pointer; min-height: 44px; }
+.search-results .sr:hover, .search-results .sr:focus { background: var(--sun); }
+.search-results .sr small { margin-left: auto; font-weight: 700; opacity: .65; }
+.search-results .sr.found small::after { content: ' ✓'; }
+.search-results .empty { opacity: .7; font-weight: 700; padding: 6px 2px; }
 .pp-note { grid-column: 1 / -1; font-size: 13px; color: #5a5f7a; margin: -4px 0 2px; }
 .pp-section { grid-column: 1 / -1; font-weight: 900; margin: 6px 0 0; font-size: 14px; color: var(--primary-d); }
 .stampcell { border: 2px solid var(--ink); border-radius: 14px; padding: 8px 6px; text-align: center; background: #fff; cursor: pointer; transition: transform .1s; }

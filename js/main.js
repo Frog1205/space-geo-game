@@ -17,6 +17,7 @@ import { GALAXY, GALAXY_TYPES } from '../data/galaxy.js';
 import { MOON, MOON_TYPES } from '../data/moon.js';
 import { MARS, MARS_TYPES, MARS_COMPARE, compareNote } from '../data/mars.js';
 import { ROUTES } from '../data/routes.js';
+import { LANDFORM_EN } from '../data/landform-en.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -696,18 +697,57 @@ function renderPassport() {
 }
 $('#btn-passport').addEventListener('click', () => { sfx.open(); renderPassport(); show($('#passport')); });
 $('#pp-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sfx.click(); ppTab = b.dataset.tab; renderPassport(); } });
-$('#pp-grid').addEventListener('click', (e) => {
-  const cell = e.target.closest('.stampcell[data-id]');
-  if (!cell || mode !== 'earth') { if (cell && mode === 'hub') toast('先进入地球，再从图鉴飞过去吧！'); return; }
-  const entry = earth.items.get(cell.dataset.id);
-  if (!entry || (entry.item.hidden && !progress.isFound(entry.item.id))) return;
-  show($('#passport'), false);
+// 飞到某个地点：已发现的直接打开卡片；未发现的只高亮并提示（不自动发现、不给 XP）。图鉴和搜索共用
+function flyToPlace(entry) {
   if (quest) stopDetective();
   const big = entry.item.kind === 'continent' || entry.item.kind === 'ocean';
   earth.flyTo(entry.item.lon, entry.item.lat, big ? 2.6 : 1.7);
   sfx.whoosh();
   if (progress.isFound(entry.item.id)) openCard(entry.item);
   else { closeCard(); earth.select(entry.item.id); say(`<b>${entry.item.name}</b> 就在这里！点击它来收集印章吧。`); }
+}
+$('#pp-grid').addEventListener('click', (e) => {
+  const cell = e.target.closest('.stampcell[data-id]');
+  if (!cell || mode !== 'earth') { if (cell && mode === 'hub') toast('先进入地球，再从图鉴飞过去吧！'); return; }
+  const entry = earth.items.get(cell.dataset.id);
+  if (!entry || (entry.item.hidden && !progress.isFound(entry.item.id))) return;
+  show($('#passport'), false);
+  flyToPlace(entry);
+});
+
+// ---------- 搜索地点 ----------
+const searchable = () => allItems().filter(i => !i.hidden).map(i => ({ id: i.id, name: i.name, en: (i.en || LANDFORM_EN[i.id] || '').toLowerCase(), icon: i.icon || '📍', sub: i.cont ? contName(i.cont) : '' }));
+function searchPlaces(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const hit = searchable().filter(i => i.name.includes(q) || i.en.includes(q));
+  hit.sort((a, b) => (b.name.startsWith(q) || b.en.startsWith(q)) - (a.name.startsWith(q) || a.en.startsWith(q)));
+  return hit.slice(0, 8);
+}
+function renderSearch() {
+  const q = $('#search-q').value, box = $('#search-results');
+  if (!q.trim()) { box.innerHTML = '<div class="empty">输入地点名（中文或英文）试试。</div>'; return; }
+  const r = searchPlaces(q);
+  box.innerHTML = r.length ? r.map(i => `<button type="button" role="listitem" class="sr ${progress.isFound(i.id) ? 'found' : ''}" data-id="${i.id}"><span>${i.icon}</span><span>${esc2(i.name)}</span><small>${esc2(i.sub)}</small></button>`).join('') : '<div class="empty">没有找到，换个说法试试？</div>';
+}
+function chooseSearch(id) {
+  const entry = earth.items.get(id); if (!entry) return;
+  show($('#search'), false); flyToPlace(entry);
+}
+$('#btn-search').addEventListener('click', () => {
+  if (mode !== 'earth') { toast('先进入地球，再搜索地点吧！'); return; }
+  sfx.open(); $('#search-q').value = ''; renderSearch(); show($('#search'));
+  requestAnimationFrame(() => $('#search-q').focus());
+});
+$('#search-q').addEventListener('input', renderSearch);
+$('#search-q').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); const f = $('#search-results .sr'); if (f) chooseSearch(f.dataset.id); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); $('#search-results .sr')?.focus(); }
+});
+$('#search-results').addEventListener('click', (e) => { const b = e.target.closest('.sr'); if (b) chooseSearch(b.dataset.id); });
+$('#search-results').addEventListener('keydown', (e) => {
+  const b = e.target.closest('.sr'); if (!b) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); (b.nextElementSibling || b).focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); (b.previousElementSibling || $('#search-q')).focus(); }
 });
 
 // ---------- 旅行明信片 ----------
