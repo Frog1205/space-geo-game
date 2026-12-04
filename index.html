@@ -58,6 +58,7 @@
     </div>
     <div class="hud-right">
       <button id="btn-detective" class="btn btn-icon hidden" title="地理侦探">🕵️<span class="lbl-txt">侦探</span></button>
+      <button id="btn-guess" class="btn btn-icon hidden" title="猜地点" aria-label="猜地点">🎯<span class="lbl-txt">猜地点</span></button>
       <button id="btn-craft" class="btn btn-icon" title="地貌炼成">⚗️<span class="lbl-txt">炼成</span></button>
       <button id="btn-daily" class="btn btn-icon" title="每日挑战">📅<span class="lbl-txt">每日</span><b id="daily-badge" class="daily-badge hidden"></b></button>
       <button id="btn-search" class="btn btn-icon" title="搜索地点" aria-label="搜索地点">🔍<span class="lbl-txt">搜索</span></button>
@@ -125,6 +126,19 @@
       <button class="btn btn-small" id="q-hintbtn">💡 提示</button>
       <button class="btn btn-small btn-ghost" id="q-skip">换一题</button>
       <button class="btn btn-small btn-ghost" id="q-exit">退出</button>
+    </div>
+  </div>
+
+  <!-- 猜地点 -->
+  <div id="guess" class="quest hidden" role="region" aria-label="猜地点">
+    <div class="q-top"><span class="q-badge">🎯 猜地点</span><span id="g-prog">第 1 / 5 题</span></div>
+    <ol class="g-clues" id="g-clues"></ol>
+    <div class="q-hint hidden" id="g-result" role="status" aria-live="polite"></div>
+    <div class="q-actions">
+      <button class="btn btn-small" id="g-more">💡 再给一条线索</button>
+      <button class="btn btn-small" id="g-center">📍 在画面中心作答</button>
+      <button class="btn btn-small hidden" id="g-next">下一题 ➜</button>
+      <button class="btn btn-small btn-ghost" id="g-quit">退出</button>
     </div>
   </div>
 

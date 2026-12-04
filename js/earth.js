@@ -279,6 +279,7 @@ export class EarthScene {
   facing(v) { return this.camera.position.dot(v) > v.lengthSq() * 1.01; }
 
   nearestMarker(x, y, radius) {
+    if (this.guessMode) return null;   // 猜地点：点哪算哪，不吸附到地标
     let best = null, bd = radius;
     for (const m of this.markers) {
       if (!this.markerVisible(m) || !this.facing(m.pos)) continue;

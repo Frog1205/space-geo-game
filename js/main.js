@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { HubScene } from './hub.js';
-import { EarthScene, lonLatToVec } from './earth.js';
+import { EarthScene, lonLatToVec, vecToLonLat } from './earth.js';
 import { speak, stop as stopSpeech, setEnabled as setTtsEnabled, setRate as setTtsRate, supported as ttsSupported } from './tts.js';
 import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
@@ -18,6 +18,7 @@ import { MOON, MOON_TYPES } from '../data/moon.js';
 import { MARS, MARS_TYPES, MARS_COMPARE, compareNote } from '../data/mars.js';
 import { ROUTES } from '../data/routes.js';
 import { LANDFORM_EN } from '../data/landform-en.js';
+import { ROUNDS, buildClues, haversineKm, starsFor, xpFor, pickTargets } from './guess.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -195,7 +196,7 @@ function onboardEvent(evt) {
 function placeOnboard() {
   const ob = $('#onboard'); if (ob.classList.contains('hidden')) return;
   let bottom = 0;
-  for (const sel of ['#quest', '#qline']) {
+  for (const sel of ['#quest', '#qline', '#guess']) {
     const e = $(sel); if (!e || e.classList.contains('hidden')) continue;
     const r = e.getBoundingClientRect(); if (r.height) bottom = Math.max(bottom, r.bottom);
   }
@@ -300,7 +301,7 @@ function enterHub(first) {
   hub.enter();
   show($('#onboard'), false);
   show($('#btn-home'), false);
-  show($('#btn-detective'), false);
+  show($('#btn-detective'), false); show($('#btn-guess'), false); stopGuess();
   show($('#layers'), false);
   show($('#hub-tip'));
   show($('#guide'));
@@ -325,7 +326,7 @@ function enterPlanet(kind, tip) {
   current = planets[kind];
   show($('#loading'), false);
   show($('#btn-home'));
-  show($('#btn-detective'), false);
+  show($('#btn-detective'), false); show($('#btn-guess'), false); stopGuess();
   show($('#layers'), false);
   say(tip, 8000);
 }
@@ -342,7 +343,7 @@ function enterEarth() {
     current = earth;
     show($('#loading'), false);
     show($('#btn-home'));
-    show($('#btn-detective'));
+    show($('#btn-detective')); show($('#btn-guess'));
     show($('#layers'));
     updateDetectiveBtn();
     startOnboarding();
@@ -566,9 +567,79 @@ $('#card-fly').addEventListener('click', () => {
 });
 
 function onEarthPick(item, at) {
+  if (guess) return handleGuessPick(at);
   if (quest) return handleQuestPick(item, at);
   openCard(item, at);
 }
+
+// ---------- 猜地点 Lite（无场景图版：文字线索 + 在地球上点位置）----------
+let guess = null;   // { qs, i, used, answered, stars: [], total }
+const starText = (n) => '⭐'.repeat(n) + '☆'.repeat(3 - n);
+function guessRender() {
+  const g = guess, t = g.qs[g.i], clues = g.clues;
+  $('#g-prog').textContent = `第 ${g.i + 1} / ${ROUNDS} 题`;
+  $('#g-clues').innerHTML = clues.slice(0, g.used).map(c => `<li>${esc2(c)}</li>`).join('');
+  show($('#g-more'), !g.answered && g.used < clues.length);
+  show($('#g-center'), !g.answered);
+  show($('#g-next'), g.answered);
+  $('#g-next').textContent = g.i + 1 >= ROUNDS ? '看结果 ➜' : '下一题 ➜';
+  if (!g.answered) show($('#g-result'), false);
+  void t;
+}
+function startGuess() {
+  if (mode !== 'earth') return;
+  if (quest) stopDetective();
+  closeCard();
+  earth.setDetective(true);
+  for (const m of earth.markers) m.obj.visible = false;   // 隐藏地标小旗，不然位置一眼就看出来
+  earth.guessMode = true;
+  document.body.classList.add('questing');
+  const qs = pickTargets(allItems());
+  guess = { qs, i: 0, used: 1, answered: false, stars: [], total: 0, clues: buildClues(qs[0]) };
+  show($('#guess'));
+  say('猜地点：先看线索，再在地球上点一个你觉得的位置！线索越少，星星越多。', 7000);
+  guessRender();
+}
+function stopGuess() {
+  if (!guess && $('#guess').classList.contains('hidden')) return;
+  guess = null; earth.guessMode = false;
+  if (earth.built) { earth.setDetective(false); for (const m of earth.markers) m.obj.visible = earth.markerVisible(m); }
+  if (!quest) document.body.classList.remove('questing');
+  show($('#guess'), false);
+}
+function handleGuessPick(at) {
+  const g = guess; if (!g || g.answered || !at || at.lon === undefined) return;
+  const t = g.qs[g.i], km = Math.round(haversineKm(at.lon, at.lat, t.lon, t.lat));
+  const stars = starsFor(km, g.used);
+  g.answered = true; g.stars.push(stars); g.total += stars;
+  progress.answered(t.id, stars >= 2);
+  stars >= 2 ? sfx.discover() : sfx.wrong();
+  $('#g-result').innerHTML = `你点的位置离答案约 <b>${km}</b> 公里 ${starText(stars)}<br>答案是 <b>${esc2(t.name)}</b>${t.kind === 'city' ? ' 🏙️' : ''}`;
+  show($('#g-result'));
+  earth.flyTo(t.lon, t.lat, 1.9);
+  guessRender();
+}
+function guessNext() {
+  const g = guess; if (!g || !g.answered) return;
+  if (g.i + 1 >= ROUNDS) {   // 一局结束：结算
+    const xp = xpFor(g.total);
+    if (xp) progress.addXP(xp, 'guess');
+    $('#g-clues').innerHTML = `<li>本局共 ${g.total} / ${ROUNDS * 3} 颗星 ${xp ? `，获得 ${xp} XP` : ''}</li>`;
+    $('#g-result').innerHTML = g.stars.map((s, k) => `第 ${k + 1} 题 ${starText(s)}`).join('<br>');
+    show($('#g-more'), false); show($('#g-center'), false);
+    $('#g-next').textContent = '再来一局';
+    g.finished = true;
+    $('#g-next').onclick = () => { $('#g-next').onclick = null; startGuess(); };
+    return;
+  }
+  g.i++; g.used = 1; g.answered = false; g.clues = buildClues(g.qs[g.i]);
+  guessRender();
+}
+$('#btn-guess').addEventListener('click', () => { sfx.click(); if (guess) stopGuess(); else startGuess(); });
+$('#g-more').addEventListener('click', () => { if (guess && guess.used < guess.clues.length) { guess.used++; sfx.click(); guessRender(); } });
+$('#g-next').addEventListener('click', () => { if (guess && !guess.finished) { sfx.click(); guessNext(); } });
+$('#g-quit').addEventListener('click', () => { sfx.click(); stopGuess(); });
+$('#g-center').addEventListener('click', () => { if (guess && !guess.answered) handleGuessPick(vecToLonLat(earth.camera.position.clone().normalize())); });
 
 // ---------- 地理侦探 ----------
 let quest = null, streak = 0;
@@ -1018,7 +1089,7 @@ document.querySelectorAll('.modal').forEach(m => {
     } else if (prev) { try { prev.focus({ preventScroll: true }); } catch {} prev = null; }
   }).observe(m, { attributes: true, attributeFilter: ['class'] });
 });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate):not(#age-pick)').forEach(m => show(m, false)); closeCard(); chat.close(); } });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate):not(#age-pick)').forEach(m => show(m, false)); closeCard(); chat.close(); stopGuess(); } });
 
 // ---------- 键盘操作 ----------
 // 画布说明；方向键旋转、+/- 缩放；标签可用 Tab 聚焦、Enter / 空格打开（不可见的标签浏览器本身不会聚焦）
@@ -1059,4 +1130,4 @@ window.addEventListener('keydown', (e) => {
 });
 
 // 调试/测试入口
-window.__game = { startOnboarding, quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
+window.__game = { guessState: () => guess, startOnboarding, quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
