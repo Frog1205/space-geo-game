@@ -4,6 +4,9 @@ import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES, LANDFORM_CATS } from '../data/landforms.js';
 import { isYesterday } from './daily.js';
 import { ROUTES } from '../data/routes.js';
+import { MOON } from '../data/moon.js';
+import { MARS } from '../data/mars.js';
+import { GALAXY } from '../data/galaxy.js';
 
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
@@ -31,6 +34,12 @@ export const BADGES = [
   { id: 'city10', name: '城市漫游者', icon: '🏙️', desc: '探访 10 座超级城市', test: (f) => CITIES.filter(c => f[c.id]).length >= 10 },
   { id: 'cityAll', name: '环球都市通', icon: '🌆', desc: '探访全部 500 万人以上城市', test: (f) => CITIES.every(c => f[c.id]) },
   { id: 'allCont', name: '六洲城市之旅', icon: '✈️', desc: '在六个有人定居的大洲各探访一座城市', test: (f) => ['AS', 'EU', 'AF', 'NA', 'SA', 'OC'].every(k => CITIES.some(c => c.cont === k && f[c.id])) },
+  // 宇宙与坚持：test 的第二个参数是整个存档（只读已有字段，不新增存档字段）
+  { id: 'moonAll', name: '月球探险家', icon: '🌙', desc: '发现月球上的全部地标', test: (f) => MOON.every(m => f[m.id]) },
+  { id: 'marsAll', name: '火星探险家', icon: '🔴', desc: '发现火星上的全部地标', test: (f) => MARS.every(m => f[m.id]) },
+  { id: 'galaxyAll', name: '银河旅行者', icon: '🌌', desc: '看遍银河系里的全部天体卡片', test: (f) => GALAXY.every(g => f[g.id]) },
+  { id: 'routes3', name: '路线达人', icon: '🗺️', desc: '完成 3 条主题探险路线', test: (f, st) => ROUTES.filter(r => st['route-' + r.id]).length >= 3 },
+  { id: 'streak7', name: '七天探索', icon: '🔥', desc: '连续探索 7 天（每天完成一次每日挑战）', test: (f, st) => (st.streak?.best || 0) >= 7 },
   { id: 'wonders', name: '奇观猎人', icon: '🧭', desc: '发现所有峡谷、奇石和海洋奇观', test: (f) => LANDFORMS.filter(l => ['wonder', 'sea'].includes(LANDFORM_TYPES[l.type].cat)).every(l => f[l.id]) },
 ];
 
@@ -192,6 +201,7 @@ export const progress = {
       gained += XP.dailyDone;
     }
     save();
+    if (done) this.checkBadges();   // 连续天数 / 补发徽章
     if (gained) this.addXP(gained, 'daily');
     this.emit({ type: 'daily', done });
     return { correct, done, gained };
@@ -200,7 +210,7 @@ export const progress = {
   streakNow(today) { const st = state.streak; return st.last === today || isYesterday(st.last, today) ? st.n : 0; },
   checkBadges() {
     for (const b of BADGES) {
-      if (!state.badges[b.id] && b.test(state.found)) {
+      if (!state.badges[b.id] && b.test(state.found, state)) {
         state.badges[b.id] = Date.now();
         save();
         this.emit({ type: 'badge', badge: b });
@@ -215,6 +225,7 @@ export const progress = {
       if (state['route-' + r.id] || this.routeProgress(r) < r.stops.length) continue;
       state['route-' + r.id] = true; save();
       this.emit({ type: 'route', route: r });
+      this.checkBadges();
       this.addXP(XP.route, 'route');
     }
   },
