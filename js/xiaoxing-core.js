@@ -62,10 +62,16 @@ export function buildUserContent(question, hits, profile = {}) {
 }
 
 // 检索用的查询：追问里的"它 / 那里 / 这座城市"没有地名，单看这一句检索不到资料，所以把上一个问题也带上
+// 三种情况需要带上前文：① 代词指代 ② 要求确认 / 纠错（"真的吗""你确定吗""到底是多少"）③ 序数 / 比较（"第一座""哪个更高"，要带上最近两个问题）；很短的追问也带上上一个问题
+const REF_RE = /它|他们|她|那里|那儿|这里|这座|那座|这条|那条|这个|那个|其中|该/;
+const CONFIRM_RE = /确定|真的|对吧|对吗|是吗|是不是|说得对|你说的|刚才|上面|前面|再确认|确认|到底|具体|没错|对不对/;
+const COMPARE_RE = /这两个|两个|哪个更|哪一个|哪座|哪一座|哪条|第[一二两三]个|第[一二两三]座|第[一二两三]条|前面|刚才说的/;
 export function searchQuery(question, history = []) {
-  if (!/它|他们|她|那里|那儿|这里|这座|那座|这条|那条|这个|那个|其中|该/.test(question)) return question;
-  const lastUser = [...history].reverse().find(m => m && m.role === 'user' && typeof m.content === 'string');
-  return lastUser ? `${lastUser.content.slice(0, 80)} ${question}` : question;
+  const users = [...history].reverse().filter(m => m && m.role === 'user' && typeof m.content === 'string');
+  if (!users.length) return question;
+  if (COMPARE_RE.test(question)) return `${users.slice(0, 2).reverse().map(m => m.content.slice(0, 60)).join(' ')} ${question}`;
+  if (REF_RE.test(question) || CONFIRM_RE.test(question) || question.trim().length <= 8) return `${users[0].content.slice(0, 80)} ${question}`;
+  return question;
 }
 
 // 规范化历史：只保留 user/assistant 文本、轮流出现、以 user 开头，最多 6 条
