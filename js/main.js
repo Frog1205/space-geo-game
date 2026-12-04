@@ -33,7 +33,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const hub = new HubScene(renderer, { labelRoot: $('#hub-labels'), onSelect: selectBody });
-const earth = new EarthScene(renderer, { labelRoot: $('#earth-labels'), onPick: onEarthPick });
+const earth = new EarthScene(renderer, { labelRoot: $('#earth-labels'), onPick: onEarthPick, onNotice: (m) => toast(m) });
 const moon = createMoon(renderer, { labelRoot: $('#moon-labels'), onPick: (item, at) => openCard(item, at) });
 const mars = createMars(renderer, { labelRoot: $('#mars-labels'), onPick: (item, at) => openCard(item, at) });
 const galaxy = new GalaxyScene(renderer, { labelRoot: $('#galaxy-labels'), onPick: (item, at) => openCard(item, at) });
@@ -297,16 +297,22 @@ document.querySelectorAll('#layers button').forEach((btn) => {
       const v = earth.layers.style === 'continent' ? 'natural' : 'continent';
       show($('#loading'));
       setTimeout(() => {
-        earth.setLayer('style', v);
-        show($('#loading'), false);
-        $('#style-name').textContent = v === 'continent' ? '大洲' : '自然';
-        toast(v === 'continent' ? '🗺️ 大洲着色模式' : '🌿 自然风貌模式');
+        // 贴图完成后才隐藏加载层并提示；失败时保持原风格
+        Promise.resolve(earth.setLayer('style', v)).then(() => {
+          $('#style-name').textContent = v === 'continent' ? '大洲' : '自然';
+          toast(v === 'continent' ? '🗺️ 大洲着色模式' : '🌿 自然风貌模式');
+        }, () => toast('🗺️ 大洲地图还在加载，请稍候再试')).finally(() => show($('#loading'), false));
       }, 30);
       return;
     }
     const v = !earth.layers[k];
     btn.classList.toggle('on', v);
-    if (k === 'oceans') { show($('#loading')); setTimeout(() => { earth.setLayer(k, v); show($('#loading'), false); }, 30); }
+    if (k === 'oceans') {
+      show($('#loading'));
+      setTimeout(() => {
+        Promise.resolve(earth.setLayer(k, v)).catch(() => { btn.classList.toggle('on', !v); toast('🗺️ 大洲地图还在加载，请稍候再试'); }).finally(() => show($('#loading'), false));
+      }, 30);
+    }
     else earth.setLayer(k, v);
   });
 });

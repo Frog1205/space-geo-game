@@ -74,7 +74,7 @@ export class HubScene {
           loadShapes().then(() => {   // 预渲染贴图加载失败时才现场绘制
             m.material.map = new THREE.CanvasTexture(paintEarth({ size: 2048, style: 'continent', oceans: true }));
             m.material.map.colorSpace = THREE.SRGBColorSpace; m.material.needsUpdate = true;
-          });
+          }).catch(() => {});
         });
       } else tex = new THREE.CanvasTexture(src);
       tex.colorSpace = THREE.SRGBColorSpace;

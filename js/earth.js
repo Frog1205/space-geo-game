@@ -41,11 +41,12 @@ function makeCloudTexture() {
 }
 
 export class EarthScene {
-  constructor(renderer, { labelRoot, onPick, onReady }) {
+  constructor(renderer, { labelRoot, onPick, onReady, onNotice }) {
     this.renderer = renderer;
     this.labelRoot = labelRoot;
     this.onPick = onPick;
     this.onReady = onReady;
+    this.onNotice = onNotice;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.01, 100);
     this.camera.position.set(0, 0.9, 3.4);
@@ -176,7 +177,7 @@ export class EarthScene {
 
     this.raycaster = new THREE.Raycaster();
     this.bindPointer();
-    loadShapes();   // 后台加载大洲轮廓，用于点击识别
+    loadShapes().catch(() => {});   // 后台加载大洲轮廓，用于点击识别（失败时点击会重试）
     this.applyTexture();
   }
 
@@ -206,6 +207,7 @@ export class EarthScene {
   }
   refreshAllLabels() { this.items.forEach(e => this.refreshLabel(e)); }
 
+  // 返回 Promise：贴图就绪时 resolve，加载 / 绘制失败时 reject
   applyTexture() {
     const key = this.layers.style + (this.layers.oceans ? '1' : '0');
     const max = this.renderer.capabilities.maxTextureSize;
@@ -218,16 +220,24 @@ export class EarthScene {
       if (this.layers.style + (this.layers.oceans ? '1' : '0') === key) { this.globeMat.map = tex; this.globeMat.needsUpdate = true; }
     };
     const paint = () => loadShapes().then(() => finish(new THREE.CanvasTexture(paintEarth({ size, style: this.layers.style, oceans: this.layers.oceans }))));
-    if (this.texCache[key]) return finish(this.texCache[key]);
+    if (this.texCache[key]) { finish(this.texCache[key]); return Promise.resolve(); }
     // 默认风格使用预渲染贴图（tools/bake 生成），加载失败再现场绘制
     if (key === 'continent1') {
-      new THREE.TextureLoader().load(`assets/earth-continent-${size >= 4096 ? 4096 : 2048}.webp`, finish, undefined, paint);
-    } else paint();
+      return new Promise((resolve, reject) => {
+        new THREE.TextureLoader().load(`assets/earth-continent-${size >= 4096 ? 4096 : 2048}.webp`,
+          (t) => { finish(t); resolve(); }, undefined, () => paint().then(resolve, reject));
+      });
+    }
+    return paint();
   }
 
   setLayer(k, v) {
+    const old = this.layers[k];
     this.layers[k] = v;
-    if (k === 'style' || k === 'oceans') this.applyTexture();
+    if (k === 'style' || k === 'oceans') {
+      // 贴图失败时恢复原设置，并把失败告诉调用方
+      return this.applyTexture().catch((err) => { this.layers[k] = old; throw err; });
+    }
     if (k === 'clouds') this.clouds.visible = v;
     if (k === 'grid') this.grid.visible = v;
     if (k === 'landforms' || k === 'cities') {
@@ -287,7 +297,11 @@ export class EarthScene {
     if (!hit) return;
     const { lon, lat } = vecToLonLat(hit.point);
     const reg = regionAt(lon, lat);
-    if (reg.kind === 'unknown') return;   // 大洲轮廓尚未加载完
+    if (reg.kind === 'unknown') {   // 大洲轮廓尚未加载完（或上次加载失败：这里会重新尝试）
+      loadShapes().catch(() => {});
+      this.onNotice && this.onNotice('🗺️ 大洲地图还在加载，请稍候再试');
+      return;
+    }
     if (reg.kind === 'continent') this.pickItem(this.items.get('cont-' + reg.key), { lon, lat });
     else if (reg.kind === 'ocean') this.pickItem(this.items.get('ocean-' + reg.key), { lon, lat, parent: reg.parent });
     else this.onPick && this.onPick({ kind: 'lake', name: '内陆湖泊', id: 'lake' }, { lon, lat });

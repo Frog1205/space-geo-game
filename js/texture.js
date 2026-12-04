@@ -1,9 +1,15 @@
 // 程序化生成卡通风格的星球贴图（等距圆柱投影）
 // 大洲轮廓数据约 800KB，只有现场绘制贴图或点击识别区域时才需要，改为按需加载（标题页不再下载）
-let CONTINENT_SHAPES = null;
-export async function loadShapes() {
-  if (!CONTINENT_SHAPES) CONTINENT_SHAPES = (await import('../data/continent-shapes.js')).CONTINENT_SHAPES;
-  return CONTINENT_SHAPES;
+let CONTINENT_SHAPES = null, shapesPromise = null;
+export function loadShapes() {
+  if (CONTINENT_SHAPES) return Promise.resolve(CONTINENT_SHAPES);
+  // 失败时清掉缓存的 Promise，下次调用会重新尝试加载
+  if (!shapesPromise) {
+    shapesPromise = import('../data/continent-shapes.js')
+      .then((m) => (CONTINENT_SHAPES = m.CONTINENT_SHAPES))
+      .catch((err) => { shapesPromise = null; throw err; });
+  }
+  return shapesPromise;
 }
 export const shapesReady = () => !!CONTINENT_SHAPES;
 import { CONTINENTS, OCEANS } from '../data/world.js';
