@@ -48,6 +48,7 @@ export function sanitizeSave(raw) {
     crafted: pickMap(p.crafted, k => PRODUCT_RE.test(k), v => (typeof v === 'number' ? ts(v) : undefined), 500),
     quests: pickMap(p.quests, k => CITY_RE.test(k), v => (isObj(v) ? { step: int(v.step, 0, 3), done: !!v.done } : undefined), 200),
     questActive: typeof p.questActive === 'string' && CITY_RE.test(p.questActive) ? p.questActive : '',
+    ...pickMap(p, k => /^route-[a-z0-9-]{1,20}$/.test(k), v => (v ? true : undefined), 50),
     daily: null,   // 每日挑战按天重新生成，不导入
     streak: { n: 0, last: '', best: 0 },
   };

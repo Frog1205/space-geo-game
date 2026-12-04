@@ -167,6 +167,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 .tabs button { flex: none; font-family: inherit; font-weight: 800; font-size: 14px; border: 2px solid var(--ink); background: #fff; border-radius: 12px; padding: 5px 12px; cursor: pointer; }
 .tabs button.on { background: var(--primary); color: #fff; }
 .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.pp-note { grid-column: 1 / -1; font-size: 13px; color: #5a5f7a; margin: -4px 0 2px; }
 .pp-section { grid-column: 1 / -1; font-weight: 900; margin: 6px 0 0; font-size: 14px; color: var(--primary-d); }
 .stampcell { border: 2px solid var(--ink); border-radius: 14px; padding: 8px 6px; text-align: center; background: #fff; cursor: pointer; transition: transform .1s; }
 .stampcell:hover { transform: translateY(-2px); }

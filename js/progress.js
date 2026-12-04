@@ -3,6 +3,7 @@ import { LEVELS, RANKS, XP, CONTINENTS, OCEANS } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES, LANDFORM_CATS } from '../data/landforms.js';
 import { isYesterday } from './daily.js';
+import { ROUTES } from '../data/routes.js';
 
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
@@ -98,6 +99,7 @@ export const progress = {
     this.addXP(amount, 'discover');
     this.emit({ type: 'discover', id, kind, amount });
     this.checkBadges();
+    this.checkRoutes();
     return amount;
   },
   deepRead(id) {
@@ -204,6 +206,16 @@ export const progress = {
         this.emit({ type: 'badge', badge: b });
         this.addXP(XP.badge, 'badge');
       }
+    }
+  },
+  // 主题路线：全部站点都发现后首次完成，奖励一次（flag 'route-<id>' 记录）
+  routeProgress(route) { return route.stops.filter(id => state.found[id]).length; },
+  checkRoutes() {
+    for (const r of ROUTES) {
+      if (state['route-' + r.id] || this.routeProgress(r) < r.stops.length) continue;
+      state['route-' + r.id] = true; save();
+      this.emit({ type: 'route', route: r });
+      this.addXP(XP.route, 'route');
     }
   },
   setting(k, v) {

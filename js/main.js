@@ -16,6 +16,7 @@ import { GalaxyScene } from './galaxy.js';
 import { GALAXY, GALAXY_TYPES } from '../data/galaxy.js';
 import { MOON, MOON_TYPES } from '../data/moon.js';
 import { MARS, MARS_TYPES, MARS_COMPARE, compareNote } from '../data/mars.js';
+import { ROUTES } from '../data/routes.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -148,6 +149,10 @@ progress.onChange((e) => {
     celebrate(e.rank.icon, `升级到 Lv${e.level}！`, `你现在是 <b>${e.rank.title}</b>。<br>${UNLOCK_TEXT[e.level] || '继续探索，收集更多图鉴印章吧！'}`);
     hub.refresh();
     updateDetectiveBtn();
+  }
+  if (e.type === 'route') {
+    sfx.badge();
+    celebrate(e.route.icon, `完成路线：${e.route.name}`, `你走完了这条路线的 ${e.route.stops.length} 个地点！<br><b>+${XP.route} XP</b>`);
   }
   if (e.type === 'badge') {
     sfx.badge();
@@ -653,7 +658,7 @@ function renderPassport() {
     `🌙 月球 ${Object.keys(progress.state.found).filter(k => k.startsWith('moon-')).length}/15`, `🌌 银河系 ${Object.keys(progress.state.found).filter(k => k.startsWith('gal-')).length}/10`, `🔴 火星 ${Object.keys(progress.state.found).filter(k => k.startsWith('mars-')).length}/15`, `🔥 连续探索 ${progress.streakNow(dateKey())} 天`,
     `🗺️ 城市任务 ${Object.values(progress.state.quests || {}).filter(q => q.done).length}/${QUESTS.length || 91}`,
   ].map(s => `<span class="pill">${s}</span>`).join('');
-  const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市'], ['mastery', '🎯 掌握度']];
+  const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市'], ['routes', '🧭 路线'], ['mastery', '🎯 掌握度']];
   $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" class="${ppTab === k ? 'on' : ''}">${n}</button>`).join('');
   let html = '';
   if (ppTab === 'overview') {
@@ -668,6 +673,13 @@ function renderPassport() {
     for (const [cat, label] of Object.entries(LANDFORM_CATS)) {
       const arr = f('landform').filter(l => LANDFORM_TYPES[l.type].cat === cat).map(l => ({ ...l, sub: contName(l.cont) }));
       html += `<div class="pp-section">${label} · ${cnt(arr)}</div>` + arr.map(stampCell).join('');
+    }
+  } else if (ppTab === 'routes') {
+    const byId = new Map(items.map(i => [i.id, i]));
+    for (const r of ROUTES) {
+      const got = progress.routeProgress(r), done = got >= r.stops.length;
+      html += `<div class="pp-section">${r.icon} ${r.name} · ${got}/${r.stops.length}${done ? ' ✅ 已完成' : ''}</div><div class="pp-note">${r.desc}${done ? '' : `（走完得 ${XP.route} XP）`}</div>` +
+        r.stops.map(id => byId.get(id)).filter(Boolean).map(it => stampCell({ ...it, sub: contName(it.cont) })).join('');
     }
   } else if (ppTab === 'mastery') {
     const { rows, review } = progress.mastery();
