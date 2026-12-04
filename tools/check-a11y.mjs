@@ -18,6 +18,7 @@ async function run(name, ctxOpts) {
   page.on('pageerror', e => errs.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/501|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.goto(URL_);
+  await page.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }).catch(() => {});   // 等主程序挂好点击监听
   await page.click('#btn-start');
   await page.waitForFunction(() => window.__game && window.__game.earth, null, { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(1500);

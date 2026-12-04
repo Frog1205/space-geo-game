@@ -13,7 +13,7 @@ for (const [w, h] of SIZES) {
   const b = await chromium.launch({ executablePath: exe, args });
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
-  await p.goto('http://localhost:8000/'); await p.click('#btn-start');
+  await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');
   await p.waitForFunction(() => window.__game?.earth && document.querySelector('#title').classList.contains('hidden'), null, { timeout: 60000 }); await p.waitForTimeout(800);
   const rects = (ids) => p.evaluate((ids) => ids.map(sel => { const e = document.querySelector(sel); if (!e || e.classList.contains('hidden')) return null; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); if (!r.width || !r.height || cs.display === 'none' || cs.visibility === 'hidden') return null; return { sel, l: r.left, t: r.top, r: r.right, b: r.bottom }; }).filter(Boolean), ids);
   const T0 = Date.now(); const lap = (m) => process.env.LAP && console.log(((Date.now() - T0) / 1000).toFixed(1), m);
