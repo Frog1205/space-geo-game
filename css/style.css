@@ -13,6 +13,8 @@
   --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; font-family: var(--font); color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -46,7 +48,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- HUD ---------- */
-#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: calc(12px + var(--safe-t)) 14px 12px; z-index: 20; pointer-events: none; }
+#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) 12px calc(14px + var(--safe-l)); z-index: 20; pointer-events: none; }
 #hud > * { pointer-events: auto; }
 .hud-right { margin-left: auto; display: flex; gap: 8px; }
 .player { display: flex; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 5px 12px 5px 5px; box-shadow: 0 4px 0 var(--ink); min-width: 0; }
@@ -88,7 +90,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 .hub-label.hover b { background: #fff; }
 
 /* ---------- 图层栏 ---------- */
-#layers { position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 15; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,.95); border: 3px solid var(--ink); border-radius: 18px; padding: 6px; box-shadow: 0 4px 0 var(--ink); }
+#layers { position: fixed; left: calc(14px + var(--safe-l)); top: 50%; transform: translateY(-50%); z-index: 15; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,.95); border: 3px solid var(--ink); border-radius: 18px; padding: 6px; box-shadow: 0 4px 0 var(--ink); }
 #layers button { font-family: inherit; border: 2px solid transparent; background: #eef0f8; border-radius: 12px; width: 58px; padding: 5px 0 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: #8a8fa8; transition: background .15s; }
 #layers button span { font-size: 20px; filter: grayscale(1); opacity: .55; }
 #layers button em { font-style: normal; font-size: 11px; font-weight: 800; }
@@ -96,7 +98,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 #layers button.on span { filter: none; opacity: 1; }
 
 /* ---------- 卡片 ---------- */
-.card { position: fixed; right: 16px; top: calc(78px + var(--safe-t)); width: 360px; max-height: calc(100% - 100px); overflow-y: auto; z-index: 25; background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); padding: 18px; animation: pop .35s cubic-bezier(.3,1.5,.6,1); touch-action: pan-y; user-select: text; -webkit-user-select: text; }
+.card { position: fixed; right: calc(16px + var(--safe-r)); top: calc(78px + var(--safe-t)); width: 360px; max-height: calc(100% - 100px); overflow-y: auto; z-index: 25; background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); padding: 18px; animation: pop .35s cubic-bezier(.3,1.5,.6,1); touch-action: pan-y; user-select: text; -webkit-user-select: text; }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }
 .card-close { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 16px; font-weight: 800; cursor: pointer; z-index: 2; }
 .card-head { display: flex; gap: 12px; align-items: center; margin-right: 34px; }
@@ -141,7 +143,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 @keyframes shake { 20%, 60% { transform: translateX(calc(-50% - 8px)); } 40%, 80% { transform: translateX(calc(-50% + 8px)); } }
 
 /* ---------- 向导 ---------- */
-.guide { position: fixed; left: 86px; bottom: calc(18px + var(--safe-b)); z-index: 14; display: flex; align-items: flex-end; gap: 8px; max-width: min(420px, calc(100% - 100px)); }
+.guide { position: fixed; left: calc(86px + var(--safe-l)); bottom: calc(18px + var(--safe-b)); z-index: 14; display: flex; align-items: flex-end; gap: 8px; max-width: min(420px, calc(100% - 100px)); }
 .bot { font-size: 40px; width: 58px; height: 58px; flex: none; display: grid; place-items: center; background: var(--sky); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 4px 0 var(--ink); cursor: pointer; animation: hover 3s ease-in-out infinite; }
 @keyframes hover { 50% { transform: translateY(-5px); } }
 .bubble { background: #fff; border: 3px solid var(--ink); border-radius: 16px 16px 16px 4px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; box-shadow: 0 3px 0 var(--ink); }
@@ -203,7 +205,7 @@ body.questing #toasts { top: 230px; }
 
 /* ---------- 手机适配 ---------- */
 @media (max-width: 720px) {
-  #hud { padding: calc(8px + var(--safe-t)) 8px 8px; gap: 6px; }
+  #hud { padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) 8px calc(8px + var(--safe-l)); gap: 6px; }
   .btn-icon { padding: 5px 8px; font-size: 18px; }
   .btn-icon .lbl-txt { display: none; }
   .btn-icon, .btn-small, .tabs button, .seg button, .qchip, button.src-chip, button.hint-go { min-width: 44px; min-height: 44px; }
@@ -212,15 +214,15 @@ body.questing #toasts { top: 230px; }
   .avatar { width: 34px; height: 34px; font-size: 18px; }
   .pline { font-size: 12px; }
   .pline b { font-size: 14px; }
-  #layers { left: 8px; right: 8px; top: auto; bottom: calc(8px + var(--safe-b)); transform: none; flex-direction: row; overflow-x: auto; padding: 5px; gap: 4px; border-radius: 16px; }
+  #layers { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: auto; bottom: calc(8px + var(--safe-b)); transform: none; flex-direction: row; overflow-x: auto; padding: 5px; gap: 4px; border-radius: 16px; }
   #layers button { flex: 1 0 48px; width: auto; }
   #layers button span { font-size: 18px; }
-  .card { left: 8px; right: 8px; top: auto; bottom: calc(80px + var(--safe-b)); width: auto; max-height: 56%; padding: 14px; border-radius: 20px; animation: up .35s cubic-bezier(.3,1.3,.6,1); }
+  .card { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: auto; bottom: calc(80px + var(--safe-b)); width: auto; max-height: 56%; padding: 14px; border-radius: 20px; animation: up .35s cubic-bezier(.3,1.3,.6,1); }
   @keyframes up { from { transform: translateY(40px); opacity: 0; } }
   .card-icon { width: 52px; height: 52px; font-size: 30px; }
   .card h2 { font-size: 20px; }
   .card-body { font-size: 14px; }
-  .guide { left: 10px; bottom: calc(82px + var(--safe-b)); }
+  .guide { left: calc(10px + var(--safe-l)); bottom: calc(82px + var(--safe-b)); }
   .bot { width: 48px; height: 48px; font-size: 30px; }
   .bubble { font-size: 13px; }
   .quest { top: calc(70px + var(--safe-t)); }
@@ -236,7 +238,7 @@ body.questing #toasts { top: 230px; }
 
 /* 小星聊天面板 */
 #guide-chat { align-self: center; white-space: nowrap; }
-.chat { position: fixed; right: 16px; bottom: calc(16px + var(--safe-b)); width: 360px; height: min(520px, 70vh); z-index: 30; display: flex; flex-direction: column; background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.chat { position: fixed; right: calc(16px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); width: 360px; height: min(520px, 70vh); z-index: 30; display: flex; flex-direction: column; background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .chat.hidden { display: none; }
 .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--sky); border-bottom: 3px solid var(--ink); }
 .chat-head .card-close { position: static; }
@@ -327,7 +329,7 @@ body.age-senior .craft-why, body.age-senior .craft-stat, body.age-senior .craft-
 .ql-actions { margin-top: 8px; }
 .quest-box { background: #fff4cc; }
 .quest-box h4 small { font-weight: 700; opacity: .7; }
-@media (max-width: 720px) { .qline { left: 8px; right: 8px; bottom: auto; top: calc(74px + var(--safe-t)); width: auto; max-height: 38%; } }
+@media (max-width: 720px) { .qline { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: auto; top: calc(74px + var(--safe-t)); width: auto; max-height: 38%; } }
 body.age-senior .ql-fact, body.age-senior .ql-clue, body.age-senior .ql-prog { font-size: 18px; }
 
 /* 新手引导横幅：不拦截点击（除跳过按钮） */
@@ -379,7 +381,7 @@ body.age-senior .mastery-row { font-size: 18px; }
 @media (max-width: 400px) {
   .btn-icon { padding: 4px 5px; font-size: 16px; border-radius: 12px; }
   .hud-right { gap: 3px; }
-  #hud { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  #hud { gap: 4px; padding-left: calc(6px + var(--safe-l)); padding-right: calc(6px + var(--safe-r)); }
   .player { min-width: 0; }
   .xpbar { width: 52px; }
   .xpbar em { font-size: 8px; letter-spacing: -0.3px; white-space: nowrap; }
