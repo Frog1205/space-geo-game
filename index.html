@@ -135,7 +135,8 @@
     <button class="btn btn-small" id="guide-chat" aria-label="问小星">💬 问小星</button>
   </div>
   <div id="chat" class="chat hidden" role="dialog" aria-label="小星对话">
-    <div class="chat-head"><b>🤖 小星</b><button class="card-close" data-chat-close aria-label="关闭">✕</button></div>
+    <div class="chat-head"><b>🤖 小星</b><button type="button" class="btn btn-small btn-ghost" data-chat-clear aria-label="清空对话记录" title="清空对话记录">🗑️ 清空</button><button class="card-close" data-chat-close aria-label="关闭">✕</button></div>
+    <div class="chat-confirm hidden" role="alertdialog" aria-label="确认清空对话记录"><span>清空和小星的对话记录？</span><button type="button" class="btn btn-small btn-ghost" data-chat-clear-no>取消</button><button type="button" class="btn btn-small btn-danger" data-chat-clear-yes>清空</button></div>
     <div class="chat-log"></div>
     <div class="chat-presets"></div>
     <form class="chat-form"><input maxlength="200" placeholder="问问小星…" autocomplete="off"><button class="btn btn-small" type="submit">发送</button></form>

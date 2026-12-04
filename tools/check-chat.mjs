@@ -95,6 +95,29 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   }
   await p.evaluate(() => window.__game.openCard({ id: 'lake', kind: 'lake', name: '内陆湖泊' }));
   ok(await p.evaluate(() => document.querySelector('#card-ask').classList.contains('hidden')), `${name} 湖泊卡片不应显示"问小星"`);
+  // 8. 清空对话记录（F17）：空对话时按钮置灰；取消保留；确认后屏幕 / 本机存档 / 记忆都清掉并重新打招呼
+  await p.evaluate(() => localStorage.removeItem('xingtu-chat-v1'));
+  await p.reload(); await enter(p);
+  await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.querySelector('[data-chat-clear]').disabled), `${name} 空对话时"清空"应置灰`);
+  ok(!!(await p.getAttribute('[data-chat-clear]', 'aria-label')), `${name} 清空按钮应有 aria-label`);
+  await p.click('.chat-presets .qchip');
+  await p.waitForSelector('.chat-log .msg.bot .src', { timeout: 20000 });
+  await p.waitForFunction(() => document.querySelector('.chat-form button')?.textContent === '发送', null, { timeout: 15000 }).catch(() => {});
+  ok(await p.evaluate(() => !document.querySelector('[data-chat-clear]').disabled), `${name} 有对话后"清空"应可用`);
+  await p.evaluate(() => document.querySelector('[data-chat-clear]').click());
+  ok(await p.evaluate(() => !document.querySelector('.chat-confirm').classList.contains('hidden')), `${name} 点清空应出现确认条`);
+  await p.evaluate(() => document.querySelector('[data-chat-clear-no]').click());
+  ok(await p.evaluate(() => document.querySelector('.chat-confirm').classList.contains('hidden') && document.querySelectorAll('.chat-log .msg.user').length === 1 && localStorage.getItem('xingtu-chat-v1') !== null), `${name} 取消后对话与存档应保留`);
+  await p.evaluate(() => document.querySelector('[data-chat-clear]').click());
+  await p.evaluate(() => document.querySelector('[data-chat-clear-yes]').click());
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.querySelectorAll('.chat-log .msg.user').length === 0 && document.querySelectorAll('.chat-log .msg.bot').length === 1 && document.querySelector('.chat-log .msg.bot').textContent.includes('你好')), `${name} 确认后应只剩小星的打招呼`);
+  ok(await p.evaluate(() => localStorage.getItem('xingtu-chat-v1') === null), `${name} 确认后本机存档应被清掉`);
+  ok(await p.evaluate(() => document.querySelectorAll('.chat-presets .qchip').length > 0 && document.querySelector('[data-chat-clear]').disabled), `${name} 预设问题应恢复、清空按钮应再次置灰`);
+  // 清空后再提问，历史里不应带着旧对话（重新问一次能正常回答）
+  await p.click('.chat-presets .qchip'); await p.waitForSelector('.chat-log .msg.bot .src', { timeout: 20000 });
+  ok(await p.evaluate(() => document.querySelectorAll('.chat-log .msg.user').length === 1), `${name} 清空后重新提问应只有 1 条用户消息`);
   ok(errs.length === 0, `${name} 控制台错误 ${errs[0]}`);
   await b.close();
 }

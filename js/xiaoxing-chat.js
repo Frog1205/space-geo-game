@@ -63,7 +63,17 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
   }
-  function close() { panel.classList.add('hidden'); stopSpeech(); ctrl && ctrl.abort(); }
+  function close() { panel.classList.add('hidden'); bar.classList.add('hidden'); stopSpeech(); ctrl && ctrl.abort(); }
+  // 清空对话记录（屏幕、本机存档、内存里的 history）：先在面板里二次确认
+  const clearBtn = panel.querySelector('[data-chat-clear]'), bar = panel.querySelector('.chat-confirm');
+  const syncClear = () => { clearBtn.disabled = !log.querySelector('.msg.user'); };
+  new MutationObserver(syncClear).observe(log, { childList: true }); syncClear();
+  clearBtn.addEventListener('click', () => { if (clearBtn.disabled) return; bar.classList.remove('hidden'); bar.querySelector('[data-chat-clear-no]').focus(); });
+  bar.querySelector('[data-chat-clear-no]').addEventListener('click', () => { bar.classList.add('hidden'); clearBtn.focus(); });
+  bar.querySelector('[data-chat-clear-yes]').addEventListener('click', () => {
+    ctrl && ctrl.abort(); stopSpeech(); clearSaved(); setMascot(mascot);   // setMascot 会清空 history 和屏幕，并重新打招呼、恢复预设问题
+    bar.classList.add('hidden'); input.focus();
+  });
   // 知识来源标签：点击后去对应的地点 / 知识点（手机上先收起全屏抽屉）
   log.addEventListener('click', (e) => {
     const c = e.target.closest('.src-chip[data-ent]'); if (!c) return;
