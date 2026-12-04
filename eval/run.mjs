@@ -5,7 +5,7 @@ import { ROOT, loadSet, sha256, gitCommit, readJson } from './lib/common.mjs';
 import { SYSTEM_PROMPT } from '../js/xiaoxing-core.js';
 
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split('--').filter(Boolean).map(s => { const [k, ...v] = s.trim().split(/\s+/); return [k, v.join(' ') || true]; }));
-const setName = args.set === 'locked' ? 'locked-v1' : (args.set || 'dev');
+const setName = args.set === 'locked' ? 'locked-v2' : (args.set || 'dev');
 const provider = args.provider || null, k = Number(args.k || 1), limit = Number(args.limit || 0), conc = Number(args.concurrency || 4);
 const URL_ = args.url || 'http://localhost:8787/api/xiaoxing/chat';
 
