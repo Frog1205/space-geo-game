@@ -95,6 +95,14 @@ function toast(msg, cls = '') {
   setTimeout(() => el.remove(), 2700);
 }
 const show = (el, on = true) => el.classList.toggle('hidden', !on);
+// 全局错误兜底：每个会话最多提示一次，最近 5 条错误留给调试（window.__game.errors）
+const errorLog = []; let errorToasted = false;
+function noteError(msg) {
+  errorLog.push(String(msg).slice(0, 300)); if (errorLog.length > 5) errorLog.shift();
+  if (!errorToasted) { errorToasted = true; toast('小星迷路了，刷新试试', 'warn'); }
+}
+window.addEventListener('error', (e) => noteError(e.message || e.error));
+window.addEventListener('unhandledrejection', (e) => noteError(e.reason && e.reason.message || e.reason));
 function fadeSwap(fn) {
   const f = $('#fade');
   f.classList.add('on');
@@ -1159,4 +1167,4 @@ window.addEventListener('keydown', (e) => {
 });
 
 // 调试/测试入口
-window.__game = { guessState: () => guess, startOnboarding, quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
+window.__game = { errors: errorLog, guessState: () => guess, startOnboarding, quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
