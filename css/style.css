@@ -172,7 +172,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 .tabs button { flex: none; font-family: inherit; font-weight: 800; font-size: 14px; border: 2px solid var(--ink); background: #fff; border-radius: 12px; padding: 5px 12px; cursor: pointer; }
 .tabs button.on { background: var(--primary); color: #fff; }
 .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-.modal-box #search-q { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; }
+.modal-box #search-q { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px 12px; min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; }
 .search-results { display: grid; gap: 6px; margin-top: 10px; }
 .search-results .sr { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; font-weight: 800; padding: 8px 12px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; cursor: pointer; min-height: 44px; }
 .search-results .sr:hover, .search-results .sr:focus { background: var(--sun); }
@@ -203,6 +203,8 @@ body.questing #toasts { top: 230px; }
 .fade { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 46; transition: opacity .35s; }
 .fade.on { opacity: 1; }
 
+/* 平板竖屏（721–900px）：HUD 在地球场景里会折成两行，任务 / 猜地点面板下移避免遮挡 */
+@media (min-width: 721px) and (max-width: 900px) { .quest { top: calc(108px + var(--safe-t)); } }
 /* ---------- 手机适配 ---------- */
 @media (max-width: 720px) {
   #hud { padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) 8px calc(8px + var(--safe-l)); gap: 6px; }
