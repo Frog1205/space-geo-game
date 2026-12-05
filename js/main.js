@@ -101,7 +101,13 @@ function noteError(msg) {
   errorLog.push(String(msg).slice(0, 300)); if (errorLog.length > 5) errorLog.shift();
   if (!errorToasted) { errorToasted = true; toast('小星迷路了，刷新试试', 'warn'); }
 }
-window.addEventListener('error', (e) => noteError(e.message || e.error));
+// 浏览器自身的良性报错（ResizeObserver 循环）和跨域脚本（浏览器插件等）的 "Script error." 不是游戏故障，不提示
+const BENIGN_ERR = /ResizeObserver loop|^Script error\.?$/;
+window.addEventListener('error', (e) => {
+  const msg = String(e.message || e.error || '');
+  if (BENIGN_ERR.test(msg) || (e.filename && !e.filename.startsWith(location.origin))) return;
+  noteError(msg);
+});
 window.addEventListener('unhandledrejection', (e) => noteError(e.reason && e.reason.message || e.reason));
 function fadeSwap(fn) {
   const f = $('#fade');

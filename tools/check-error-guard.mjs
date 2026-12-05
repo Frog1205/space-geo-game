@@ -9,6 +9,11 @@ for (const [name, w, h, mobile] of [['PC', 1400, 860, false], ['iPhone13', 390, 
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });
+  // 良性报错（ResizeObserver 循环、跨域 Script error）不应弹提示、也不记录
+  await p.evaluate(() => { window.dispatchEvent(new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.' })); window.dispatchEvent(new ErrorEvent('error', { message: 'Script error.' })); window.dispatchEvent(new ErrorEvent('error', { message: 'ext', filename: 'chrome-extension://abc/x.js' })); });
+  await p.waitForTimeout(200);
+  ok((await p.evaluate(() => document.querySelectorAll('#toasts .toast').length === 0 || ![...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('小星迷路了')))), `${name} 良性报错不应弹提示`);
+  ok((await p.evaluate(() => window.__game.errors.length)) === 0, `${name} 良性报错不应记录`);
   await p.evaluate(() => { setTimeout(() => { throw new Error('inject-1'); }, 0); Promise.reject(new Error('inject-2')); setTimeout(() => { throw new Error('inject-3'); }, 50); });
   await p.waitForTimeout(500);
   const toasts = await p.evaluate(() => [...document.querySelectorAll('#toasts .toast')].filter(t => t.textContent.includes('小星迷路了')).length);
