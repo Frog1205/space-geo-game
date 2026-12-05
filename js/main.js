@@ -5,7 +5,6 @@ import { speak, stop as stopSpeech, setEnabled as setTtsEnabled, setRate as setT
 import { progress, levelRange, rankOf, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
 import { fadeMs } from './motion.js';
-import { initCraft } from './craft.js';
 import { createMoon } from './moon.js';
 import { createMars } from './mars.js';
 import { GalaxyScene } from './galaxy.js';
@@ -17,15 +16,11 @@ import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 
-import { initGuess } from './ui-guess.js';
-import { initPassport } from './ui-passport.js';
-import { initSearch } from './ui-search.js';
-import { initPostcard } from './ui-postcard.js';
 import { initDaily } from './ui-daily.js';
 import { initSettings } from './ui-settings.js';
+import { makeFlyToPlace } from './ui-fly.js';
 import { initOnboard } from './ui-onboard.js';
 import { initSource } from './ui-source.js';
-
 const $ = (s) => document.querySelector(s);
 const DETECTIVE_LV = 2;
 
@@ -558,7 +553,21 @@ function onEarthPick(item, at) {
 }
 
 // ---------- 界面模块（拆分到 ui-*.js）----------
-const guessUI = initGuess(ctx);
+// 非首屏模块：第一次点击触发按钮时才下载并初始化，然后重放这次点击（首页 JS 体积 -36KB）
+function lazyUI(triggers, load) {
+  let busy = false;
+  const els = triggers.map(sel => $(sel)).filter(Boolean);
+  const h = async (e) => {
+    e.stopImmediatePropagation(); e.preventDefault();
+    const btn = e.currentTarget; if (busy) return; busy = true;
+    try { await load(); } catch { toast('这个功能暂时打不开，请检查网络后再试'); busy = false; return; }
+    els.forEach(b => b.removeEventListener('click', h, true));
+    btn.click();
+  };
+  els.forEach(b => b.addEventListener('click', h, true));
+}
+let guessUI = { stop() {}, state: () => null, handlePick() {} };   // 猜地点模块加载前的空壳
+lazyUI(['#btn-guess'], async () => { guessUI = (await import('./ui-guess.js')).initGuess(ctx); });
 
 // ---------- 地理侦探 ----------
 let quest = null, streak = 0;
@@ -653,24 +662,24 @@ function handleQuestPick(item, at) {
   }
 }
 
-const { flyToPlace } = initPassport(ctx);
-ctx.flyToPlace = flyToPlace; initSearch(ctx);
-
-const postcardUI = initPostcard(ctx);
-
-// ---------- 地貌炼成 ----------
-const craft = initCraft({
-  progress, sfx,
-  onFly(item) {
+let passportUI = null;
+const loadPassport = async () => passportUI || (passportUI = (await import('./ui-passport.js')).initPassport(ctx));
+lazyUI(['#btn-passport'], loadPassport);
+const flyToPlace = ctx.flyToPlace = makeFlyToPlace(ctx);
+lazyUI(['#btn-search'], async () => (await import('./ui-search.js')).initSearch(ctx));
+lazyUI(['#btn-postcard'], async () => (await import('./ui-postcard.js')).initPostcard(ctx));
+const { goToSource } = initSource(ctx);
+let craft = null;
+lazyUI(['#btn-craft'], async () => {
+  craft = (await import('./craft.js')).initCraft({ progress, sfx, onFly(item) {
     if (mode !== 'earth') { toast('先进入地球，再飞到真实地点吧！'); return; }
     show($('#craft'), false);
     const entry = earth.items.get(item.id); if (!entry) return;
     if (quest) stopDetective();
     earth.flyTo(entry.item.lon, entry.item.lat, 1.7); sfx.whoosh();
     openCard(entry.item);
-  },
+  } });
 });
-const { goToSource } = initSource(ctx);
 $('#btn-craft').addEventListener('click', () => { sfx.open(); craft.open(); });
 
 // ---------- 每日挑战 ----------

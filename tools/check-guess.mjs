@@ -32,7 +32,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.evaluate(() => window.__game.enterEarth());
   await p.waitForFunction(() => window.__game.earth.controls?.enabled, null, { timeout: 120000 });
   ok(await p.evaluate(() => !document.querySelector('#btn-guess').classList.contains('hidden') && !!document.querySelector('#btn-guess').getAttribute('aria-label')), `${name} 地球里应有带 aria-label 的猜地点按钮`);
-  await p.evaluate(() => document.querySelector('#btn-guess').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('#btn-guess').click()); await p.waitForFunction(() => window.__game.guessState(), null, { timeout: 15000 }); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !document.querySelector('#guess').classList.contains('hidden') && document.querySelectorAll('#g-clues li').length === 1), `${name} 开始后应显示面板和第 1 条线索`);
   ok(await p.evaluate(() => window.__game.earth.markers.every(m => !m.obj.visible)), `${name} 猜地点时应隐藏地标小旗`);
   const xp0 = await p.evaluate(() => window.__game.progress.state.xp);

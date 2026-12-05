@@ -15,7 +15,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.evaluate(() => window.__game.progress.flag('onboarded', true));
   const modalOpen = () => p.evaluate(() => !document.querySelector('#search').classList.contains('hidden'));
   // 非地球场景：提示先进入地球
-  await p.evaluate(() => document.querySelector('#btn-search').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#btn-search').click()); await p.waitForTimeout(2500);
   ok(!(await modalOpen()), `${name} 枢纽里不应打开搜索`);
   ok((await p.textContent('#toasts')).includes('先进入地球'), `${name} 枢纽里应提示先进入地球`);
   ok(!!(await p.getAttribute('#btn-search', 'aria-label')), `${name} 搜索按钮应有 aria-label`);

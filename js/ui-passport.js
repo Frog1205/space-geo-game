@@ -65,24 +65,15 @@ export function initPassport(ctx) {
   }
   $('#btn-passport').addEventListener('click', () => { sfx.open(); renderPassport(); show($('#passport')); });
   $('#pp-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sfx.click(); ppTab = b.dataset.tab; renderPassport(); } });
-  // 飞到某个地点：已发现的直接打开卡片；未发现的只高亮并提示（不自动发现、不给 XP）。图鉴和搜索共用
-  function flyToPlace(entry) {
-    if (ctx.quest) stopDetective();
-    const big = entry.item.kind === 'continent' || entry.item.kind === 'ocean';
-    earth.flyTo(entry.item.lon, entry.item.lat, big ? 2.6 : 1.7);
-    sfx.whoosh();
-    if (progress.isFound(entry.item.id)) openCard(entry.item);
-    else { closeCard(); earth.select(entry.item.id); say(`<b>${entry.item.name}</b> 就在这里！点击它来收集印章吧。`); }
-  }
   $('#pp-grid').addEventListener('click', (e) => {
     const cell = e.target.closest('.stampcell[data-id]');
     if (!cell || ctx.mode !== 'earth') { if (cell && ctx.mode === 'hub') toast('先进入地球，再从图鉴飞过去吧！'); return; }
     const entry = earth.items.get(cell.dataset.id);
     if (!entry || (entry.item.hidden && !progress.isFound(entry.item.id))) return;
     show($('#passport'), false);
-    flyToPlace(entry);
+    ctx.flyToPlace(entry);
   });
 
 
-  return { flyToPlace, render: renderPassport };
+  return { render: renderPassport };
 }
