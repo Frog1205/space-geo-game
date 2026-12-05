@@ -1,23 +1,45 @@
 import * as THREE from 'three';
 import { HubScene } from './hub.js';
-import { EarthScene } from './earth.js';
-import { progress, levelRange, rankOf, BADGES, allItems } from './progress.js';
+import { EarthScene, lonLatToVec } from './earth.js';
+import { speak, stop as stopSpeech, setEnabled as setTtsEnabled, setRate as setTtsRate } from './tts.js';
+import { progress, levelRange, rankOf, allItems } from './progress.js';
+import { initChat } from './xiaoxing-chat.js';
+import { fadeMs } from './motion.js';
+import { createMoon } from './moon.js';
+import { createMars } from './mars.js';
+import { GalaxyScene } from './galaxy.js';
+import { GALAXY_TYPES } from '../data/galaxy.js';
+import { MOON_TYPES } from '../data/moon.js';
+import { MARS_TYPES, MARS_COMPARE, compareNote } from '../data/mars.js';
 import { sfx, unlockAudio, setSound } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
-import { LANDFORMS, LANDFORM_TYPES, LANDFORM_CATS } from '../data/landforms.js';
+import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 
+import { initDaily } from './ui-daily.js';
+import { initSettings } from './ui-settings.js';
+import { makeFlyToPlace } from './ui-fly.js';
+import { initOnboard } from './ui-onboard.js';
+import { initSource } from './ui-source.js';
 const $ = (s) => document.querySelector(s);
 const DETECTIVE_LV = 2;
 
 // ---------- 渲染器 ----------
 const canvas = $('#stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+// 上下文丢失（iOS 切后台、显存紧张时常见）：Three.js 会自动恢复；只有 4 秒内没恢复才显示兜底页
+let ctxLostTimer = 0;
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); clearTimeout(ctxLostTimer); ctxLostTimer = setTimeout(() => window.__bootFallback && window.__bootFallback('webgl', '图形上下文丢失'), 4000); });
+canvas.addEventListener('webglcontextrestored', () => clearTimeout(ctxLostTimer));
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const hub = new HubScene(renderer, { labelRoot: $('#hub-labels'), onSelect: selectBody });
-const earth = new EarthScene(renderer, { labelRoot: $('#earth-labels'), onPick: onEarthPick });
+const earth = new EarthScene(renderer, { labelRoot: $('#earth-labels'), onPick: onEarthPick, onNotice: (m) => toast(m) });
+const moon = createMoon(renderer, { labelRoot: $('#moon-labels'), onPick: (item, at) => openCard(item, at) });
+const mars = createMars(renderer, { labelRoot: $('#mars-labels'), onPick: (item, at) => openCard(item, at) });
+const galaxy = new GalaxyScene(renderer, { labelRoot: $('#galaxy-labels'), onPick: (item, at) => openCard(item, at) });
+const planets = { moon, mars, galaxy };
 let current = hub;
 let mode = 'title';
 
@@ -26,13 +48,32 @@ function resize() {
   renderer.setSize(w, h, false);
   hub.resize(w, h);
   earth.resize(w, h);
+  moon.resize(w, h);
+  mars.resize(w, h);
+  galaxy.resize(w, h);
   if (earth.built) earth.measure();
 }
 window.addEventListener('resize', resize);
 resize();
 
+// 自适应降质：连续 90 帧平均帧间隔 > 38ms（< 26FPS）就降一档像素比（2 → 1.5 → 1），降到底仍卡则关闭云层
+const quality = { ratio: Math.min(window.devicePixelRatio, 2), steps: 0, samples: [], last: 0 };
+function adaptQuality(now) {
+  const d = now - quality.last; quality.last = now;
+  if (d <= 0 || d > 250 || mode === 'title') { quality.samples.length = 0; return; }   // 切后台 / 标题页不计入
+  quality.samples.push(d);
+  if (quality.samples.length < 90) return;
+  const avg = quality.samples.reduce((a, c) => a + c, 0) / quality.samples.length;
+  quality.samples.length = 0;
+  if (avg <= 38) return;
+  if (quality.ratio > 1) {
+    quality.ratio = quality.ratio > 1.5 ? 1.5 : 1; quality.steps++;
+    renderer.setPixelRatio(quality.ratio); resize();
+  } else if (earth.clouds && earth.layers.clouds) { earth.setLayer('clouds', false); document.querySelector('#layers button[data-layer="clouds"]')?.classList.remove('on'); quality.steps++; }
+}
 const clock = new THREE.Timer();
-function loop() {
+function loop(now = performance.now()) {
+  adaptQuality(now);
   clock.update();
   const dt = Math.min(0.12, clock.getDelta());
   current.update(dt);
@@ -51,11 +92,26 @@ function toast(msg, cls = '') {
   setTimeout(() => el.remove(), 2700);
 }
 const show = (el, on = true) => el.classList.toggle('hidden', !on);
+// 全局错误兜底：每个会话最多提示一次，最近 5 条错误留给调试（window.__game.errors）
+const errorLog = []; let errorToasted = false;
+function noteError(msg) {
+  errorLog.push(String(msg).slice(0, 300)); if (errorLog.length > 5) errorLog.shift();
+  if (!errorToasted) { errorToasted = true; toast('小星迷路了，刷新试试', 'warn'); }
+}
+// 浏览器自身的良性报错（ResizeObserver 循环）和跨域脚本（浏览器插件等）的 "Script error." 不是游戏故障，不提示
+const BENIGN_ERR = /ResizeObserver loop|^Script error\.?$/;
+window.addEventListener('error', (e) => {
+  const msg = String(e.message || e.error || '');
+  if (BENIGN_ERR.test(msg) || (e.filename && !e.filename.startsWith(location.origin))) return;
+  noteError(msg);
+});
+window.addEventListener('unhandledrejection', (e) => noteError(e.reason && e.reason.message || e.reason));
 function fadeSwap(fn) {
   const f = $('#fade');
   f.classList.add('on');
-  setTimeout(() => { fn(); requestAnimationFrame(() => f.classList.remove('on')); }, 380);
+  setTimeout(() => { fn(); requestAnimationFrame(() => f.classList.remove('on')); }, fadeMs(380));
 }
+const esc2 = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const contName = (k) => CONTINENTS[k]?.name || '';
 
 // ---------- HUD ----------
@@ -108,13 +164,27 @@ progress.onChange((e) => {
     hub.refresh();
     updateDetectiveBtn();
   }
+  if (e.type === 'route') {
+    sfx.badge();
+    celebrate(e.route.icon, `完成路线：${e.route.name}`, `你走完了这条路线的 ${e.route.stops.length} 个地点！<br><b>+${XP.route} XP</b>`);
+  }
   if (e.type === 'badge') {
     sfx.badge();
     celebrate(e.badge.icon, `获得徽章：${e.badge.name}`, `${e.badge.desc}<br><b>+${XP.badge} XP</b>`);
   }
-  if (e.type === 'discover') earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id));
-  if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); updateDetectiveBtn(); }
+  if (e.type === 'discover') { earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id)); for (const pl of Object.values(planets)) { const it = pl.built && pl.items?.get(e.id); if (it) pl.refreshLabel(it); } }
+  if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); moon.built && moon.refreshAllLabels(); mars.built && mars.refreshAllLabels(); galaxy.built && galaxy.refreshAllLabels(); updateDetectiveBtn(); }
 });
+
+// ---------- 新手引导（3 步，可跳过）----------
+// ---------- 界面模块共用上下文（拆分到 ui-*.js）----------
+const ctx = {
+  canvas,
+  $, show, toast, say, esc2, contName, hub, earth, planets, openCard, closeCard, stopDetective, fadeSwap, enterHub,
+  enterScene: (k) => ({ earth: enterEarth, moon: enterMoon, mars: enterMars, galaxy: enterGalaxy })[k](),
+  get mode() { return mode; }, get quest() { return quest; }, get cardItem() { return cardItem; }, get QUESTS() { return QUESTS; },
+};
+const onboard = initOnboard(ctx);
 
 // ---------- 向导小星 ----------
 let bubbleTimer = 0;
@@ -130,31 +200,88 @@ const EARTH_TIPS = [
   '左侧工具栏可以切换图层，试试 🎨 换成"自然风貌"！',
   `升到 Lv${DETECTIVE_LV} 解锁 🕵️ 地理侦探，Lv4 解锁月球！`,
 ];
-let tipIdx = 0;
+let tipIdx = 0, hintTurn = true, lastHint = '';
+// 下一站推荐：相机朝向附近、还没发现的地点（大洲 / 大洋 / 地貌 / 城市；隐藏发现不推荐）。不新增存档字段
+function nearestUnfound(exclude = '') {
+  const cam = earth.camera.position.clone().normalize();
+  let best = null, bd = Infinity;
+  for (const i of allItems()) {
+    if (i.hidden || progress.isFound(i.id) || i.id === exclude) continue;
+    const d = lonLatToVec(i.lon, i.lat).normalize().angleTo(cam);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best || (exclude ? nearestUnfound('') : null);
+}
+function sayNextStop() {
+  const it = nearestUnfound(lastHint);
+  if (!it) { say('🎉 地球上的地点你都发现啦！去 📔 图鉴看看主题路线，或者做做 📅 每日挑战吧。', 9000); return; }
+  lastHint = it.id;
+  say(`💡 离你不远还有 <button type="button" class="hint-go" data-id="${it.id}">${esc2(it.name)}</button> 没发现，去看看？`, 12000);
+}
+$('#guide-bubble').addEventListener('click', (e) => {
+  const b = e.target.closest('.hint-go'); if (!b || mode !== 'earth') return;
+  const entry = earth.items.get(b.dataset.id); if (entry) { sfx.click(); flyToPlace(entry); }
+});
 $('#guide-bot').addEventListener('click', () => {
   sfx.click();
   if (tipIdx < EARTH_TIPS.length) { say(EARTH_TIPS[tipIdx++]); return; }
+  if (mode === 'earth' && (hintTurn = !hintTurn) === false) { sayNextStop(); return; }   // 下一站推荐和小知识轮流出现
   const pool = [...LANDFORMS.map(l => l.short), ...Object.values(CONTINENTS).map(c => c.short), ...Object.values(OCEANS).filter(o => !o.hidden).map(o => o.short)];
   say('💡 你知道吗？' + pool[Math.floor(Math.random() * pool.length)], 9000);
 });
 
+const chat = initChat({ progress, onOpen: () => { sfx.click(); closeCard(); onboard.event('chat'); }, onSource: (ent) => goToSource(ent) });
+$('#guide-chat').addEventListener('click', () => chat.toggle());
+
 // ---------- 开始 ----------
-$('#btn-start').addEventListener('click', () => {
-  unlockAudio();
-  setSound(progress.setting('sound'));
-  sfx.open();
+// 首次启动选择年龄档：没有存档、没选过、没做过新手引导才问；自动化浏览器（navigator.webdriver）默认跳过，测试可加 ?agepick=1 强制显示
+const needAgePick = () => (new URLSearchParams(location.search).has('agepick') || !navigator.webdriver)
+  && !progress.setting('age') && !progress.flag('onboarded') && !progress.flag('ageAsked');
+function beginGame() {
   show($('#title'), false);
   show($('#hud'));
   enterHub(true);
+}
+function renderTitleSave() {
+  const n = Object.keys(progress.state.found || {}).length, has = progress.state.xp > 0 || n > 0;
+  $('#btn-start').textContent = has ? '🚀 继续探险' : '🚀 开始探索';
+  const t = $('#title-save'); t.classList.toggle('hidden', !has);
+  if (has) t.textContent = `Lv.${progress.level} ${rankOf(progress.level).title} · 已发现 ${n} 处`;
+}
+renderTitleSave();
+$('#btn-about').addEventListener('click', () => { sfx.click(); settings.showHelpTab('about'); show($('#help')); });
+$('#btn-start').addEventListener('click', () => {
+  unlockAudio();
+  setSound(progress.setting('sound'));
+  setTtsEnabled(ttsOn()); setTtsRate(progress.setting('ttsRate'));
+  sfx.open();
+  if (needAgePick()) { show($('#age-pick')); return; }
+  beginGame();
 });
+function pickAge(v) {   // v: kid / adult / senior（"先跳过"按大朋友处理，但记下已经问过）
+  progress.setting('age', v);
+  progress.setting('depth', v === 'kid' ? 'short' : 'detail');   // 与设置面板里的联动一致
+  if (v === 'senior' && !progress.setting('ttsRate')) { progress.setting('ttsRate', 'slow'); setTtsRate('slow'); }   // 长辈档默认慢速朗读，之后用户改动优先
+  progress.flag('ageAsked', true);
+  applyAge(); renderSettings();
+  show($('#age-pick'), false);
+  sfx.click();
+  beginGame();
+}
+document.querySelectorAll('#age-pick [data-age]').forEach(b => b.addEventListener('click', () => pickAge(b.dataset.age)));
+$('#age-skip').addEventListener('click', () => pickAge('adult'));
 
 function enterHub(first) {
   mode = 'hub';
   current = hub;
   earth.exit();
+  moon.exit();
+  mars.exit();
+  galaxy.exit();
   hub.enter();
+  show($('#onboard'), false);
   show($('#btn-home'), false);
-  show($('#btn-detective'), false);
+  show($('#btn-detective'), false); show($('#btn-guess'), false); guessUI.stop();
   show($('#layers'), false);
   show($('#hub-tip'));
   show($('#guide'));
@@ -169,10 +296,26 @@ function selectBody(b) {
   if (!b.ready) { sfx.click(); toast(`🚧 ${b.name}模块正在建设中，敬请期待！`); return; }
   sfx.whoosh();
   show($('#hub-tip'), false);
-  hub.zoomTo(b, () => fadeSwap(enterEarth));
+  hub.zoomTo(b, () => fadeSwap(b.id === 'moon' ? enterMoon : b.id === 'mars' ? enterMars : b.id === 'galaxy' ? enterGalaxy : enterEarth));
 }
 
+function enterPlanet(kind, tip) {
+  mode = kind;
+  hub.exit();
+  planets[kind].enter();
+  current = planets[kind];
+  show($('#loading'), false);
+  show($('#btn-home'));
+  show($('#btn-detective'), false); show($('#btn-guess'), false); guessUI.stop();
+  show($('#layers'), false);
+  say(tip, 8000);
+}
+const enterMoon = () => enterPlanet('moon', '这里是月球！点一点地标，看看人类和探测器去过的地方 🌙');
+const enterGalaxy = () => enterPlanet('galaxy', '这里是银河系！我们的太阳系只是其中一个小亮点，点一点看看 🌌');
+const enterMars = () => enterPlanet('mars', '这里是火星！点一点地标，认识太阳系最高的火山和最长的峡谷 🔴');
+
 function enterEarth() {
+  loadStoryData();
   const doEnter = () => {
     mode = 'earth';
     hub.exit();
@@ -180,11 +323,12 @@ function enterEarth() {
     current = earth;
     show($('#loading'), false);
     show($('#btn-home'));
-    show($('#btn-detective'));
+    show($('#btn-detective')); show($('#btn-guess'));
     show($('#layers'));
     updateDetectiveBtn();
+    onboard.start();
     if (!progress.flag('tipsSeen')) { tipIdx = 1; say(EARTH_TIPS[0] + '<br>点我可以看更多提示 👆', 10000); progress.flag('tipsSeen', true); }
-    else say('继续你的地球探险吧！点我可以听小知识 💡', 6000);
+    else { tipIdx = EARTH_TIPS.length; say('继续你的地球探险吧！点我可以听小知识 💡', 6000); }   // 老玩家不再重复看基础提示
   };
   if (!earth.built) {
     show($('#loading'));
@@ -202,16 +346,22 @@ document.querySelectorAll('#layers button').forEach((btn) => {
       const v = earth.layers.style === 'continent' ? 'natural' : 'continent';
       show($('#loading'));
       setTimeout(() => {
-        earth.setLayer('style', v);
-        show($('#loading'), false);
-        $('#style-name').textContent = v === 'continent' ? '大洲' : '自然';
-        toast(v === 'continent' ? '🗺️ 大洲着色模式' : '🌿 自然风貌模式');
+        // 贴图完成后才隐藏加载层并提示；失败时保持原风格
+        Promise.resolve(earth.setLayer('style', v)).then(() => {
+          $('#style-name').textContent = v === 'continent' ? '大洲' : '自然';
+          toast(v === 'continent' ? '🗺️ 大洲着色模式' : '🌿 自然风貌模式');
+        }, () => toast('🗺️ 大洲地图还在加载，请稍候再试')).finally(() => show($('#loading'), false));
       }, 30);
       return;
     }
     const v = !earth.layers[k];
     btn.classList.toggle('on', v);
-    if (k === 'oceans') { show($('#loading')); setTimeout(() => { earth.setLayer(k, v); show($('#loading'), false); }, 30); }
+    if (k === 'oceans') {
+      show($('#loading'));
+      setTimeout(() => {
+        Promise.resolve(earth.setLayer(k, v)).catch(() => { btn.classList.toggle('on', !v); toast('🗺️ 大洲地图还在加载，请稍候再试'); }).finally(() => show($('#loading'), false));
+      }, 30);
+    }
     else earth.setLayer(k, v);
   });
 });
@@ -231,7 +381,56 @@ function countIn(cont) {
   return [all.filter(i => progress.isFound(i.id)).length, all.length];
 }
 
+let QUESTS = [], MASCOTS = [], storyLoading = false;
+// 任务与吉祥物数据（约 190KB）改为首次进入地球时才加载，标题页不再下载
+function loadStoryData() {
+  if (storyLoading) return; storyLoading = true;
+  fetch('data/quests.json').then(r => r.json()).then(d => { QUESTS = d.quests || []; }).catch(() => { storyLoading = false; });
+  fetch('data/mascots.json').then(r => r.json()).then(d => { MASCOTS = d.mascots || []; }).catch(() => {});
+}
+const mascotOf = (cityId) => MASCOTS.find(m => m.city === cityId);
+const questOf = (cityId) => QUESTS.find(q => q.city === cityId);
+function mascotButton(item) {
+  const m = mascotOf(item.id); if (!m) return '';
+  return `<div class="box mascot-box"><h4>${m.emoji} 城市吉祥物：${m.name}<small>（虚构剧情 · 虚构角色）</small></h4><p>${m.personality}。口头禅：「${m.catchphrase}」</p><button class="btn btn-small" data-mascot-chat="${item.id}">💬 和${m.name}聊聊</button></div>`;
+}
+function questButton(item) {
+  const q = questOf(item.id); if (!q) return '';
+  const st = progress.questState(item.id);
+  if (st.done) return `<div class="box quest-box"><h4>🗺️ 城市任务《${q.title}》<small>（虚构剧情）</small></h4><p>✅ 已完成</p></div>`;
+  if (st.step) return `<div class="box quest-box"><h4>🗺️ 城市任务《${q.title}》<small>（虚构剧情）</small></h4><p>进行中 ${st.step}/3 <button class="btn btn-small" data-quest-show="${item.id}">查看线索</button></p></div>`;
+  return `<div class="box quest-box"><h4>🗺️ 城市任务《${q.title}》<small>（虚构剧情）</small></h4><p>三步寻宝：${q.steps.map(s => s.atName).join(' → ')}</p><button class="btn btn-small" data-quest-start="${item.id}">开始任务</button></div>`;
+}
+function showQline(cityId, reward = 0) {
+  const q = questOf(cityId); if (!q) return;
+  const st = progress.questState(cityId), step = q.steps[st.step - 1];
+  $('#ql-title').textContent = q.title;
+  $('#ql-prog').textContent = st.done ? `任务完成 3/3 ✅${reward ? `  +${reward} XP` : ''}` : `第 ${st.step} / 3 步 · ${step.atName}`;
+  $('#ql-fact').innerHTML = `📚 <b>真实知识</b>：${esc2(step.factLine)}`;
+  $('#ql-clue').innerHTML = st.done ? `📖 ${esc2(q.ending)}` : `📖 ${esc2(step.clue)}`;
+  $('#ql-go').dataset.target = st.done ? '' : step.next || '';
+  show($('#ql-go'), !st.done && !!step.next);
+  $('#ql-go').textContent = st.done ? '' : `📍 飞去「${q.steps[st.step]?.atName || ''}」`;
+  show($('#qline'));
+}
+function flyToItem(id) {
+  const entry = earth.items.get(id); if (!entry) return;
+  if (quest) stopDetective();
+  earth.flyTo(entry.item.lon, entry.item.lat, 1.7); sfx.whoosh();
+  setTimeout(() => { if (mode === 'earth') openCard(entry.item); }, 900);   // 900ms 内可能已返回枢纽或进了别的星球
+}
+$('#ql-go').addEventListener('click', () => { const t = $('#ql-go').dataset.target; if (t) { sfx.click(); flyToItem(t); } });
+$('#ql-close').addEventListener('click', () => { sfx.click(); show($('#qline'), false); });
+$('#card-body').addEventListener('click', (e) => {
+  const mc = e.target.closest('[data-mascot-chat]');
+  if (mc) { const m = mascotOf(mc.dataset.mascotChat); if (m) { sfx.click(); chat.openMascot({ city: m.city, name: m.name, emoji: m.emoji, cityName: m.cityName, catchphrase: m.catchphrase }); } return; }
+  const st = e.target.closest('[data-quest-start]'), sh = e.target.closest('[data-quest-show]');
+  if (st) { sfx.discover(); progress.questStart(st.dataset.questStart); showQline(st.dataset.questStart); if (cardItem) openCard(cardItem); }
+  else if (sh) { sfx.click(); showQline(sh.dataset.questShow); }
+});
+const fmtMoon = (lat, lon) => `${lat >= 0 ? '北纬' : '南纬'}${Math.abs(lat).toFixed(1)}°、${lon >= 0 ? '东经' : '西经'}${Math.abs(lon).toFixed(1)}°`;
 function openCard(item, at = {}) {
+  stopSpeech(); $('#card-speak').classList.remove('playing');
   cardItem = item;
   const card = $('#card');
   let icon, chip, title, en = '', body = '', kind = item.kind, chipColor = '#6c5ce7';
@@ -255,7 +454,22 @@ function openCard(item, at = {}) {
     body = `<div class="stat">👥 人口约 ${item.pop} 万（都市区估算）</div>
       <div class="box geo"><h4>🧭 地理小知识</h4><p>${item.geo}</p></div>
       <div class="box story"><h4>📖 城市小故事<small>（虚构剧情）</small></h4><p>${item.story}</p></div>
+      ${mascotButton(item)}
+      ${questButton(item)}
       <div class="mini-quest">📍 ${fmtLL(item.lat, item.lon)}</div>`;
+  } else if (kind === 'moon') {
+    const t = MOON_TYPES[item.type];
+    icon = t.icon; chip = '月球 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#6c5ce7';
+    body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${deepBlock(item.detail)}<div class="mini-quest">📍 月面坐标 ${fmtMoon(item.lat, item.lon)}</div>`;
+  } else if (kind === 'galaxy') {
+    const t = GALAXY_TYPES[item.type];
+    icon = t.icon; chip = '银河系 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#5b4bc4';
+    body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${deepBlock(item.detail)}<div class="mini-quest">🧭 位置为示意图，不按真实比例</div>`;
+  } else if (kind === 'mars') {
+    const t = MARS_TYPES[item.type], cmp = MARS_COMPARE[item.id];
+    icon = t.icon; chip = '火星 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#d9572b';
+    const box = cmp ? `<div class="box compare"><h4>🆚 和地球比一比：${cmp.title}</h4><div class="cmp"><div><b>${cmp.a.label}</b><span>${cmp.a.value}</span></div><div class="vs">VS</div><div><b>${cmp.b.label}</b><span>${cmp.b.value}</span></div></div><p>${compareNote(cmp)}</p><small>数据来自星图知识库（待专家审核）</small></div>` : '';
+    body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${box}${deepBlock(item.detail)}<div class="mini-quest">📍 火星面坐标 ${fmtMoon(item.lat, item.lon)}</div>`;
   } else {
     icon = '💧'; chip = '湖泊'; title = '内陆湖泊';
     body = '<p class="lead">这里是一片内陆湖泊。试试点击附近的 💧 标志，认识世界著名的大湖！</p>';
@@ -268,7 +482,7 @@ function openCard(item, at = {}) {
   $('#card-body').innerHTML = body;
   $('#card-body').scrollTop = 0;
   card.scrollTop = 0;
-  show($('#card-fly'), kind !== 'lake');
+  show($('#card-fly'), kind !== 'lake' && kind !== 'galaxy');
 
   // 发现奖励
   const stamp = $('#card-stamp');
@@ -287,28 +501,73 @@ function openCard(item, at = {}) {
     det.addEventListener('toggle', () => { if (det.open) deepTimer = setTimeout(reward, 2500); });
     if (det.open) deepTimer = setTimeout(reward, 6000);
   }
+  if (item.kind === 'continent') onboard.event('continent');
+  const arr = progress.questArrive(QUESTS, item.id);
+  if (arr) { showQline(arr.cityId, arr.gained); if (arr.done) { sfx.discover(); toast('🎉 城市任务完成！'); } }
   card.classList.remove('hidden');
+  $('#card-ask').classList.toggle('hidden', !askQuestion(item));
   card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-  earth.select(item.id);
+  (planets[kind] || earth).select(item.id);
 }
 function closeCard() {
+  stopSpeech();
+  $('#card-speak').classList.remove('playing');
   show($('#card'), false);
   cardItem = null;
   clearTimeout(deepTimer);
-  earth.select(null);
+  earth.select(null); moon.select(null); mars.select(null); galaxy.select(null);
 }
+$('#card-speak').addEventListener('click', (e) => {
+  const b = e.currentTarget, playing = b.classList.contains('playing');
+  if (playing) { stopSpeech(); b.classList.remove('playing'); return; }
+  b.classList.add('playing');
+  speak(`${$('#card-title').textContent}。${$('#card-body').innerText}`, { onend: () => b.classList.remove('playing') });
+});
+// 卡片上的"问小星"：按地点类型生成一个知识库里一定有答案的问题
+function askQuestion(item) {
+  if (!item || !item.name || item.id === 'lake') return '';
+  const k = item.kind;
+  if (k === 'city') return `${item.name}在哪个大洲？`;
+  if (k === 'continent') return `${item.name}有什么特点？`;
+  if (k === 'ocean') return `${item.name}有多大？`;
+  if (k === 'landform') return `${item.name}有什么特点？`;
+  if (k === 'moon' || k === 'mars' || k === 'galaxy') return `${item.name}是什么？`;
+  return '';
+}
+$('#card-ask').addEventListener('click', () => {
+  const q = askQuestion(cardItem); if (!q) return;
+  sfx.click(); closeCard(); chat.ask(q);
+});
 $('#card-close').addEventListener('click', () => { sfx.click(); closeCard(); });
 $('#card-fly').addEventListener('click', () => {
   if (!cardItem) return;
   sfx.whoosh();
   const d = cardItem.kind === 'continent' || cardItem.kind === 'ocean' ? 2.6 : 1.6;
-  earth.flyTo(cardItem.lon, cardItem.lat, d);
+  (planets[cardItem.kind] || earth).flyTo(cardItem.lon, cardItem.lat, d);
 });
 
 function onEarthPick(item, at) {
+  if (guessUI.state()) return guessUI.handlePick(at);
   if (quest) return handleQuestPick(item, at);
   openCard(item, at);
 }
+
+// ---------- 界面模块（拆分到 ui-*.js）----------
+// 非首屏模块：第一次点击触发按钮时才下载并初始化，然后重放这次点击（首页 JS 体积 -36KB）
+function lazyUI(triggers, load) {
+  let busy = false;
+  const els = triggers.map(sel => $(sel)).filter(Boolean);
+  const h = async (e) => {
+    e.stopImmediatePropagation(); e.preventDefault();
+    const btn = e.currentTarget; if (busy) return; busy = true;
+    try { await load(); } catch { toast('这个功能暂时打不开，请检查网络后再试'); busy = false; return; }
+    els.forEach(b => b.removeEventListener('click', h, true));
+    btn.click();
+  };
+  els.forEach(b => b.addEventListener('click', h, true));
+}
+let guessUI = { stop() {}, state: () => null, handlePick() {} };   // 猜地点模块加载前的空壳
+lazyUI(['#btn-guess'], async () => { guessUI = (await import('./ui-guess.js')).initGuess(ctx); });
 
 // ---------- 地理侦探 ----------
 let quest = null, streak = 0;
@@ -372,6 +631,8 @@ function handleQuestPick(item, at) {
   const ok = item.id === t.id || (t.kind === 'continent' && item.cont === t.key);
   if (ok) {
     quest.solved = true;
+    if (quest.tries === 0 && !quest.hint) progress.mastered(t.id);
+    progress.answered(t.id, quest.tries === 0);
     streak++;
     const amount = quest.hint ? XP.detectiveHint : XP.detective;
     sfx.discover();
@@ -385,6 +646,7 @@ function handleQuestPick(item, at) {
     earth.flyTo(t.lon, t.lat, t.kind === 'continent' || t.kind === 'ocean' ? 2.6 : 1.8);
     openCard(earth.items.get(t.id)?.item || t);
   } else {
+    if (quest.tries === 0) { progress.miss(t.id, t.name); progress.answered(t.id, false); }
     quest.tries++;
     sfx.wrong();
     const q = $('#quest'); q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake');
@@ -400,89 +662,89 @@ function handleQuestPick(item, at) {
   }
 }
 
-// ---------- 图鉴 ----------
-let ppTab = 'overview';
-function stampCell(item) {
-  const yes = progress.isFound(item.id);
-  const name = item.hidden && !yes ? '？？？' : item.name;
-  return `<div class="stampcell ${yes ? 'yes' : 'no'}" data-id="${item.id}"><span class="e">${item.hidden && !yes ? '❔' : item.icon}</span><span class="n">${name}</span>${item.sub ? `<span class="d">${item.sub}</span>` : ''}</div>`;
-}
-function renderPassport() {
-  const items = allItems();
-  const f = (k) => items.filter(i => i.kind === k);
-  const cnt = (arr) => `${arr.filter(i => progress.isFound(i.id)).length}/${arr.length}`;
-  $('#pp-summary').innerHTML = [
-    `🌍 大洲 ${cnt(f('continent'))}`, `🌊 大洋 ${cnt(f('ocean').filter(o => !o.hidden))}`,
-    `⛰️ 地貌 ${cnt(f('landform'))}`, `🏙️ 城市 ${cnt(f('city'))}`,
-    `🏅 徽章 ${Object.keys(progress.state.badges).length}/${BADGES.length}`,
-    `🕵️ 侦探最高连对 ${progress.flag('detectiveBest') || 0}`,
-  ].map(s => `<span class="pill">${s}</span>`).join('');
-  const tabs = [['overview', '🏅 徽章'], ['world', '🌍 洲与洋'], ['land', '⛰️ 地貌'], ['city', '🏙️ 城市']];
-  $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" class="${ppTab === k ? 'on' : ''}">${n}</button>`).join('');
-  let html = '';
-  if (ppTab === 'overview') {
-    html = BADGES.map(b => {
-      const yes = !!progress.state.badges[b.id];
-      return `<div class="stampcell badge ${yes ? 'yes' : 'no'}"><span class="e">${b.icon}</span><span class="n">${b.name}</span><span class="d">${b.desc}</span></div>`;
-    }).join('');
-  } else if (ppTab === 'world') {
-    html = '<div class="pp-section">七大洲</div>' + f('continent').map(stampCell).join('') +
-      '<div class="pp-section">四大洋（+1 个隐藏发现）</div>' + f('ocean').map(stampCell).join('');
-  } else if (ppTab === 'land') {
-    for (const [cat, label] of Object.entries(LANDFORM_CATS)) {
-      const arr = f('landform').filter(l => LANDFORM_TYPES[l.type].cat === cat).map(l => ({ ...l, sub: contName(l.cont) }));
-      html += `<div class="pp-section">${label} · ${cnt(arr)}</div>` + arr.map(stampCell).join('');
-    }
-  } else {
-    for (const k of ['AS', 'EU', 'AF', 'NA', 'SA', 'OC']) {
-      const arr = f('city').filter(c => c.cont === k).sort((a, b) => b.pop - a.pop).map(c => ({ ...c, icon: c.m, sub: `约${c.pop}万` }));
-      html += `<div class="pp-section">${contName(k)} · ${cnt(arr)}</div>` + arr.map(stampCell).join('');
-    }
-  }
-  $('#pp-grid').innerHTML = html;
-}
-$('#btn-passport').addEventListener('click', () => { sfx.open(); renderPassport(); show($('#passport')); });
-$('#pp-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sfx.click(); ppTab = b.dataset.tab; renderPassport(); } });
-$('#pp-grid').addEventListener('click', (e) => {
-  const cell = e.target.closest('.stampcell[data-id]');
-  if (!cell || mode !== 'earth') { if (cell && mode === 'hub') toast('先进入地球，再从图鉴飞过去吧！'); return; }
-  const entry = earth.items.get(cell.dataset.id);
-  if (!entry || (entry.item.hidden && !progress.isFound(entry.item.id))) return;
-  show($('#passport'), false);
-  if (quest) stopDetective();
-  const big = entry.item.kind === 'continent' || entry.item.kind === 'ocean';
-  earth.flyTo(entry.item.lon, entry.item.lat, big ? 2.6 : 1.7);
-  sfx.whoosh();
-  if (progress.isFound(entry.item.id)) openCard(entry.item);
-  else { closeCard(); earth.select(entry.item.id); say(`<b>${entry.item.name}</b> 就在这里！点击它来收集印章吧。`); }
+let passportUI = null;
+const loadPassport = async () => passportUI || (passportUI = (await import('./ui-passport.js')).initPassport(ctx));
+lazyUI(['#btn-passport'], loadPassport);
+const flyToPlace = ctx.flyToPlace = makeFlyToPlace(ctx);
+lazyUI(['#btn-search'], async () => (await import('./ui-search.js')).initSearch(ctx));
+lazyUI(['#btn-postcard'], async () => (await import('./ui-postcard.js')).initPostcard(ctx));
+const { goToSource } = initSource(ctx);
+let craft = null;
+lazyUI(['#btn-craft'], async () => {
+  craft = (await import('./craft.js')).initCraft({ progress, sfx, onFly(item) {
+    if (mode !== 'earth') { toast('先进入地球，再飞到真实地点吧！'); return; }
+    show($('#craft'), false);
+    const entry = earth.items.get(item.id); if (!entry) return;
+    if (quest) stopDetective();
+    earth.flyTo(entry.item.lon, entry.item.lat, 1.7); sfx.whoosh();
+    openCard(entry.item);
+  } });
 });
+$('#btn-craft').addEventListener('click', () => { sfx.open(); craft.open(); });
+
+// ---------- 每日挑战 ----------
+const daily = initDaily(ctx);
 
 // ---------- 设置 ----------
-function renderSettings() {
-  document.querySelectorAll('#set-depth button').forEach(b => b.classList.toggle('on', b.dataset.v === progress.setting('depth')));
-  document.querySelectorAll('#set-sound button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === progress.setting('sound')));
-}
-$('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); show($('#settings')); });
-$('#set-depth').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { progress.setting('depth', b.dataset.v); renderSettings(); sfx.click(); if (cardItem) openCard(cardItem); } });
-$('#set-sound').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const on = b.dataset.v === 'on'; progress.setting('sound', on); setSound(on); renderSettings(); sfx.click(); } });
-let resetArmed = 0;
-$('#set-reset').addEventListener('click', () => {
-  const b = $('#set-reset');
-  if (!resetArmed) {
-    b.textContent = '再点一次确认（经验、图鉴、徽章将清空）';
-    resetArmed = setTimeout(() => { resetArmed = 0; b.textContent = '重置全部进度'; }, 4000);
-    return;
-  }
-  clearTimeout(resetArmed); resetArmed = 0;
-  b.textContent = '重置全部进度';
-  progress.reset(); renderSettings(); toast('进度已重置');
-});
+ctx.updateDailyBadge = daily.updateBadge;
+const settings = initSettings(ctx);
+const { applyAge, applyContrast, ttsOn, render: renderSettings } = settings;
 document.querySelectorAll('.modal [data-close]').forEach(b => {
   if (b.closest('#celebrate')) return;
   b.addEventListener('click', () => { sfx.click(); show(b.closest('.modal'), false); });
 });
-document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'celebrate') show(m, false); }));
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate)').forEach(m => show(m, false)); closeCard(); } });
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'celebrate' && m.id !== 'age-pick') show(m, false); }));
+// 弹窗无障碍：role/aria-modal；打开时焦点进入弹窗，关闭后还给原来的元素
+document.querySelectorAll('.modal').forEach(m => {
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  let prev = null;
+  new MutationObserver(() => {
+    if (!m.classList.contains('hidden')) {
+      prev = document.activeElement;
+      const t = m.querySelector('[data-close], .card-close, button, input');
+      if (t) t.focus({ preventScroll: true });
+    } else if (prev) { try { prev.focus({ preventScroll: true }); } catch {} prev = null; }
+  }).observe(m, { attributes: true, attributeFilter: ['class'] });
+});
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate):not(#age-pick)').forEach(m => show(m, false)); closeCard(); chat.close(); guessUI.stop(); } });
+
+// ---------- 键盘操作 ----------
+// 画布说明；方向键旋转、+/- 缩放；标签可用 Tab 聚焦、Enter / 空格打开（不可见的标签浏览器本身不会聚焦）
+canvas.setAttribute('tabindex', '0');
+canvas.setAttribute('role', 'application');
+canvas.setAttribute('aria-label', '星球画面。方向键旋转，加号和减号缩放，Tab 键依次选择地点标签，回车键打开介绍。');
+function enhanceLabel(el) {
+  if (!el || el.nodeType !== 1 || el.dataset.kbd) return;
+  el.dataset.kbd = '1'; el.tabIndex = 0; el.setAttribute('role', 'button');
+  el.addEventListener('focus', () => el.setAttribute('aria-label', el.textContent.trim()));
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); el.click(); } });
+}
+document.querySelectorAll('.label-root').forEach(root => {
+  root.childNodes.forEach(enhanceLabel);
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(enhanceLabel))).observe(root, { childList: true });
+});
+const KEY_STEP = 0.12;
+window.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || mode === 'title') return;
+  const t = e.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || t.closest?.('.modal, #chat'))) return;
+  if (document.querySelector('.modal:not(.hidden), #chat:not(.hidden)')) return;
+  if (t && t !== canvas && t !== document.body && /^(BUTTON|A)$/.test(t.tagName) && (e.key === ' ' || e.key === 'Enter')) return;   // 让按钮自己处理
+  const c = current && current.controls; if (!c || !c.enabled) return;
+  const rate = Math.min(1, 0.35 + (c.object.position.length() - 1) * 0.3);   // 越近转得越慢
+  let used = true;
+  switch (e.key) {
+    case 'ArrowLeft': c.rotateLeft(-KEY_STEP * rate); break;
+    case 'ArrowRight': c.rotateLeft(KEY_STEP * rate); break;
+    case 'ArrowUp': c.rotateUp(KEY_STEP * rate); break;
+    case 'ArrowDown': c.rotateUp(-KEY_STEP * rate); break;
+    case '+': case '=': c.dollyIn(1 / 1.2); break;   // OrbitControls：_scale 乘以该值 = 距离变化倍数
+    case '-': case '_': c.dollyOut(1 / 1.2); break;
+    default: used = false;
+  }
+  if (!used) return;
+  e.preventDefault(); c.autoRotate = false; current.idleTimer = 0; current.fly = null;
+});
 
 // 调试/测试入口
-window.__game = { progress, earth, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]) };
+window.__game = { errors: errorLog, guessState: () => guessUI.state(), startOnboarding: () => onboard.start(), quality, progress, earth, moon, mars, galaxy, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };

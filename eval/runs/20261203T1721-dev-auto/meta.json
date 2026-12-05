@@ -1,0 +1,13 @@
+{
+ "set": "dev",
+ "provider": null,
+ "k": 2,
+ "items": 30,
+ "url": "http://localhost:8820/api/xiaoxing/chat",
+ "startedAt": "2026-12-03T17:21:28.948Z",
+ "commit": "4bbecf5",
+ "promptHash": "d008d3c617e7",
+ "kbVersion": "2026-12-02",
+ "finishedAt": "2026-12-03T17:21:29.071Z",
+ "failed": 0
+}

@@ -1,0 +1,14 @@
+{
+  "name": "xingtu-game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node eval/check-contamination.mjs && node tests/guard.mjs && node tools/eval-retrieval.mjs && node tests/smoke.mjs",
+    "test:smoke": "node tests/smoke.mjs",
+    "eval:contamination": "node eval/check-contamination.mjs"
+  },
+  "devDependencies": {
+    "hanzi": "^4.1.2",
+    "playwright": "^1.57.0"
+  }
+}

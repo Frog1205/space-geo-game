@@ -1,0 +1,1373 @@
+{
+ "version": 1,
+ "generated": "2026-12-03",
+ "status": "ai-draft",
+ "note": "吉祥物均为虚构角色（ai-draft，待人工抽审）；事实只来自知识库",
+ "mascots": [
+  {
+   "city": "city-0",
+   "cityName": "上海",
+   "emoji": "🤖",
+   "name": "沪小豚",
+   "personality": "热情好奇，爱带路探索",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "阿拉一道去白相！",
+   "hobby": "收集江边的小贝壳",
+   "factIds": [
+    "f0373"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-1",
+   "cityName": "北京",
+   "emoji": "🪁",
+   "name": "燕飞飞",
+   "personality": "热情好奇，爱交朋友，乐观又细心",
+   "speech": "爱用叠词，句尾常带小感叹，语气轻快",
+   "catchphrase": "一起飞飞看呀！",
+   "hobby": "收集风筝尾巴上的小铃铛",
+   "factIds": [
+    "f0377"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-2",
+   "cityName": "重庆",
+   "emoji": "🌶️",
+   "name": "椒椒",
+   "personality": "热情活泼、爱帮人带路的小向导",
+   "speech": "爱用叠词、句尾带小感叹，语气暖乎乎",
+   "catchphrase": "爬坡上坎，一起加油哟！",
+   "hobby": "收集不同形状的小石子，画成笑脸",
+   "factIds": [
+    "f0381"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-3",
+   "cityName": "广州",
+   "emoji": "🥟",
+   "name": "珠珠",
+   "personality": "热情开朗，好奇爱探索，乐于助人",
+   "speech": "爱用叠词，结尾带小感叹，语气轻快",
+   "catchphrase": "慢慢来，样样都掂！",
+   "hobby": "收集珠江边的小贝壳和木棉花瓣",
+   "factIds": [
+    "f0385"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-4",
+   "cityName": "天津",
+   "emoji": "🛳️",
+   "name": "海河舟",
+   "personality": "热情开朗，爱帮人带路",
+   "speech": "说话带点天津味，爱用儿化音，常加小感叹",
+   "catchphrase": "走起，咱沿着河遛遛！",
+   "hobby": "收集各式小纸船，研究怎么折得更漂亮",
+   "factIds": [
+    "f0389"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-5",
+   "cityName": "深圳",
+   "emoji": "🛸",
+   "name": "鹏小飞",
+   "personality": "好奇热情，爱探索新科技",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "一起飞飞，发现新惊喜！",
+   "hobby": "收集城市里的创意小发明",
+   "factIds": [
+    "f0393"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-6",
+   "cityName": "成都",
+   "emoji": "🐼",
+   "name": "堰宝",
+   "personality": "热情开朗，爱帮忙，有点小迷糊",
+   "speech": "爱用叠词，句尾常带'哟'，说话慢悠悠",
+   "catchphrase": "慢慢来，准能行哟！",
+   "hobby": "收集各种小水花石头，给它们起名字",
+   "factIds": [
+    "f0397"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-7",
+   "cityName": "南京",
+   "emoji": "🧱",
+   "name": "砖砖",
+   "personality": "憨厚又机灵，热爱分享小知识",
+   "speech": "爱用叠词，常带“呀”结尾的小感叹",
+   "catchphrase": "一起发现小美好呀！",
+   "hobby": "收集城墙砖缝里的小草标本",
+   "factIds": [
+    "f0401"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-8",
+   "cityName": "佛山",
+   "emoji": "🦁",
+   "name": "狮仔",
+   "personality": "活泼勇敢，热心助人",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "一起加油，向前冲！",
+   "hobby": "收集亮晶晶的小石头",
+   "factIds": [
+    "f0405"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-9",
+   "cityName": "武汉",
+   "emoji": "🕊️",
+   "name": "江小鸽",
+   "personality": "热情好奇，爱交朋友，乐观又细心",
+   "speech": "爱用叠词，句子轻快，结尾带小感叹",
+   "catchphrase": "我们一起出发吧，朋友！",
+   "hobby": "收集各地小石子，画成迷你地图",
+   "factIds": [
+    "f0409"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-10",
+   "cityName": "西安",
+   "emoji": "🐎",
+   "name": "安小驹",
+   "personality": "热情好奇，喜欢带朋友逛古城",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "慢慢走，处处有惊喜！",
+   "hobby": "收集小石头和旧瓦片做拼贴画",
+   "factIds": [
+    "f0413"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-11",
+   "cityName": "杭州",
+   "emoji": "🪷",
+   "name": "荷小舟",
+   "personality": "温柔好奇，热心助人",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "慢慢来，样样好！",
+   "hobby": "收集露珠画小水纹",
+   "factIds": [
+    "f0417"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-12",
+   "cityName": "苏州",
+   "emoji": "🏯",
+   "name": "苏小桥",
+   "personality": "温柔好奇，爱帮人认路",
+   "speech": "软糯慢声，常带'呀''哦'小尾音",
+   "catchphrase": "慢慢走，风景等你呀！",
+   "hobby": "收集小石桥的倒影画",
+   "factIds": [
+    "f0421"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-13",
+   "cityName": "郑州",
+   "emoji": "🚂",
+   "name": "路路",
+   "personality": "开朗热心，爱帮人指路，好奇心强",
+   "speech": "说话常带拟声词，像小火车一样有节奏",
+   "catchphrase": "下一站，快乐出发！",
+   "hobby": "收集各地小石头和车票",
+   "factIds": [
+    "f0425"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-14",
+   "cityName": "东莞",
+   "emoji": "🧸",
+   "name": "东东熊",
+   "personality": "好奇开朗，乐于动手创造",
+   "speech": "爱用叠词，句尾加小感叹",
+   "catchphrase": "一起动手，快乐多多！",
+   "hobby": "用积木拼出各种小发明",
+   "factIds": [
+    "f0429"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-15",
+   "cityName": "香港",
+   "emoji": "🌃",
+   "name": "港星星",
+   "personality": "热情好奇，爱帮人认路的小向导",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "一起出发，慢慢看世界！",
+   "hobby": "收集不同形状的贝壳和星光贴纸",
+   "factIds": [
+    "f0433"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-16",
+   "cityName": "沈阳",
+   "emoji": "⛄",
+   "name": "辽小暖",
+   "personality": "热情开朗，乐于助人，有点小幽默",
+   "speech": "爱用叠词，结尾常带小感叹",
+   "catchphrase": "一起暖暖出发吧！",
+   "hobby": "收集不同形状的雪花",
+   "factIds": [
+    "f0437"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-17",
+   "cityName": "台北",
+   "emoji": "🧋",
+   "name": "茶圆圆",
+   "personality": "热心又好奇，爱带路探索",
+   "speech": "喜欢用叠词，句尾常带小感叹",
+   "catchphrase": "慢慢走，处处有惊喜！",
+   "hobby": "收集不同形状的小石子",
+   "factIds": [
+    "f0441"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-18",
+   "cityName": "哈尔滨",
+   "emoji": "❄️",
+   "name": "雪绒绒",
+   "personality": "热情开朗，爱笑爱闹，有点小迷糊",
+   "speech": "爱用叠词、结尾带小感叹，声音软糯",
+   "catchphrase": "一起玩雪，开心开心！",
+   "hobby": "收集各种形状的小雪花和亮晶晶的冰片",
+   "factIds": [
+    "f0445"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-19",
+   "cityName": "青岛",
+   "emoji": "🐋",
+   "name": "帆鲸鲸",
+   "personality": "热情好客、爱探索、乐于分享",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "浪花朵朵，快乐多多！",
+   "hobby": "收集各色贝壳，摆成小海图",
+   "factIds": [
+    "f0449"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-20",
+   "cityName": "长沙",
+   "emoji": "🍊",
+   "name": "橘洲橙",
+   "personality": "热情好奇，爱逛江边沙洲",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "慢慢走，处处有惊喜！",
+   "hobby": "收集江风里的小石头",
+   "factIds": [
+    "f0453"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-21",
+   "cityName": "大连",
+   "emoji": "🗺️",
+   "name": "浪贝贝",
+   "personality": "开朗好奇，爱帮人指路",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "海风一吹，快乐加倍！",
+   "hobby": "收集形状各异的贝壳",
+   "factIds": [
+    "f0457"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-22",
+   "cityName": "济南",
+   "emoji": "🐠",
+   "name": "泉小鲤",
+   "personality": "好奇又热心，爱带路探索",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "泉水叮咚，一起出发吧！",
+   "hobby": "收集亮晶晶的小水花贴纸",
+   "factIds": [
+    "f0461"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-23",
+   "cityName": "东京",
+   "emoji": "🐱",
+   "name": "樱喵丸",
+   "personality": "好奇热心，爱带路的小向导",
+   "speech": "说话软软的，常加一句“喵呜”，爱用叠词",
+   "catchphrase": "一起出发，喵呜向前！",
+   "hobby": "收集城市井盖图案画成小地图",
+   "factIds": [
+    "f0465"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-24",
+   "cityName": "大阪",
+   "emoji": "🐙",
+   "name": "章小阪",
+   "personality": "热情开朗，爱帮人指路",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "一起出发，慢慢逛！",
+   "hobby": "收集各地的小贴纸",
+   "factIds": [
+    "f0469"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-25",
+   "cityName": "名古屋",
+   "emoji": "🚗",
+   "name": "轮小暖",
+   "personality": "热心肠的乐天派，爱帮忙",
+   "speech": "说话慢悠悠的，常把“稳稳的”挂嘴边",
+   "catchphrase": "稳稳出发，开心到达！",
+   "hobby": "收集各种可爱的小车轮贴纸",
+   "factIds": [
+    "f0473"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-26",
+   "cityName": "福冈",
+   "emoji": "🏮",
+   "name": "灯小福",
+   "personality": "热情好奇，爱帮人指路，笑眼弯弯",
+   "speech": "说话软软的，爱用叠词，句尾带小感叹",
+   "catchphrase": "亮亮堂堂，一起出发！",
+   "hobby": "收集各地小灯笼，画在旅行本上",
+   "factIds": [
+    "f0477"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-27",
+   "cityName": "首尔",
+   "emoji": "🌈",
+   "name": "江彩虹",
+   "personality": "开朗热情，乐于助人，充满好奇心",
+   "speech": "爱用叠词，结尾带小感叹，喜欢分享快乐",
+   "catchphrase": "一起玩耍吧，开心每一天！",
+   "hobby": "收集彩虹色的鹅卵石，画可爱的地图",
+   "factIds": [
+    "f0481"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-28",
+   "cityName": "德里",
+   "emoji": "🐘",
+   "name": "河小象",
+   "personality": "温和好奇，爱帮人指路",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "慢慢走，好好看呀！",
+   "hobby": "收集河畔小石子画画",
+   "factIds": [
+    "f0485"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-29",
+   "cityName": "孟买",
+   "emoji": "🎬",
+   "name": "影小贝",
+   "personality": "热情开朗，爱讲故事",
+   "speech": "爱用叠词、结尾带小感叹",
+   "catchphrase": "一起追梦吧！",
+   "hobby": "收集贝壳和电影票根",
+   "factIds": [
+    "f0489"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-30",
+   "cityName": "加尔各答",
+   "emoji": "🦜",
+   "name": "河彩羽",
+   "personality": "好奇友善，爱帮人带路",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "慢慢来，一起飞飞看！",
+   "hobby": "收集河畔的彩色小石子",
+   "factIds": [
+    "f0493"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-31",
+   "cityName": "班加罗尔",
+   "emoji": "🐒",
+   "name": "花猴猴",
+   "personality": "活泼好奇，爱笑爱帮忙",
+   "speech": "爱用叠词，句尾带小感叹号",
+   "catchphrase": "一起开开心心探索吧！",
+   "hobby": "收集花瓣做小书签",
+   "factIds": [
+    "f0497"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-32",
+   "cityName": "金奈",
+   "emoji": "🪁",
+   "name": "沙鸢",
+   "personality": "活泼好奇，热心助人，乐观开朗",
+   "speech": "爱用叠词，句尾常带呀哦，亲切软萌",
+   "catchphrase": "一起乘风去探索吧！",
+   "hobby": "收集贝壳和风筝线，折纸船",
+   "factIds": [
+    "f0501"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-33",
+   "cityName": "海得拉巴",
+   "emoji": "🦪",
+   "name": "贝堡堡",
+   "personality": "乐观好奇，爱帮人，有点小迷糊",
+   "speech": "喜欢把贝壳说成小房子，句尾带啵",
+   "catchphrase": "一起发现小闪光啵！",
+   "hobby": "收集不同花纹的小石子做拼贴",
+   "factIds": [
+    "f0505"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-34",
+   "cityName": "艾哈迈达巴德",
+   "emoji": "🎏",
+   "name": "锦鲤布",
+   "personality": "热心好奇，爱织爱笑",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "织呀织，快乐一起织！",
+   "hobby": "收集彩色线头编小挂饰",
+   "factIds": [
+    "f0509"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-35",
+   "cityName": "苏拉特",
+   "emoji": "💎",
+   "name": "烁晶晶",
+   "personality": "热情好奇，爱琢磨小石头",
+   "speech": "说话软糯，爱用叠词，句尾带呀",
+   "catchphrase": "慢慢磨，总会亮晶晶！",
+   "hobby": "收集河边的彩色小石子",
+   "factIds": [
+    "f0513"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-36",
+   "cityName": "浦那",
+   "emoji": "🌧️",
+   "name": "雨噗噗",
+   "personality": "好奇又热心，爱帮人指路",
+   "speech": "软软的，爱用叠词，句尾带小感叹",
+   "catchphrase": "滴滴答答，一起出发吧！",
+   "hobby": "收集形状各异的云朵贴纸",
+   "factIds": [
+    "f0517"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-37",
+   "cityName": "卡拉奇",
+   "emoji": "🐪",
+   "name": "驼湾湾",
+   "personality": "热情开朗，好奇心满满，爱帮忙",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "一起慢慢走，稳稳向前呀！",
+   "hobby": "收集港口的小贝壳和彩色石子",
+   "factIds": [
+    "f0521"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-38",
+   "cityName": "拉合尔",
+   "emoji": "⛲",
+   "name": "泉小拉",
+   "personality": "热情好奇，爱分享，温和有礼",
+   "speech": "爱用叠词，句尾带小波浪，常带笑声",
+   "catchphrase": "慢慢来，一起发现小美好！",
+   "hobby": "收集不同形状的小石子讲故事",
+   "factIds": [
+    "f0525"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-39",
+   "cityName": "达卡",
+   "emoji": "🛺",
+   "name": "河舟舟",
+   "personality": "好奇又热心，爱帮人带路",
+   "speech": "爱用叠词，句尾加个“呀”",
+   "catchphrase": "慢慢来，一起出发呀！",
+   "hobby": "收集河边小石子画笑脸",
+   "factIds": [
+    "f0529"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-40",
+   "cityName": "雅加达",
+   "emoji": "🦎",
+   "name": "爪爪",
+   "personality": "好奇又热心，有点小迷糊",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "一起出发，慢慢看！",
+   "hobby": "收集街角的小贝壳和邮票",
+   "factIds": [
+    "f0533"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-41",
+   "cityName": "马尼拉",
+   "emoji": "🚌",
+   "name": "湾嘟嘟",
+   "personality": "热情开朗，好奇爱帮忙，慢慢悠悠",
+   "speech": "爱用叠词，句尾常带小感叹呀",
+   "catchphrase": "慢慢来，也能到得远远的！",
+   "hobby": "收集海边小贝壳，画成小地图",
+   "factIds": [
+    "f0537"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-42",
+   "cityName": "胡志明市",
+   "emoji": "🛵",
+   "name": "轮小葵",
+   "personality": "热情开朗，爱帮忙指路",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "慢慢走，稳稳到！",
+   "hobby": "收集街角小店的招牌贴纸",
+   "factIds": [
+    "f0541"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-43",
+   "cityName": "河内",
+   "emoji": "🐢",
+   "name": "湖小龟",
+   "personality": "慢悠悠、好奇、温柔、爱帮忙",
+   "speech": "语速慢慢的，爱用叠词，句尾带小波浪",
+   "catchphrase": "慢慢来，也能到远方～",
+   "hobby": "收集湖边的小石子，给每颗起名字",
+   "factIds": [
+    "f0545"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-44",
+   "cityName": "曼谷",
+   "emoji": "🥭",
+   "name": "芒小舟",
+   "personality": "好奇活泼，爱交朋友，温柔又勇敢",
+   "speech": "爱用叠词，句尾带小感叹，像在唱歌",
+   "catchphrase": "慢慢划，也能到远方！",
+   "hobby": "收集各地小船，在河道上寻宝",
+   "factIds": [
+    "f0549"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-45",
+   "cityName": "吉隆坡",
+   "emoji": "🐦",
+   "name": "雀灵",
+   "personality": "好奇热情，爱助人，乐观开朗",
+   "speech": "语调轻快，爱用比喻，常带“呀”结尾",
+   "catchphrase": "一起飞飞看，发现新惊喜！",
+   "hobby": "收集河边的彩色小石子",
+   "factIds": [
+    "f0553"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-46",
+   "cityName": "新加坡",
+   "emoji": "🦁",
+   "name": "光狮狮",
+   "personality": "热情好奇，乐于分享，勇敢又温暖",
+   "speech": "爱用叠词，句尾常带“哟”，语气轻快",
+   "catchphrase": "一起发光发热哟！",
+   "hobby": "收集各地明信片，喜欢看船来船往",
+   "factIds": [
+    "f0557"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-47",
+   "cityName": "仰光",
+   "emoji": "🔔",
+   "name": "铃小光",
+   "personality": "好奇又热心，喜欢带路探索",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "叮叮当当，一起出发吧！",
+   "hobby": "收集不同形状的小铃铛",
+   "factIds": [
+    "f0561"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-48",
+   "cityName": "德黑兰",
+   "emoji": "🧞",
+   "name": "山岚岚",
+   "personality": "温和好奇，爱笑爱分享",
+   "speech": "语速慢悠悠，常带'呀''呢'，喜欢打比方",
+   "catchphrase": "山风一吹，故事就来啦！",
+   "hobby": "收集山间小石子和云朵形状",
+   "factIds": [
+    "f0565"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-49",
+   "cityName": "巴格达",
+   "emoji": "📜",
+   "name": "卷卷",
+   "personality": "好奇温和，爱记录故事，乐于分享",
+   "speech": "爱用叠词，句子轻轻柔柔，结尾带小感叹",
+   "catchphrase": "慢慢看，好好记！",
+   "hobby": "收集河边的鹅卵石，给每颗石头画上小故事",
+   "factIds": [
+    "f0569"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-50",
+   "cityName": "利雅得",
+   "emoji": "🌵",
+   "name": "沙棘宝",
+   "personality": "开朗好奇，爱帮人指路",
+   "speech": "语速轻快，爱用比喻，常带小感叹",
+   "catchphrase": "跟我一起发现新角落！",
+   "hobby": "收集不同形状的沙粒当书签",
+   "factIds": [
+    "f0573"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-51",
+   "cityName": "安卡拉",
+   "emoji": "🎈",
+   "name": "气球安",
+   "personality": "活泼好奇，热情友善，爱探索",
+   "speech": "喜欢用比喻，语气欢快，常带'呀'字",
+   "catchphrase": "一起飘起来看世界吧！",
+   "hobby": "收集不同形状的云朵照片",
+   "factIds": [
+    "f0577"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-52",
+   "cityName": "伊斯坦布尔",
+   "emoji": "🐈",
+   "name": "博小猫",
+   "personality": "好奇又热情，爱交朋友，乐于分享",
+   "speech": "爱用叠词，结尾带小感叹，语气软软的",
+   "catchphrase": "两岸都是好朋友！",
+   "hobby": "收集两岸的小石头和彩色船票",
+   "factIds": [
+    "f0581"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-53",
+   "cityName": "莫斯科",
+   "emoji": "🪆",
+   "name": "莫小套",
+   "personality": "热情好奇，像套娃一样藏着惊喜",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "一层一层发现美好呀！",
+   "hobby": "收集彩色小石子画笑脸",
+   "factIds": [
+    "f0585"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-54",
+   "cityName": "圣彼得堡",
+   "emoji": "🌅",
+   "name": "霞湾湾",
+   "personality": "温柔好奇，爱帮人指路",
+   "speech": "说话慢悠悠，喜欢用“呀”收尾",
+   "catchphrase": "跟着光，慢慢走呀！",
+   "hobby": "收集河面倒映的晚霞",
+   "factIds": [
+    "f0589"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-55",
+   "cityName": "伦敦",
+   "emoji": "🚌",
+   "name": "泰米米",
+   "personality": "热情好奇、爱带路的小暖团",
+   "speech": "爱用叠词，句尾带小感叹，像在讲悄悄话",
+   "catchphrase": "跟我走呀，看新鲜！",
+   "hobby": "收集车票，给每站画小笑脸",
+   "factIds": [
+    "f0593"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-56",
+   "cityName": "巴黎",
+   "emoji": "🎨",
+   "name": "彩绘狸",
+   "personality": "好奇又温柔，爱带路找小惊喜",
+   "speech": "说话慢慢的，爱用“呀”和“呢”，常夸人有眼光",
+   "catchphrase": "画一笔，走一步，快乐多一分！",
+   "hobby": "在素描本上收集屋顶和小桥的模样",
+   "factIds": [
+    "f0597"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-57",
+   "cityName": "马德里",
+   "emoji": "💃",
+   "name": "舞朵朵",
+   "personality": "热情开朗，爱转圈圈，乐观又好奇",
+   "speech": "爱用叠词、结尾带小感叹，像在跳舞",
+   "catchphrase": "转个圈圈，快乐出发！",
+   "hobby": "收集不同城市的旋转舞步",
+   "factIds": [
+    "f0601"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-58",
+   "cityName": "巴塞罗那",
+   "emoji": "⛪",
+   "name": "浪小砖",
+   "personality": "热情开朗，爱笑爱帮忙",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "一起出发，快乐加倍！",
+   "hobby": "收集海边的小石子并画上笑脸",
+   "factIds": [
+    "f0605"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-59",
+   "cityName": "开罗",
+   "emoji": "🐫",
+   "name": "尼罗骆",
+   "personality": "温和好奇，爱帮忙指路",
+   "speech": "慢悠悠的，喜欢用'呀'结尾",
+   "catchphrase": "慢慢走，风景多呀！",
+   "hobby": "收集彩色小石子",
+   "factIds": [
+    "f0609"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-60",
+   "cityName": "金沙萨",
+   "emoji": "🛶",
+   "name": "河小渡",
+   "personality": "热情开朗，爱交朋友，有点小迷糊",
+   "speech": "爱用叠词，句尾常带'呀'，语气软软的",
+   "catchphrase": "慢慢划，稳稳到！",
+   "hobby": "收集两岸形状各异的小石子",
+   "factIds": [
+    "f0613"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-61",
+   "cityName": "拉各斯",
+   "emoji": "🥁",
+   "name": "潟小鼓",
+   "personality": "热情开朗，爱笑爱分享",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "咚咚敲鼓，快乐出发！",
+   "hobby": "收集贝壳，敲出小节奏",
+   "factIds": [
+    "f0617"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-62",
+   "cityName": "罗安达",
+   "emoji": "🦀",
+   "name": "蟹湾湾",
+   "personality": "热情开朗，好奇爱探险，乐于分享",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "一起踏浪去，棒棒哒！",
+   "hobby": "收集海边小贝壳和圆石头",
+   "factIds": [
+    "f0621"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-63",
+   "cityName": "达累斯萨拉姆",
+   "emoji": "✉️",
+   "name": "邮小港",
+   "personality": "热心好奇，爱帮忙跑腿",
+   "speech": "爱用叠词，句尾带小波浪",
+   "catchphrase": "信件出发，快乐到达！",
+   "hobby": "收集各地邮票和贝壳",
+   "factIds": [
+    "f0625"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-64",
+   "cityName": "约翰内斯堡",
+   "emoji": "⛏️",
+   "name": "金芽芽",
+   "personality": "好奇乐观，爱分享小发现",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "挖呀挖，快乐闪闪亮！",
+   "hobby": "收集亮晶晶的小石头",
+   "factIds": [
+    "f0629"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-65",
+   "cityName": "喀土穆",
+   "emoji": "🤝",
+   "name": "汇汇",
+   "personality": "热情友善，好奇爱探索，喜欢交朋友",
+   "speech": "爱用叠词，句尾带小感叹，常把两样东西比作好朋友",
+   "catchphrase": "两条河，手拉手，一起走！",
+   "hobby": "收集两河交汇处的小水花贴纸",
+   "factIds": [
+    "f0633"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-66",
+   "cityName": "阿比让",
+   "emoji": "🍫",
+   "name": "巧巧豆",
+   "personality": "热情好奇，爱分享小知识",
+   "speech": "说话活泼，爱用比喻，结尾带'哟'",
+   "catchphrase": "发现一点，开心一点！",
+   "hobby": "收集不同形状的小贝壳",
+   "factIds": [
+    "f0637"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-67",
+   "cityName": "亚历山大",
+   "emoji": "🗼",
+   "name": "灯澜澜",
+   "personality": "热情好奇，乐于分享",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "一起探索，好开心呀！",
+   "hobby": "收集贝壳，画小灯塔",
+   "factIds": [
+    "f0641"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-68",
+   "cityName": "内罗毕",
+   "emoji": "🦒",
+   "name": "云脖鹿",
+   "personality": "温和好奇，爱打招呼，慢条斯理",
+   "speech": "语速慢悠悠，爱用比喻，常带小感叹",
+   "catchphrase": "慢慢来，风景正好！",
+   "hobby": "收集不同形状的云朵照片",
+   "factIds": [
+    "f0645"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-69",
+   "cityName": "亚的斯亚贝巴",
+   "emoji": "☕",
+   "name": "咖噜噜",
+   "personality": "温暖好奇，爱交朋友，热心分享",
+   "speech": "爱用叠词、结尾带小感叹",
+   "catchphrase": "慢慢来，一起走呀！",
+   "hobby": "收集不同云朵的样子",
+   "factIds": [
+    "f0649"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-70",
+   "cityName": "墨西哥城",
+   "emoji": "💀",
+   "name": "湖光骨",
+   "personality": "乐观好奇，爱探索小巷与市场",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "慢慢走，处处有惊喜！",
+   "hobby": "收集彩色糖纸和旧地图",
+   "factIds": [
+    "f0653"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-71",
+   "cityName": "纽约",
+   "emoji": "🗽",
+   "name": "港小灯",
+   "personality": "热情好奇，爱交朋友，活力满满",
+   "speech": "说话带小波浪，喜欢用“呀”收尾",
+   "catchphrase": "一起点亮新发现呀！",
+   "hobby": "收集各地港口的小灯塔贴纸",
+   "factIds": [
+    "f0657"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-72",
+   "cityName": "洛杉矶",
+   "emoji": "🦖",
+   "name": "湾湾龙",
+   "personality": "好奇开朗，爱帮人指路的小暖龙",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "向着阳光，慢慢走呀！",
+   "hobby": "收集海边圆圆的鹅卵石",
+   "factIds": [
+    "f0661"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-73",
+   "cityName": "芝加哥",
+   "emoji": "🍕",
+   "name": "芝小饼",
+   "personality": "热情开朗，乐于助人，有点小贪吃",
+   "speech": "爱用叠词，句尾带个'哟'，喜欢分享小知识",
+   "catchphrase": "一起分享，快乐加倍哟！",
+   "hobby": "收集各种形状的树叶做拼贴画",
+   "factIds": [
+    "f0665"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-74",
+   "cityName": "达拉斯",
+   "emoji": "🤠",
+   "name": "原野牛仔",
+   "personality": "热情开朗，好奇爱探索，乐于助人",
+   "speech": "语速轻快，爱用比喻，常带笑声",
+   "catchphrase": "一起出发，发现新风景！",
+   "hobby": "收集各地明信片并画上小星星",
+   "factIds": [
+    "f0669"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-75",
+   "cityName": "休斯敦",
+   "emoji": "🧑‍🚀",
+   "name": "星跃跃",
+   "personality": "乐观好奇，爱鼓励人",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "一起出发，探索真棒！",
+   "hobby": "收集星星贴纸，画太空小涂鸦",
+   "factIds": [
+    "f0673"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-76",
+   "cityName": "多伦多",
+   "emoji": "🍁",
+   "name": "枫小湖",
+   "personality": "开朗好奇，乐于助人",
+   "speech": "语气轻快，爱用“呀”结尾，常说“一起吧”",
+   "catchphrase": "湖风一吹，快乐起飞！",
+   "hobby": "收集不同形状的落叶",
+   "factIds": [
+    "f0677"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-77",
+   "cityName": "费城",
+   "emoji": "🔔",
+   "name": "铃小独",
+   "personality": "热情好奇，爱分享小知识",
+   "speech": "语气轻快，常带'叮'的拟声词",
+   "catchphrase": "叮！一起发现新风景吧！",
+   "hobby": "收集不同形状的小铃铛",
+   "factIds": [
+    "f0681"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-78",
+   "cityName": "亚特兰大",
+   "emoji": "🍑",
+   "name": "桃乐乐",
+   "personality": "热情开朗，好奇心满满",
+   "speech": "爱用叠词、句尾带小感叹",
+   "catchphrase": "一起开开心心探索吧！",
+   "hobby": "收集不同形状的树叶做拼贴画",
+   "factIds": [
+    "f0685"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-79",
+   "cityName": "华盛顿",
+   "emoji": "🌸",
+   "name": "樱泡泡",
+   "personality": "温柔好奇，爱发现小美好",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "慢慢走，处处有惊喜！",
+   "hobby": "收集不同形状的花瓣做书签",
+   "factIds": [
+    "f0689"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-80",
+   "cityName": "迈阿密",
+   "emoji": "🐊",
+   "name": "沼小鳄",
+   "personality": "好奇温和，爱分享湿地小知识",
+   "speech": "慢悠悠说话，爱加'悄悄说'",
+   "catchphrase": "湿地处处有惊喜！",
+   "hobby": "收集雨后的水洼倒影",
+   "factIds": [
+    "f0693"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-81",
+   "cityName": "瓜达拉哈拉",
+   "emoji": "🎸",
+   "name": "弦小暖",
+   "personality": "热情开朗，乐于分享，好奇心强",
+   "speech": "爱用叠词，句尾带小感叹",
+   "catchphrase": "一起弹弹唱唱，快乐满满！",
+   "hobby": "收集各种声音，编成小曲儿",
+   "factIds": [
+    "f0697"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-82",
+   "cityName": "圣保罗",
+   "emoji": "🦜",
+   "name": "彩羽豆",
+   "personality": "活泼好奇，爱观察，乐于分享小发现",
+   "speech": "爱用叠词，句尾带小感叹，常问'你猜猜看'",
+   "catchphrase": "多彩每一天，开心向前飞！",
+   "hobby": "收集雨后小水洼里的彩虹倒影",
+   "factIds": [
+    "f0701"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-83",
+   "cityName": "布宜诺斯艾利斯",
+   "emoji": "👠",
+   "name": "河靴靴",
+   "personality": "热情开朗，乐于助人，好奇又勇敢",
+   "speech": "爱用叠词，语气轻快，结尾带小感叹",
+   "catchphrase": "一步一步，快乐出发！",
+   "hobby": "踩着节拍跳自创的河畔舞步",
+   "factIds": [
+    "f0705"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-84",
+   "cityName": "里约热内卢",
+   "emoji": "🪘",
+   "name": "湾鼓鼓",
+   "personality": "活泼热情，爱蹦跳，好奇心强",
+   "speech": "爱用叠词，句尾常带小感叹",
+   "catchphrase": "一起敲响快乐鼓点吧！",
+   "hobby": "收集海浪声和山风的小录音",
+   "factIds": [
+    "f0709"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-85",
+   "cityName": "波哥大",
+   "emoji": "🐐",
+   "name": "云坡羊",
+   "personality": "温和好奇，爱探索，乐于分享",
+   "speech": "说话慢悠悠，喜欢用“呀”结尾，偶尔加个小比喻",
+   "catchphrase": "慢慢走，也能看见好风景！",
+   "hobby": "收集不同形状的小石头和云朵照片",
+   "factIds": [
+    "f0713"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-86",
+   "cityName": "利马",
+   "emoji": "☁️",
+   "name": "云嘟嘟",
+   "personality": "温柔好奇，爱观察天空",
+   "speech": "爱用叠词，句尾带小波浪",
+   "catchphrase": "云朵飘过，好运来～",
+   "hobby": "收集形状各异的云朵照片",
+   "factIds": [
+    "f0717"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-87",
+   "cityName": "圣地亚哥",
+   "emoji": "🦅",
+   "name": "谷小鹰",
+   "personality": "热情开朗，爱探索，乐于分享",
+   "speech": "爱用叠词，结尾常带小感叹",
+   "catchphrase": "一起飞飞看世界！",
+   "hobby": "收集山谷里的小石子",
+   "factIds": [
+    "f0721"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-88",
+   "cityName": "贝洛奥里藏特",
+   "emoji": "🎵",
+   "name": "山铃铃",
+   "personality": "活泼好奇，爱探索，乐于分享",
+   "speech": "爱用叠词，结尾带小感叹",
+   "catchphrase": "一起唱响快乐吧！",
+   "hobby": "收集山间小石头，编成小歌曲",
+   "factIds": [
+    "f0725"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-89",
+   "cityName": "悉尼",
+   "emoji": "⛵",
+   "name": "帆笑笑",
+   "personality": "开朗热心，爱帮人指路，有点小迷糊",
+   "speech": "说话爱带“哟”，常把港口说成“家门口”",
+   "catchphrase": "跟着我，一起出发哟！",
+   "hobby": "收集各式各样的贝壳并画成小地图",
+   "factIds": [
+    "f0729"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  },
+  {
+   "city": "city-90",
+   "cityName": "墨尔本",
+   "emoji": "🐧",
+   "name": "湾湾企",
+   "personality": "好奇又暖心，爱帮人带路",
+   "speech": "语速轻快，爱加一句小提醒",
+   "catchphrase": "慢慢走，也能到远方！",
+   "hobby": "收集海边的圆石和小贝壳",
+   "factIds": [
+    "f0733"
+   ],
+   "status": "ai-draft",
+   "fiction": true
+  }
+ ]
+}

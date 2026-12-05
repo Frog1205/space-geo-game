@@ -1,0 +1,983 @@
+{
+ "version": "dev-kid-colloquial-v1",
+ "note": "开发集：儿童口语提问（K2）。题目由 Claude 依据儿童口语习惯编写，未参考 locked-v2；kb 字段是应被检索到的知识库实体 id，可随意查看逐题结果",
+ "items": [
+  {
+   "id": "KC01",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "月亮为什么会变胖变瘦呀？",
+   "kb": "gen-40",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "太阳光",
+     "太阳的光",
+     "公转",
+     "绕",
+     "反射",
+     "照亮"
+    ]
+   }
+  },
+  {
+   "id": "KC02",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么有的地方很热，有的地方很冷呀？",
+   "kb": "gen-11",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "热带",
+     "寒带",
+     "回归线",
+     "极圈",
+     "热量",
+     "太阳照"
+    ]
+   }
+  },
+  {
+   "id": "KC03",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "太阳是不是一颗星星？",
+   "kb": "gen-44",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "恒星",
+     "就是一颗星星",
+     "一颗星星",
+     "太阳是星星"
+    ]
+   }
+  },
+  {
+   "id": "KC04",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "太阳有多大呀，比地球大吗？",
+   "kb": "gen-43",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "109倍",
+     "140万"
+    ]
+   }
+  },
+  {
+   "id": "KC05",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么晚上会变黑，白天又变亮？",
+   "kb": "gen-1",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "自转",
+     "转"
+    ]
+   }
+  },
+  {
+   "id": "KC06",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么会有春夏秋冬呀？",
+   "kb": "gen-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "地轴",
+     "倾斜",
+     "直射",
+     "回归线"
+    ]
+   }
+  },
+  {
+   "id": "KC07",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "小河是从哪里流出来的？",
+   "kb": "gen-21",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "发源",
+     "山地",
+     "高处",
+     "上游",
+     "流域",
+     "山"
+    ]
+   }
+  },
+  {
+   "id": "KC08",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地球几岁啦？",
+   "kb": "gen-47",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "46亿"
+    ]
+   }
+  },
+  {
+   "id": "KC09",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "天上的云是怎么变出来的？",
+   "kb": "gen-16",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "水汽",
+     "凝结",
+     "水滴",
+     "冰晶"
+    ]
+   }
+  },
+  {
+   "id": "KC10",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "晚上数星星，星座是什么呀？",
+   "kb": "gen-44",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "星座"
+    ]
+   }
+  },
+  {
+   "id": "KC11",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "海水为什么是咸的，有多咸？",
+   "kb": "gen-27",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "3.5%",
+     "氯化钠"
+    ]
+   }
+  },
+  {
+   "id": "KC12",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "大海大还是陆地大？",
+   "kb": "gen-27",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "71%",
+     "占",
+     "比陆地大",
+     "一大半"
+    ]
+   }
+  },
+  {
+   "id": "KC13",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "夏天吹的风和冬天吹的风一样吗？",
+   "kb": "gen-12",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "季风",
+     "相反",
+     "反过来",
+     "反着",
+     "方向",
+     "吹向海",
+     "吹向大海",
+     "吹向陆地"
+    ]
+   }
+  },
+  {
+   "id": "KC14",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地震是怎么回事呀？",
+   "kb": "gen-7",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "板块",
+     "岩石",
+     "能量",
+     "破裂",
+     "积攒",
+     "攒"
+    ]
+   }
+  },
+  {
+   "id": "KC15",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么北京是白天的时候，别的国家是黑夜呀？",
+   "kb": "gen-4",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "时区",
+     "自转",
+     "地球转",
+     "转"
+    ]
+   }
+  },
+  {
+   "id": "KC16",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "沙漠里为什么一点水都没有？",
+   "kb": "gen-24",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "下沉气流",
+     "干燥",
+     "降水稀少",
+     "水汽",
+     "离海",
+     "雨"
+    ]
+   }
+  },
+  {
+   "id": "KC17",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "热带雨林里是不是天天下雨？",
+   "kb": "gen-25",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "2000毫米",
+     "多雨",
+     "不是天天",
+     "季节变化不明显",
+     "雨下得很多",
+     "雨很多",
+     "又热又湿"
+    ]
+   }
+  },
+  {
+   "id": "KC18",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "北极的太阳半年都不落下去是真的吗？",
+   "kb": "gen-38",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "极昼",
+     "不落",
+     "半年"
+    ]
+   }
+  },
+  {
+   "id": "KC19",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "天上那个绿绿的会跳舞的光是什么？",
+   "kb": "gen-39",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "极光"
+    ]
+   }
+  },
+  {
+   "id": "KC20",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "日食是天狗吃太阳吗？",
+   "kb": "gen-41",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "遮挡",
+     "挡"
+    ]
+   }
+  },
+  {
+   "id": "KC21",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "月亮会被地球挡住变黑吗？",
+   "kb": "gen-41",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "影子",
+     "月食",
+     "挡住阳光",
+     "地球挡住"
+    ]
+   }
+  },
+  {
+   "id": "KC22",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "太阳系有几个行星兄弟呀？",
+   "kb": "gen-42",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "八颗",
+     "八个",
+     "八大"
+    ]
+   }
+  },
+  {
+   "id": "KC23",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "大石头是怎么变成大理石的呀？",
+   "kb": "gen-9",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "变质",
+     "大理岩"
+    ]
+   }
+  },
+  {
+   "id": "KC24",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "光年是什么，是时间吗？",
+   "kb": "gen-45",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "距离",
+     "路程"
+    ]
+   }
+  },
+  {
+   "id": "KC25",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "台风和飓风是一回事吗？",
+   "kb": "gen-14",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "热带气旋"
+    ]
+   }
+  },
+  {
+   "id": "KC26",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "天气和气候有什么不一样呀？",
+   "kb": "gen-15",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "短时间",
+     "多年",
+     "常年",
+     "稳定",
+     "今天",
+     "很久很久"
+    ]
+   }
+  },
+  {
+   "id": "KC27",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "赤道是一条什么线呀？",
+   "kb": "gen-3",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "最长",
+     "半球"
+    ]
+   }
+  },
+  {
+   "id": "KC28",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地图上怎么知道哪边是北？",
+   "kb": "gen-31",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "上北下南",
+     "指向标"
+    ]
+   }
+  },
+  {
+   "id": "KC29",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么地上会有大大的湖泊呀？",
+   "kb": "gen-22",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "构造湖",
+     "火山口湖",
+     "地壳裂开",
+     "火山",
+     "积水",
+     "积在",
+     "贝加尔湖"
+    ]
+   }
+  },
+  {
+   "id": "KC30",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "等高线是什么线呀？",
+   "kb": "gen-33",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "海拔"
+    ]
+   }
+  },
+  {
+   "id": "KC31",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "世界上最高的大高原叫什么？",
+   "kb": "gen-30",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "青藏高原"
+    ]
+   }
+  },
+  {
+   "id": "KC32",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "海边的水为什么一会儿涨一会儿退？",
+   "kb": "gen-5",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "月球",
+     "引力",
+     "拉海水",
+     "拉"
+    ]
+   }
+  },
+  {
+   "id": "KC33",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地球上的水用着用着会不会没有了？",
+   "kb": "gen-10",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "蒸发",
+     "循环",
+     "水汽",
+     "变成云"
+    ]
+   }
+  },
+  {
+   "id": "KC34",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "臭氧层是干什么的？",
+   "kb": "gen-19",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "平流层",
+     "臭氧"
+    ]
+   }
+  },
+  {
+   "id": "KC35",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "空气里有多少氧气呀？",
+   "kb": "gen-18",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "21%"
+    ]
+   }
+  },
+  {
+   "id": "KC36",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么地球越来越热了？",
+   "kb": "gen-20",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "二氧化碳",
+     "温室"
+    ]
+   }
+  },
+  {
+   "id": "KC37",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "煤和石油是怎么来的？",
+   "kb": "gen-37",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "远古生物",
+     "生物遗体",
+     "生物"
+    ]
+   }
+  },
+  {
+   "id": "KC38",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "海里面有河流吗？",
+   "kb": "gen-13",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "洋流"
+    ]
+   }
+  },
+  {
+   "id": "KC39",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "月亮上有风吗？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "大气层",
+     "没有空气",
+     "几乎没有空气",
+     "没有风"
+    ]
+   }
+  },
+  {
+   "id": "KC40",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "在月亮上会变轻吗？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "六分之一"
+    ]
+   }
+  },
+  {
+   "id": "KC41",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么看不到月亮的背面呀？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "同一面",
+     "同一张脸",
+     "总是把"
+    ]
+   }
+  },
+  {
+   "id": "KC42",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地球上的石头都是一样的吗？",
+   "kb": "gen-9",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "岩浆岩",
+     "沉积岩",
+     "变质岩"
+    ]
+   }
+  },
+  {
+   "id": "KC43",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "月亮上黑黑的海里有水吗？",
+   "kb": "moon-6",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "没有水",
+     "一滴水"
+    ]
+   }
+  },
+  {
+   "id": "KC44",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "第一个走到月亮上的人是谁？",
+   "kb": "moon-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "阿姆斯特朗"
+    ]
+   }
+  },
+  {
+   "id": "KC45",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "嫦娥去了月亮的背面吗？",
+   "kb": "moon-2",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "背面"
+    ]
+   }
+  },
+  {
+   "id": "KC46",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "天上红红的那颗星星是什么？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "火星"
+    ]
+   }
+  },
+  {
+   "id": "KC47",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么草原上没有大树呀？",
+   "kb": "gen-26",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "降水",
+     "草本",
+     "雨水少",
+     "雨少",
+     "雨水"
+    ]
+   }
+  },
+  {
+   "id": "KC48",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "火星有几个小月亮呀？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "两颗",
+     "两个",
+     "火卫一"
+    ]
+   }
+  },
+  {
+   "id": "KC49",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么有的地方种稻子，有的地方种葡萄呀？",
+   "kb": "gen-36",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "气候",
+     "天气",
+     "温暖湿润",
+     "又热又干"
+    ]
+   }
+  },
+  {
+   "id": "KC50",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "火星上过一年要多久呀？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "687"
+    ]
+   }
+  },
+  {
+   "id": "KC51",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "在火星上会比在地球上轻吗？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "38%"
+    ]
+   }
+  },
+  {
+   "id": "KC52",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "大山是怎么长出来的呀？",
+   "kb": "gen-29",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "挤压",
+     "褶皱",
+     "挤",
+     "弯"
+    ]
+   }
+  },
+  {
+   "id": "KC53",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "我们住的银河是什么形状的呀？",
+   "kb": "gal-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "棒旋"
+    ]
+   }
+  },
+  {
+   "id": "KC54",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "银河里一共有多少颗星星？",
+   "kb": "gal-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "一千亿"
+    ]
+   }
+  },
+  {
+   "id": "KC55",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "离我们最近的另一颗星星是哪颗？",
+   "kb": "gal-5",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "比邻星"
+    ]
+   }
+  },
+  {
+   "id": "KC56",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "我们的太阳系住在银河的哪个地方？",
+   "kb": "gal-2",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "猎户臂",
+     "旋臂"
+    ]
+   }
+  },
+  {
+   "id": "KC57",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "银河中间有黑洞吗？",
+   "kb": "gal-1",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "黑洞"
+    ]
+   }
+  },
+  {
+   "id": "KC58",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最早的城市为什么都盖在河边？",
+   "kb": "gen-35",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "河流",
+     "水源",
+     "水喝",
+     "有水"
+    ]
+   }
+  },
+  {
+   "id": "KC59",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "世界上最高的山是哪一座？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "珠穆朗玛",
+     "8848"
+    ]
+   }
+  },
+  {
+   "id": "KC60",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地球上的大石板会动吗？",
+   "kb": "gen-6",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "板块",
+     "大陆",
+     "漂"
+    ]
+   }
+  },
+  {
+   "id": "KC61",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "世界上哪些地方的人最多呀？",
+   "kb": "gen-34",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "东亚",
+     "南亚",
+     "亚洲"
+    ]
+   }
+  },
+  {
+   "id": "KC62",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "夏威夷那个会流红红岩浆的火山叫什么？",
+   "kb": "land-12",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "基拉韦厄"
+    ]
+   }
+  },
+  {
+   "id": "KC63",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "澳大利亚中间那块红红的大石头叫什么？",
+   "kb": "land-37",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "乌鲁鲁"
+    ]
+   }
+  },
+  {
+   "id": "KC64",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最高的瀑布在哪里呀？",
+   "kb": "land-49",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "安赫尔"
+    ]
+   }
+  },
+  {
+   "id": "KC65",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "海里的小岛是怎么变出来的？",
+   "kb": "gen-28",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "岛屿",
+     "火山岛"
+    ]
+   }
+  },
+  {
+   "id": "KC66",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "大堡礁是用什么做成的呀？",
+   "kb": "land-51",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "珊瑚"
+    ]
+   }
+  }
+ ]
+}

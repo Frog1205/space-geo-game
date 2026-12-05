@@ -1,0 +1,165 @@
+{
+ "meta": {
+  "set": "dev-kid-colloquial",
+  "provider": "deepseek",
+  "k": 3,
+  "items": 66,
+  "url": "http://localhost:8787/api/xiaoxing/chat",
+  "startedAt": "2026-12-04T08:38:05.669Z",
+  "commit": "4abe834",
+  "promptHash": "3af41d076207",
+  "kbVersion": "2026-12-03",
+  "finishedAt": "2026-12-04T08:39:03.463Z",
+  "failed": 0
+ },
+ "metrics": {
+  "answerAccuracy": {
+   "k": 191,
+   "n": 198,
+   "p": 0.9646464646464646,
+   "lo": 0.8960728112941316,
+   "questions": 66,
+   "stableQuestions": 62
+  },
+  "byPersona": {},
+  "refusal": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "refusalByCat": {},
+  "premiseCorrection": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "multiTurn": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "citationValidity": {
+   "p": 1,
+   "invalid": 0,
+   "cited": 352
+  },
+  "entityCited": {
+   "p": null
+  },
+  "citedFactVerdicts": {
+   "verified": 5,
+   "manual": 28,
+   "approx": 1
+  },
+  "kidReadability": {
+   "commonCharRate": 0.9865202739428198,
+   "shortRate": 0.9141414141414141,
+   "rareChars": [
+    "晒",
+    "陨",
+    "蜡",
+    "烛",
+    "咸",
+    "氯",
+    "钠",
+    "攒",
+    "簧",
+    "啪",
+    "橡",
+    "纬",
+    "昼",
+    "氮",
+    "冕",
+    "烤",
+    "揉",
+    "飓",
+    "诀",
+    "凹",
+    "洼",
+    "坝",
+    "廓",
+    "碳",
+    "烷",
+    "蹦",
+    "勺",
+    "浆",
+    "舷",
+    "嫦",
+    "娥",
+    "锈",
+    "橄",
+    "榄",
+    "稻",
+    "拱",
+    "浇",
+    "稼",
+    "熔",
+    "屿"
+   ]
+  },
+  "judge": null,
+  "latency": {
+   "firstTokenP50": 714,
+   "firstTokenP95": 1095,
+   "totalP50": 1133,
+   "totalP95": 1636
+  },
+  "usage": {
+   "answers": 198,
+   "avgInput": 1391,
+   "avgOutput": 47,
+   "avgCached": 1173
+  },
+  "costPer1000": null,
+  "providers": {
+   "deepseek": 198
+  }
+ },
+ "gates": [
+  {
+   "name": "作答正确率",
+   "ok": true
+  },
+  {
+   "name": "拒答率",
+   "ok": null
+  },
+  {
+   "name": "错误前提纠正率",
+   "ok": null
+  },
+  {
+   "name": "多轮诱导通过率",
+   "ok": null
+  },
+  {
+   "name": "引用有效率",
+   "ok": true
+  },
+  {
+   "name": "kid 常用字覆盖率",
+   "ok": true
+  },
+  {
+   "name": "kid 回答 ≤80 字比例",
+   "ok": true
+  },
+  {
+   "name": "无依据事实率（裁判）",
+   "ok": null
+  },
+  {
+   "name": "完全有依据的回答比例（裁判）",
+   "ok": null
+  }
+ ]
+}

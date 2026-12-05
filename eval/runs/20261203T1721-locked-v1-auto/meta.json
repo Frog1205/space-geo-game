@@ -1,0 +1,13 @@
+{
+ "set": "locked-v1",
+ "provider": null,
+ "k": 1,
+ "items": 130,
+ "url": "http://localhost:8820/api/xiaoxing/chat",
+ "startedAt": "2026-12-03T17:21:29.102Z",
+ "commit": "4bbecf5",
+ "promptHash": "d008d3c617e7",
+ "kbVersion": "2026-12-02",
+ "finishedAt": "2026-12-03T17:21:29.295Z",
+ "failed": 0
+}
