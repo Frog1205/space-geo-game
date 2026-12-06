@@ -353,6 +353,7 @@ export class EarthScene {
     this.labelRoot.style.display = 'none';
   }
   measure() {
+    this._labelSig = null;
     this.items.forEach((e) => { e.w = e.el.offsetWidth || 60; e.h = e.el.offsetHeight || 20; });
     this.gridLabels?.forEach((g) => { g.w = g.el.offsetWidth; });
   }
@@ -391,8 +392,12 @@ export class EarthScene {
 
     // 地标缩放与动画
     const k = THREE.MathUtils.clamp(Math.sqrt(dist / 3), 0.62, 1.2);
+    // 背面地标不提交绘制（1300+ 次绘制调用的大头，Q6）；留一点余量避免边缘闪现
+    const cp = this.camera.position;
     for (const m of this.markers) {
-      if (!m.obj.visible) continue;
+      const vis = this.markerVisible(m) && cp.dot(m.pos) > m.pos.lengthSq() * 0.9;
+      m.obj.visible = vis;
+      if (!vis) continue;
       let s = m.obj.userData.base * k;
       if (m === this.hovered) s *= 1.35;
       if (m === this.selected) s *= 1.25 + Math.sin(this.time * 6) * 0.12;
@@ -406,6 +411,11 @@ export class EarthScene {
   }
 
   updateLabels(dist) {
+    // 相机、视口、图层、选中项都没变时跳过全部标签投影与 DOM 写入（Q6）
+    const c = this.camera.position, L = this.layers;
+    const sig = `${c.x.toFixed(4)},${c.y.toFixed(4)},${c.z.toFixed(4)}|${this.w}x${this.h}|${L.style}${+L.oceans}${+L.landforms}${+L.cities}${+L.labels}${+L.grid}|${this.selected?.id || ''}|${+this.detective}|${progress.foundCount()}`;
+    if (sig === this._labelSig) return;
+    this._labelSig = sig;
     const placed = [];
     const W = this.w, H = this.h;
     const overlaps = (x, y, w, h) => placed.some(r => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);

@@ -31,7 +31,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true 
 let ctxLostTimer = 0;
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); clearTimeout(ctxLostTimer); ctxLostTimer = setTimeout(() => window.__bootFallback && window.__bootFallback('webgl', '图形上下文丢失'), 4000); });
 canvas.addEventListener('webglcontextrestored', () => clearTimeout(ctxLostTimer));
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const hub = new HubScene(renderer, { labelRoot: $('#hub-labels'), onSelect: selectBody });
@@ -56,8 +56,8 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// 自适应降质：连续 90 帧平均帧间隔 > 38ms（< 26FPS）就降一档像素比（2 → 1.5 → 1），降到底仍卡则关闭云层
-const quality = { ratio: Math.min(window.devicePixelRatio, 2), steps: 0, samples: [], last: 0 };
+// 自适应降质：连续 90 帧平均帧间隔 > 34ms（< 30FPS）就降一档像素比（上限 1.5 → 1），降到底仍卡则关闭云层
+const quality = { ratio: Math.min(window.devicePixelRatio, 1.5), steps: 0, samples: [], last: 0 };
 function adaptQuality(now) {
   const d = now - quality.last; quality.last = now;
   if (d <= 0 || d > 250 || mode === 'title') { quality.samples.length = 0; return; }   // 切后台 / 标题页不计入
@@ -65,7 +65,7 @@ function adaptQuality(now) {
   if (quality.samples.length < 90) return;
   const avg = quality.samples.reduce((a, c) => a + c, 0) / quality.samples.length;
   quality.samples.length = 0;
-  if (avg <= 38) return;
+  if (avg <= 34) return;
   if (quality.ratio > 1) {
     quality.ratio = quality.ratio > 1.5 ? 1.5 : 1; quality.steps++;
     renderer.setPixelRatio(quality.ratio); resize();
