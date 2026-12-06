@@ -22,11 +22,11 @@ export function initSource(ctx) {
     const body = hub.bodies.find(b => b.id === kind);
     if (body && !body.unlocked) { sfx.wrong(); toast(`🔒 达到 Lv${body.unlock} 才能解锁${body.name}`); return; }
     sfx.whoosh();
-    const scene = kind === 'earth' ? earth : planets[kind];
     const arrive = () => {   // 等场景就绪（首次进入要构建），再飞到地点并打开知识卡
       const t0 = performance.now();
       const tryOpen = () => {
-        const entry = ctx.mode === kind ? scene.items?.get?.(ent) : null;   // 地球首次进入要先构建，ctx.mode 稍后才切换
+        const scene = kind === 'earth' ? earth : planets[kind];   // 星球场景按需加载，进入后才有
+        const entry = ctx.mode === kind ? scene?.items?.get?.(ent) : null;   // 地球首次进入要先构建，ctx.mode 稍后才切换
         if (entry) {
           if (kind === 'earth' && ctx.quest) stopDetective();
           if (scene.flyTo && entry.item.lon !== undefined) scene.flyTo(entry.item.lon, entry.item.lat, 1.7);

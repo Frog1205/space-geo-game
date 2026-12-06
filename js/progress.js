@@ -4,9 +4,7 @@ import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES, LANDFORM_CATS } from '../data/landforms.js';
 import { isYesterday } from './daily.js';
 import { ROUTES } from '../data/routes.js';
-import { MOON } from '../data/moon.js';
-import { MARS } from '../data/mars.js';
-import { GALAXY } from '../data/galaxy.js';
+import { MOON_IDS, MARS_IDS, GALAXY_IDS } from '../data/bodies.js';
 
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
@@ -35,9 +33,9 @@ export const BADGES = [
   { id: 'cityAll', name: '环球都市通', icon: '🌆', desc: '探访全部 500 万人以上城市', test: (f) => CITIES.every(c => f[c.id]) },
   { id: 'allCont', name: '六洲城市之旅', icon: '✈️', desc: '在六个有人定居的大洲各探访一座城市', test: (f) => ['AS', 'EU', 'AF', 'NA', 'SA', 'OC'].every(k => CITIES.some(c => c.cont === k && f[c.id])) },
   // 宇宙与坚持：test 的第二个参数是整个存档（只读已有字段，不新增存档字段）
-  { id: 'moonAll', name: '月球探险家', icon: '🌙', desc: '发现月球上的全部地标', test: (f) => MOON.every(m => f[m.id]) },
-  { id: 'marsAll', name: '火星探险家', icon: '🔴', desc: '发现火星上的全部地标', test: (f) => MARS.every(m => f[m.id]) },
-  { id: 'galaxyAll', name: '银河旅行者', icon: '🌌', desc: '看遍银河系里的全部天体卡片', test: (f) => GALAXY.every(g => f[g.id]) },
+  { id: 'moonAll', name: '月球探险家', icon: '🌙', desc: '发现月球上的全部地标', test: (f) => MOON_IDS.every(id => f[id]) },
+  { id: 'marsAll', name: '火星探险家', icon: '🔴', desc: '发现火星上的全部地标', test: (f) => MARS_IDS.every(id => f[id]) },
+  { id: 'galaxyAll', name: '银河旅行者', icon: '🌌', desc: '看遍银河系里的全部天体卡片', test: (f) => GALAXY_IDS.every(id => f[id]) },
   { id: 'routes3', name: '路线达人', icon: '🗺️', desc: '完成 3 条主题探险路线', test: (f, st) => ROUTES.filter(r => st['route-' + r.id]).length >= 3 },
   { id: 'streak7', name: '七天探索', icon: '🔥', desc: '连续探索 7 天（每天完成一次每日挑战）', test: (f, st) => (st.streak?.best || 0) >= 7 },
   { id: 'wonders', name: '奇观猎人', icon: '🧭', desc: '发现所有峡谷、奇石和海洋奇观', test: (f) => LANDFORMS.filter(l => ['wonder', 'sea'].includes(LANDFORM_TYPES[l.type].cat)).every(l => f[l.id]) },

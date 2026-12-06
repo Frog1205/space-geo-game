@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs';
 import { MOON, MOON_TYPES } from '../data/moon.js';
 import { MARS, MARS_TYPES, MARS_COMPARE, compareRatio, compareNote } from '../data/mars.js';
 import { GALAXY, GALAXY_TYPES } from '../data/galaxy.js';
+import { MOON_IDS, MARS_IDS, GALAXY_IDS } from '../data/bodies.js';
 const kb = JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url), 'utf8')).facts;
 const errs = [];
+for (const [n, ids, list] of [['月球', MOON_IDS, MOON], ['火星', MARS_IDS, MARS], ['银河', GALAXY_IDS, GALAXY]]) if (JSON.stringify(ids) !== JSON.stringify(list.map(x => x.id))) errs.push(`data/bodies.js 的${n} ID 与 data 不一致，请同步`);
 for (const [name, list, types] of [['月球', MOON, MOON_TYPES], ['火星', MARS, MARS_TYPES]]) {
   if (list.length !== 15) errs.push(`${name}地标应为 15 个，实际 ${list.length}`);
   const ids = new Set();

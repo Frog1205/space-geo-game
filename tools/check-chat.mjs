@@ -73,6 +73,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   // 7. 地点卡片"💬 问小星"（F9）：城市 / 地貌 / 月球地标各点一次，聊天里出现该地点的回答并带知识来源；湖泊卡片不显示按钮
   await p.evaluate(() => localStorage.removeItem('xingtu-chat-v1'));
   await p.reload(); await enter(p);
+  await p.evaluate(() => window.__game.loadPlanets());   // 星球场景按需加载（Q7）
   await p.evaluate(() => window.__game.enterEarth());
   await p.waitForFunction(() => window.__game.earth.controls?.enabled, null, { timeout: 120000 });
   await p.evaluate(() => { const c = document.querySelector('#chat'); c.classList.add('hidden'); });
