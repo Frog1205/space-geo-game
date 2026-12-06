@@ -397,7 +397,7 @@ body.age-senior .mastery-row { font-size: 18px; }
   .ql-clue { font-size: 13px; }
 }
 @media (max-width: 720px) {
-  body:has(.qline:not(.hidden)) .card { max-height: 40%; }
+  body.qline-open .card { max-height: 40%; }
 }
 
 /* 兜底页 */
@@ -413,7 +413,7 @@ body.age-senior .mastery-row { font-size: 18px; }
 @keyframes dotb { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 .retry-btn { margin-left: 6px; }
 /* 浮层互斥：卡片或聊天打开时收起向导，避免挡住 / 被挡住 */
-body:has(#card:not(.hidden)) .guide, body:has(#chat:not(.hidden)) .guide { display: none; }
+body.card-open .guide, body.chat-open .guide { display: none; }   /* body 类由 main.js 的 syncOverlayClasses 维护（不用 :has()，兼容旧浏览器） */
 .lbl:focus-visible, .hub-label:focus-visible, #stage:focus-visible { outline: 4px solid #6c5ce7; outline-offset: 2px; }
 
 .help-pane h3 { margin: 12px 0 2px; font-size: 16px; }

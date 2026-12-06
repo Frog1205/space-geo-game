@@ -751,4 +751,17 @@ window.addEventListener('keydown', (e) => {
 });
 
 // 调试/测试入口
+// 卡片 / 聊天 / 任务线开关时同步 body 类（CSS 不再依赖 :has()，Q8）。监听 class 变化，覆盖所有开关路径
+function syncOverlayClasses() {
+  for (const [id, cls] of [['card', 'card-open'], ['chat', 'chat-open'], ['qline', 'qline-open']]) {
+    const el = document.getElementById(id);
+    if (el) document.body.classList.toggle(cls, !el.classList.contains('hidden'));
+  }
+}
+{
+  const ov = new MutationObserver(syncOverlayClasses);
+  for (const id of ['card', 'chat', 'qline']) { const el = document.getElementById(id); if (el) ov.observe(el, { attributes: true, attributeFilter: ['class'] }); }
+  syncOverlayClasses();
+}
+
 window.__game = { errors: errorLog, guessState: () => guessUI.state(), startOnboarding: () => onboard.start(), quality, progress, earth, get moon() { return planets.moon; }, get mars() { return planets.mars; }, get galaxy() { return planets.galaxy; }, planets, loadPlanets, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
