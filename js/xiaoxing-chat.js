@@ -61,6 +61,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   }
   function open(m = null) {
     panel.classList.remove('hidden'); onOpen();
+    loadKnowledge().catch(() => {});   // 打开面板就预取知识库（离线作答 / 来源标签都要用），玩家打字的几秒里下载完，首字不用再等（Q21）
     if ((m?.city || null) !== (mascot?.city || null) || !log.children.length) { setMascot(m); if (!m) restore(); }
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);

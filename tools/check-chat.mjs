@@ -20,7 +20,9 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.waitForSelector('.chat-log .msg.bot .src', { timeout: 15000 });
   ok(!!(await p.$('.chat-log .msg.bot .tts-btn')), `${name} 回答后应有朗读按钮`);
   // 2. 刷新后保留
-  await p.reload(); await enter(p); await openChat();
+  await p.reload(); await enter(p);
+  await p.route('**/data/knowledge.json', r => r.abort());   // 打开面板会预取知识库（Q21），所以要在打开前就让它失败，才能测到第 4 步的失败路径
+  await openChat();
   ok((await p.$$('.chat-log .msg.user')).length === 1, `${name} 刷新后应保留 1 条历史`);
   // 3. 停止：服务端挂起
   await p.route('**/api/xiaoxing/chat', () => { /* 永不响应 */ });
@@ -34,7 +36,6 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.unroute('**/api/xiaoxing/chat');
   // 4. 失败 + 重试：POST 与知识库都失败
   await p.route('**/api/xiaoxing/chat', r => r.abort());
-  await p.route('**/data/knowledge.json', r => r.abort());
   await p.fill('.chat-form input', '南极洲有人住吗？'); await p.click('.chat-form button');
   await p.waitForSelector('.retry-btn', { timeout: 8000 });
   await p.unroute('**/data/knowledge.json'); await p.unroute('**/api/xiaoxing/chat');
