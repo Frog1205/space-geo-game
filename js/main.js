@@ -710,6 +710,17 @@ document.querySelectorAll('.modal').forEach(m => {
     } else if (prev) { try { prev.focus({ preventScroll: true }); } catch {} prev = null; }
   }).observe(m, { attributes: true, attributeFilter: ['class'] });
 });
+// 焦点陷阱：有浮层（弹窗 / 卡片 / 小星对话）打开时，Tab 只在最上层浮层内循环，不跑到背后的画面和按钮
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const vis = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
+  const open = [...document.querySelectorAll('.modal'), document.getElementById('card'), document.getElementById('chat')].filter(vis);
+  const root = open[open.length - 1]; if (!root) return;
+  const f = [...root.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length && !el.closest('.hidden'));
+  if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+});
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate):not(#age-pick)').forEach(m => show(m, false)); closeCard(); chat.close(); guessUI.stop(); } });
 
 // ---------- 键盘操作 ----------
