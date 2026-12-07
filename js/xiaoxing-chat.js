@@ -45,7 +45,9 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   function add(role, html) {
     const d = document.createElement('div');
     d.className = 'msg ' + role; d.innerHTML = html;
-    log.appendChild(d); log.scrollTop = log.scrollHeight;
+    log.appendChild(d);
+    while (log.children.length > 60) log.firstElementChild.remove();   // 长时间聊天只保留最近 60 条，避免 DOM 无限增长（Q11）
+    log.scrollTop = log.scrollHeight;
     return d;
   }
   const head = panel.querySelector('.chat-head b');

@@ -764,4 +764,4 @@ function syncOverlayClasses() {
   syncOverlayClasses();
 }
 
-window.__game = { errors: errorLog, guessState: () => guessUI.state(), startOnboarding: () => onboard.start(), quality, progress, earth, get moon() { return planets.moon; }, get mars() { return planets.mars; }, get galaxy() { return planets.galaxy; }, planets, loadPlanets, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
+window.__game = { renderer, errors: errorLog, guessState: () => guessUI.state(), startOnboarding: () => onboard.start(), quality, progress, earth, get moon() { return planets.moon; }, get mars() { return planets.mars; }, get galaxy() { return planets.galaxy; }, planets, loadPlanets, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
