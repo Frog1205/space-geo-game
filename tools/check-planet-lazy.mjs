@@ -32,6 +32,19 @@ await p.evaluate(() => { const l = document.querySelector('#chat .chat-log'); l.
 await p.evaluate(() => document.querySelector('#t-chip').click());
 await p.waitForFunction(() => !document.querySelector('#card').classList.contains('hidden'), null, { timeout: 20000 }).catch(() => {});
 ok(await p.evaluate(() => !document.querySelector('#card').classList.contains('hidden') && document.querySelector('#card-title, #card h2, #card h3')?.textContent.includes('阿波罗')), '知识来源应打开月球地标卡片');
+// 慢网：星球脚本 9 秒才下载完，知识来源仍应打开月球地标卡片（原先 8 秒总超时会放弃）
+{
+  const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push(String(e)));
+  await p2.route('**/js/planet-scenes.js', async r => { await new Promise(res => setTimeout(res, 9000)); r.continue(); });
+  await p2.goto('http://localhost:8000/'); await p2.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });
+  await p2.click('#btn-start'); await p2.waitForFunction(() => document.querySelector('#title').classList.contains('hidden'), null, { timeout: 60000 });
+  await p2.evaluate(() => { const g = window.__game; g.progress.flag('onboarded', true); g.progress.state.xp = 999999; g.hub.refresh(); });
+  await p2.evaluate(() => { const l = document.querySelector('#chat .chat-log'); l.insertAdjacentHTML('beforeend', '<div class="msg bot"><button type="button" class="src-chip" id="t-chip" data-ent="moon-0">测试来源</button></div>'); });
+  await p2.evaluate(() => document.querySelector('#t-chip').click());
+  await p2.waitForFunction(() => !document.querySelector('#card').classList.contains('hidden'), null, { timeout: 40000 }).catch(() => {});
+  ok(await p2.evaluate(() => !document.querySelector('#card').classList.contains('hidden')), '慢网（9 秒）下知识来源也应打开月球地标卡片');
+  await p2.close();
+}
 ok(errs.length === 0, '控制台报错：' + errs.join(' | '));
 await b.close();
 if (bad) { console.log('✗ check-planet-lazy 失败', bad); process.exit(1); } else console.log('✓ check-planet-lazy 通过');

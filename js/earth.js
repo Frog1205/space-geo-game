@@ -242,7 +242,7 @@ export class EarthScene {
     if (k === 'clouds') this.clouds.visible = v;
     if (k === 'grid') this.grid.visible = v;
     if (k === 'landforms' || k === 'cities') {
-      for (const m of this.markers) m.obj.visible = this.markerVisible(m);
+      for (const m of this.markers) m.obj.visible = !this.hideMarkers && this.markerVisible(m);
     }
   }
   markerVisible(m) {
@@ -395,7 +395,7 @@ export class EarthScene {
     // 背面地标不提交绘制（1300+ 次绘制调用的大头，Q6）；留一点余量避免边缘闪现
     const cp = this.camera.position;
     for (const m of this.markers) {
-      const vis = this.markerVisible(m) && cp.dot(m.pos) > m.pos.lengthSq() * 0.9;
+      const vis = !this.hideMarkers && this.markerVisible(m) && cp.dot(m.pos) > m.pos.lengthSq() * 0.9;   // hideMarkers：猜地点时隐藏小旗（ui-guess）
       m.obj.visible = vis;
       if (!vis) continue;
       let s = m.obj.userData.base * k;

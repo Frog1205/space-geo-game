@@ -23,7 +23,7 @@ export function initSource(ctx) {
     if (body && !body.unlocked) { sfx.wrong(); toast(`🔒 达到 Lv${body.unlock} 才能解锁${body.name}`); return; }
     sfx.whoosh();
     const arrive = () => {   // 等场景就绪（首次进入要构建），再飞到地点并打开知识卡
-      const t0 = performance.now();
+      const t0 = performance.now(); let tReady = 0;   // 星球场景按需加载：慢网下载期间最多等 30 秒，场景就绪后再给 8 秒构建
       const tryOpen = () => {
         const scene = kind === 'earth' ? earth : planets[kind];   // 星球场景按需加载，进入后才有
         const entry = ctx.mode === kind ? scene?.items?.get?.(ent) : null;   // 地球首次进入要先构建，ctx.mode 稍后才切换
@@ -31,7 +31,11 @@ export function initSource(ctx) {
           if (kind === 'earth' && ctx.quest) stopDetective();
           if (scene.flyTo && entry.item.lon !== undefined) scene.flyTo(entry.item.lon, entry.item.lat, 1.7);
           setTimeout(() => { if (ctx.mode === kind) openCard(entry.item); }, 900);
-        } else if (!/-body$/.test(ent) && performance.now() - t0 < 8000) setTimeout(tryOpen, 150);
+        } else if (!/-body$/.test(ent)) {
+          const now = performance.now();
+          if (ctx.mode === kind && !tReady) tReady = now;
+          if (tReady ? now - tReady < 8000 : now - t0 < 30000) setTimeout(tryOpen, 150);
+        }
       };
       tryOpen();
     };

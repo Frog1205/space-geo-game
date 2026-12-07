@@ -25,7 +25,7 @@ export function initGuess(ctx) {
     if (ctx.quest) stopDetective();
     closeCard();
     earth.setDetective(true);
-    for (const m of earth.markers) m.obj.visible = false;   // 隐藏地标小旗，不然位置一眼就看出来
+    earth.hideMarkers = true; for (const m of earth.markers) m.obj.visible = false;   // 隐藏地标小旗，不然位置一眼就看出来
     earth.guessMode = true;
     document.body.classList.add('questing');
     const qs = pickTargets(allItems());
@@ -36,7 +36,7 @@ export function initGuess(ctx) {
   }
   function stopGuess() {
     if (!guess && $('#guess').classList.contains('hidden')) return;
-    guess = null; earth.guessMode = false;
+    guess = null; earth.guessMode = false; earth.hideMarkers = false;
     if (earth.built) { earth.setDetective(false); for (const m of earth.markers) m.obj.visible = earth.markerVisible(m); }
     if (!ctx.quest) document.body.classList.remove('questing');
     show($('#guess'), false);
