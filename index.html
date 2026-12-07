@@ -12,6 +12,35 @@
   <script type="importmap">
     { "imports": { "three": "./lib/three.module.js" } }
   </script>
+  <!-- import map 必须写在 modulepreload 之前，否则 three 解析失败。首屏模块一次性并行预取，避免慢网下逐层加载（Q10；新增静态 import 时同步这里） -->
+  <link rel="modulepreload" href="lib/three.module.js" />
+  <link rel="modulepreload" href="lib/three.core.js" />
+  <link rel="modulepreload" href="js/main.js" />
+  <link rel="modulepreload" href="js/hub.js" />
+  <link rel="modulepreload" href="js/earth.js" />
+  <link rel="modulepreload" href="js/texture.js" />
+  <link rel="modulepreload" href="js/models.js" />
+  <link rel="modulepreload" href="js/progress.js" />
+  <link rel="modulepreload" href="js/motion.js" />
+  <link rel="modulepreload" href="js/audio.js" />
+  <link rel="modulepreload" href="js/tts.js" />
+  <link rel="modulepreload" href="js/save.js" />
+  <link rel="modulepreload" href="js/daily.js" />
+  <link rel="modulepreload" href="js/xiaoxing-chat.js" />
+  <link rel="modulepreload" href="js/xiaoxing-client.js" />
+  <link rel="modulepreload" href="js/xiaoxing-core.js" />
+  <link rel="modulepreload" href="js/knowledge.js" />
+  <link rel="modulepreload" href="js/ui-daily.js" />
+  <link rel="modulepreload" href="js/ui-settings.js" />
+  <link rel="modulepreload" href="js/ui-fly.js" />
+  <link rel="modulepreload" href="js/ui-onboard.js" />
+  <link rel="modulepreload" href="js/ui-source.js" />
+  <link rel="modulepreload" href="lib/OrbitControls.js" />
+  <link rel="modulepreload" href="data/world.js" />
+  <link rel="modulepreload" href="data/cities.js" />
+  <link rel="modulepreload" href="data/landforms.js" />
+  <link rel="modulepreload" href="data/routes.js" />
+  <link rel="modulepreload" href="data/bodies.js" />
 </head>
 <body>
   <canvas id="stage"></canvas>
