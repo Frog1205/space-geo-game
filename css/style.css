@@ -474,9 +474,9 @@ html, body { overscroll-behavior: none; }
 /* 长辈档字号大，小屏上向导气泡会压住侦探 / 猜地点 / 新手引导面板：这些面板打开时收起向导（Q32） */
 @media (max-width: 420px) { body.age-senior.quest-open .guide, body.age-senior.guess-open .guide, body.age-senior.onboard-open .guide { display: none; } }
 
-/* 窄屏（≤420px，含 iPhone 13 的 390px）：地球场景里 HUD 有 8 个 44px 按钮 + 等级条，一行放不下（最右的设置按钮会跑出屏幕、等级条被挤没）。
+/* 窄屏（≤500px，含 iPhone 13 的 390px 与 480px 小平板窗口）：地球场景里 HUD 有 8 个 44px 按钮 + 等级条，一行放不下（最右的设置按钮会跑出屏幕、等级条被挤没）。
    让按钮另起一行靠右，等级条恢复正常宽度；依赖 HUD 高度的面板整体下移 52px（Q35） */
-@media (max-width: 420px) {
+@media (max-width: 500px) {
   #hud { flex-wrap: wrap; row-gap: 2px; }
   #hud .hud-right { flex: 0 0 100%; margin-left: 0; justify-content: flex-end; }
   .quest, .qline, .onboard { top: calc(122px + var(--safe-t)); }
