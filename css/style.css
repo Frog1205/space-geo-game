@@ -456,3 +456,13 @@ body.hc .btn, body.hc .seg button, body.hc .lbl { border-color: #000; }
 body.hc .seg button.on { background: var(--sun); color: #000; outline: 2px solid #000; outline-offset: -4px; }
 /* 弹层右上角有关闭按钮：标题行右侧留位，避免标题里的按钮（如"生成明信片"）换行后压在关闭按钮下（Q14） */
 .modal-box > h2 { padding-right: 52px; }
+
+/* Q27 手机：浮层滚到尽头不带动背后页面 / 触发下拉刷新；视口高度跟随地址栏伸缩（不支持 dvh 的浏览器保持上面的 100% / 100vh） */
+.card, .modal, .modal-box, .chat, .chat-log { overscroll-behavior: contain; }
+html, body { overscroll-behavior: none; }
+@supports (height: 100dvh) {
+  @media (max-width: 900px) {
+    html, body, #stage { height: 100dvh; }
+    .chat { height: min(520px, 70dvh); }
+  }
+}
