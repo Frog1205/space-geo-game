@@ -1,4 +1,4 @@
-// Q36/Q37 HUD 各宽度（及横屏）下不溢出：子元素与按钮都在视口内、按钮互不重叠、等级条宽度 ≥ 48px。先起静态服务器（8000）。
+// Q36/Q37 HUD（横屏另检查 HUD 不进入画面中央 40%） 各宽度（及横屏）下不溢出：子元素与按钮都在视口内、按钮互不重叠、等级条宽度 ≥ 48px。先起静态服务器（8000）。
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
@@ -27,6 +27,7 @@ for (const [w, h] of SIZES) {
         const a = btns[i].getBoundingClientRect(), c = btns[j].getBoundingClientRect();
         if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1) out.push(`按钮重叠 ${name(btns[i])} / ${name(btns[j])}`);
       }
+      if (innerWidth > innerHeight && innerWidth < 900) { const hb = Math.max(...kids.map(e => e.getBoundingClientRect().bottom)); if (hb > innerHeight * 0.3) out.push(`横屏 HUD 底部 ${Math.round(hb)}px 进入画面中央 40%（> ${Math.round(innerHeight * 0.3)}）`); }
       const bar = [...hud.querySelectorAll('[id*=level], [class*=level], [class*=xp], [id*=xp]')].filter(vis).map(e => e.getBoundingClientRect().width).filter(x => x > 0);
       const barMax = bar.length ? Math.max(...bar) : null;
       if (barMax !== null && barMax < 48) out.push(`等级条过窄 ${Math.round(barMax)}px`);

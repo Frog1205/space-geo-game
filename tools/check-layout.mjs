@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const ALL = [[320, 568], [375, 667], [667, 375], [768, 1024], [1920, 1080]];
+const ALL = [[320, 568], [375, 667], [667, 375], [844, 390], [768, 1024], [1920, 1080]];
 const only = process.argv[2];   // 可选：只测一个尺寸，如 node tools/check-layout.mjs 667x375
 const SIZES = only ? ALL.filter(([w, h]) => `${w}x${h}` === only) : ALL;
 const SEL = ['#hud', '#layers', '#guide', '#card', '.quest', '#chat', '#onboard', '#toasts'];
