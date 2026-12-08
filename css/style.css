@@ -466,3 +466,7 @@ html, body { overscroll-behavior: none; }
     .chat { height: min(520px, 70dvh); }
   }
 }
+
+/* 带重试按钮的提示：可点击、不挡画面 */
+.toast-retry { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+.toast-retry .btn { min-height: 44px; flex: none; }

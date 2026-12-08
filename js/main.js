@@ -97,6 +97,16 @@ function toast(msg, cls = '') {
   $('#toasts').appendChild(el);
   setTimeout(() => el.remove(), 2700);
 }
+// 带"重试"按钮的提示（按需模块加载失败时用）；停留 8 秒，同一时间只留一条
+function toastRetry(msg, retry) {
+  $('#toasts').querySelectorAll('.toast-retry').forEach(e => e.remove());
+  const el = document.createElement('div'); el.className = 'toast toast-retry';
+  const span = document.createElement('span'); span.textContent = msg;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-small'; b.textContent = '🔄 重试';
+  b.addEventListener('click', () => { el.remove(); retry(); });
+  el.append(span, b); $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 8000);
+}
 const show = (el, on = true) => el.classList.toggle('hidden', !on);
 // 全局错误兜底：每个会话最多提示一次，最近 5 条错误留给调试（window.__game.errors）
 const errorLog = []; let errorToasted = false;
@@ -571,7 +581,7 @@ function lazyUI(triggers, load) {
   const h = async (e) => {
     e.stopImmediatePropagation(); e.preventDefault();
     const btn = e.currentTarget; if (busy) return; busy = true;
-    try { await load(); } catch { toast('这个功能暂时打不开，请检查网络后再试'); busy = false; return; }
+    try { await load(); } catch { busy = false; toastRetry('这个功能暂时打不开，请检查网络后再试', () => btn.click()); return; }
     els.forEach(b => b.removeEventListener('click', h, true));
     btn.click();
   };
