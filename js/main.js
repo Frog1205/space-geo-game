@@ -736,16 +736,47 @@ window.addEventListener('keydown', (e) => {
   const i = f.indexOf(document.activeElement);
   if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
 });
-// Esc 每次只关最上层浮层；庆祝 / 年龄选择弹窗不响应；没有浮层时才退出猜地点
-window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+// 关闭最上层浮层。返回 'none'（没有浮层）/ 'blocked'（最上层是庆祝 / 年龄选择弹窗，不可关）/ 'closed'
+function dismissTop() {
   const top = topOverlay();
-  if (!top) { guessUI.stop(); return; }
-  if (top.id === 'celebrate' || top.id === 'age-pick') return;
+  if (!top) return 'none';
+  if (top.id === 'celebrate' || top.id === 'age-pick') return 'blocked';
   if (top.id === 'card') closeCard();
   else if (top.id === 'chat') chat.close();
   else show(top, false);
+  return 'closed';
+}
+// Esc 每次只关最上层浮层；没有浮层时才退出猜地点
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && dismissTop() === 'none') guessUI.stop();
 });
+
+// 手机返回键（Q26）：每有一层浮层 / 猜地点就 pushState 一条记录；返回键（popstate）只关最上层；
+// 用界面关掉浮层时，把多余的记录用 history.go 弹掉，历史不会越按越多
+let pushed = 0, ignorePop = false, dirtyHist = false;
+const histLayers = () => {
+  const vis = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
+  return [document.getElementById('card'), document.getElementById('chat'), document.getElementById('guess'), ...document.querySelectorAll('.modal')].filter(vis).length;
+};
+function syncHistory() {
+  if (ignorePop) { dirtyHist = true; return; }
+  const n = histLayers();
+  try {
+    while (pushed < n) { history.pushState({ xtLayer: pushed + 1 }, ''); pushed++; }
+    if (pushed > n) { const k = pushed - n; pushed = n; ignorePop = true; history.go(-k); setTimeout(() => { if (ignorePop) { ignorePop = false; if (dirtyHist) { dirtyHist = false; syncHistory(); } } }, 800); }
+  } catch { /* 沙盒 / 禁用 history：放弃，返回键走浏览器默认 */ }
+}
+window.addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; if (dirtyHist) { dirtyHist = false; syncHistory(); } return; }
+  if (!pushed) return;
+  pushed--;
+  if (dismissTop() === 'none') guessUI.stop();
+  syncHistory();   // 最上层不可关时补回刚弹掉的记录
+});
+{
+  const mo = new MutationObserver(syncHistory);
+  for (const el of [document.getElementById('card'), document.getElementById('chat'), document.getElementById('guess'), ...document.querySelectorAll('.modal')]) if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+}
 
 // ---------- 键盘操作 ----------
 // 画布说明；方向键旋转、+/- 缩放；标签可用 Tab 聚焦、Enter / 空格打开（不可见的标签浏览器本身不会聚焦）
