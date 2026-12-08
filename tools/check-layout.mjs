@@ -28,6 +28,7 @@ for (const [w, h] of SIZES) {
       ok(!(ox > 4 && oy > 4), `${w}x${h} [${label}] ${a.sel} 与 ${c.sel} 重叠 ${Math.round(ox)}x${Math.round(oy)}`);
     }
   };
+  if (process.env.SENIOR) await p.evaluate(() => { window.__game.progress.setting?.('age', 'senior'); document.body.classList.add('age-senior'); });   // Q32：SENIOR=1 长辈模式
   await p.evaluate(() => window.__game.progress.flag('onboarded', true)); await p.waitForTimeout(200);
   await check('基础');
   // 打开城市卡片

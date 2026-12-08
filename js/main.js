@@ -841,14 +841,14 @@ window.addEventListener('keydown', (e) => {
 // 调试/测试入口
 // 卡片 / 聊天 / 任务线开关时同步 body 类（CSS 不再依赖 :has()，Q8）。监听 class 变化，覆盖所有开关路径
 function syncOverlayClasses() {
-  for (const [id, cls] of [['card', 'card-open'], ['chat', 'chat-open'], ['qline', 'qline-open']]) {
+  for (const [id, cls] of [['card', 'card-open'], ['chat', 'chat-open'], ['qline', 'qline-open'], ['quest', 'quest-open'], ['guess', 'guess-open'], ['onboard', 'onboard-open']]) {
     const el = document.getElementById(id);
     if (el) document.body.classList.toggle(cls, !el.classList.contains('hidden'));
   }
 }
 {
   const ov = new MutationObserver(syncOverlayClasses);
-  for (const id of ['card', 'chat', 'qline']) { const el = document.getElementById(id); if (el) ov.observe(el, { attributes: true, attributeFilter: ['class'] }); }
+  for (const id of ['card', 'chat', 'qline', 'quest', 'guess', 'onboard']) { const el = document.getElementById(id); if (el) ov.observe(el, { attributes: true, attributeFilter: ['class'] }); }
   syncOverlayClasses();
 }
 

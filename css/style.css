@@ -470,3 +470,6 @@ html, body { overscroll-behavior: none; }
 /* 带重试按钮的提示：可点击、不挡画面 */
 .toast-retry { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
 .toast-retry .btn { min-height: 44px; flex: none; }
+
+/* 长辈档字号大，小屏上向导气泡会压住侦探 / 猜地点 / 新手引导面板：这些面板打开时收起向导（Q32） */
+@media (max-width: 420px) { body.age-senior.quest-open .guide, body.age-senior.guess-open .guide, body.age-senior.onboard-open .guide { display: none; } }
