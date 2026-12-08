@@ -4,32 +4,21 @@ import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES, LANDFORM_CATS } from '../data/landforms.js';
 import { isYesterday } from './daily.js';
 import { ROUTES } from '../data/routes.js';
+import { normalizeState, isObj } from './state-normalize.js';
 import { MOON_IDS, MARS_IDS, GALAXY_IDS } from '../data/bodies.js';
 
 const KEY = 'xingtu-progress-v1';
 const listeners = new Set();
 
 const defaults = () => ({ xp: 0, found: {}, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, detectiveBest: 0, tipsSeen: false, onboarded: false, weak: {}, knowledge: {}, crafted: {}, quests: {}, questActive: '', daily: null, streak: { n: 0, last: '', best: 0 } });
-let state = load();
+let state;   // 在 TOPICS / BADGES 定义之后由 load() 初始化
 
-function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
-// 存档校验：字段类型与默认值不符（被手改 / 旧版本 / 损坏）时，该字段退回默认值，其余合法字段保留
-function sanitize(s) {
-  const d = defaults(), out = { ...s };
-  for (const k of Object.keys(d)) {
-    const dv = d[k], v = s[k];
-    if (dv === null) { if (v !== null && !isObj(v)) out[k] = null; continue; }
-    if (typeof dv === 'number') { if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) out[k] = dv; }
-    else if (isObj(dv)) { out[k] = isObj(v) ? { ...dv, ...v } : dv; }
-    else if (typeof v !== typeof dv) out[k] = dv;
-  }
-  return out;
-}
+// 存档校验：本地读取与导入共用 js/state-normalize.js；不合法的字段退回默认值，其余合法字段保留
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     // 旧存档没有 onboarded 字段：视为老玩家，不再弹出新手引导
-    if (isObj(s) && typeof s.xp === 'number' && Number.isFinite(s.xp)) return sanitize({ ...defaults(), onboarded: 'onboarded' in s ? !!s.onboarded : true, ...s, settings: { ...defaults().settings, ...(isObj(s.settings) ? s.settings : {}) } });
+    if (isObj(s) && typeof s.xp === 'number' && Number.isFinite(s.xp)) return normalizeState({ ...s, onboarded: 'onboarded' in s ? !!s.onboarded : true }, { badgeIds: new Set(BADGES.map(b => b.id)), topics: new Set(TOPICS), keepDaily: true });
   } catch (e) { /* ignore */ }
   return defaults();
 }
@@ -93,6 +82,8 @@ export function starsOf(k) {
   if (k.r >= 6 && !(k.tw && k.tw > (k.t || 0))) return 3;
   return k.r >= 3 ? 2 : 1;
 }
+
+state = load();
 
 export const progress = {
   get state() { return state; },

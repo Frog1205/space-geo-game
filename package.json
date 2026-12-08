@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check:preload": "node tools/check-preload.mjs",
     "test": "node eval/check-contamination.mjs && node tests/guard.mjs && node tools/eval-retrieval.mjs && node tests/smoke.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "eval:contamination": "node eval/check-contamination.mjs"

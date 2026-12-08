@@ -18,6 +18,15 @@ const cases = [
   ['未来版本号', JSON.stringify({ ...good, version: 99, future: { a: 1 } }), 321],
   ['超大值', JSON.stringify({ xp: 321, found: Object.fromEntries(Array.from({ length: 20000 }, (_, i) => ['k' + i, 1])) }), 321],
   ['合法存档', JSON.stringify(good), 321],
+  // Q22 深层字段：每个用例的 verify 在页面里检查规范化后的状态（并保留合法字段）
+  ['streak.n 为字符串', JSON.stringify({ ...good, streak: { n: '3', last: '2026-12-01', best: 5 } }), 321, s => s.streak.n === 0 && s.streak.best === 5 && s.streak.last === '2026-12-01'],
+  ['streak.n 为负数', JSON.stringify({ ...good, streak: { n: -4, last: '2026-12-01', best: 2 } }), 321, s => s.streak.n === 0 && s.streak.best === 2],
+  ['streak.last 非日期', JSON.stringify({ ...good, streak: { n: 2, last: 'yesterday', best: 2 } }), 321, s => s.streak.last === '' && s.streak.n === 2],
+  ['settings.depth 非法值', JSON.stringify({ ...good, settings: { depth: 'xx', age: 'kid', sound: false } }), 321, s => s.settings.depth === 'detail' && s.settings.age === 'kid' && s.settings.sound === false],
+  ['found 条目为数字/null/对象', JSON.stringify({ ...good, found: { 'city-x': 5, 'city-y': null, 'city-z': { a: 1 }, 'city-w': 'x' } }), 321, s => s.found['city-x'] === 5 && !('city-y' in s.found) && !('city-z' in s.found) && !('city-w' in s.found)],
+  ['quests 条目为 null / 数字', JSON.stringify({ ...good, quests: { 'city-1': null, 'city-2': 7, 'city-3': { step: '2', done: 1 } }, questActive: 'city-1' }), 321, s => !('city-1' in s.quests) && !('city-2' in s.quests) && s.quests['city-3'].step === 0],
+  ['deep / weak / knowledge 条目非对象', JSON.stringify({ ...good, weak: { 'city-1': 5, 'city-2': { name: 'x', n: 'a', t: 1 } }, knowledge: { '大洲': 'x' }, badges: { continents: 'yes', bogus: 1 } }), 321, s => !('city-1' in s.weak) && s.weak['city-2'].n === 0 && !('大洲' in s.knowledge) && !('continents' in s.badges) && !('bogus' in s.badges)],
+  ['daily 结构损坏', JSON.stringify({ ...good, daily: { date: new Date().toISOString().slice(0, 10), qs: [null, 5], ans: 'x', done: true } }), 321, s => s.daily === null],
 ];
 async function play(p, errs, tag) {
   await p.goto(url); await p.waitForSelector('#btn-start'); await p.waitForFunction(() => window.__game?.hub);
@@ -29,12 +38,18 @@ async function play(p, errs, tag) {
   ok(await p.evaluate(() => !document.querySelector('#card').classList.contains('hidden')), `${tag}：卡片没打开`);
   ok(!errs.length, `${tag}：控制台错误 ${errs.slice(0, 2).join(' | ')}`);
 }
-for (const [name, raw, xp] of cases) {
+for (const [name, raw, xp, verify] of cases) {
   const ctx = await b.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
   if (raw !== null) await ctx.addInitScript(([k, v]) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } } catch {} }, [KEY, raw]);
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/501/.test(m.text()) && errs.push(m.text()));
   await play(p, errs, name);
+  if (verify) {
+    ok(await p.evaluate(`(${verify})(window.__game.progress.state)`), `${name}：规范化结果不符`);
+    await p.evaluate(() => document.querySelector('#btn-daily').click()); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => !document.querySelector('#daily').classList.contains('hidden')), `${name}：每日挑战没打开`);
+    ok(!errs.length, `${name}：打开每日挑战后控制台错误 ${errs.slice(0, 2).join(' | ')}`);
+  }
   if (xp != null) ok(await p.evaluate(() => window.__game.progress.state?.xp ?? window.__game.progress.xp) >= xp, `${name}：合法字段 xp 丢失`);
   await ctx.close(); console.log('  ·', name);
 }
