@@ -716,11 +716,22 @@ document.querySelectorAll('.modal').forEach(m => {
       if (t) t.focus({ preventScroll: true });
     } else if (prev) {
       // 背后还有别的浮层（如卡片）时，焦点回到那个浮层里，而不是还给浮层外的触发按钮
-      const top = topOverlay(), t = top && !top.contains(prev) ? top.querySelector('.card-close, [data-close], button, input') : prev;
+      const top = topOverlay(), t = top && !top.contains(prev) ? top.querySelector('.card-close:not(:disabled), [data-close]:not(:disabled), button:not(:disabled), input:not(:disabled)') : prev;
       try { (t || prev).focus({ preventScroll: true }); } catch {} prev = null;
+      setTimeout(focusTopIfLost, 0);
     }
   }).observe(m, { attributes: true, attributeFilter: ['class'] });
 });
+// 浮层关闭后焦点若不在剩余最上层内（触发按钮已隐藏、焦点落到 body 等），把焦点放回最上层的第一个控件（Q29）
+function focusTopIfLost() {
+  const top = topOverlay(); if (!top || top.contains(document.activeElement)) return;
+  const t = top.querySelector('.card-close:not(:disabled), [data-close]:not(:disabled), button:not(:disabled), input:not(:disabled)');
+  try { t && t.focus({ preventScroll: true }); } catch {}
+}
+for (const id of ['card', 'chat']) {
+  const el = document.getElementById(id);
+  if (el) new MutationObserver(() => { if (el.classList.contains('hidden')) setTimeout(focusTopIfLost, 0); }).observe(el, { attributes: true, attributeFilter: ['class'] });
+}
 // 最上层浮层：按层级从低到高排列（卡片 z25 < 小星 z30 < 弹窗 z40），取最后一个；升级庆祝弹窗常在打开卡片时弹出，必须优先于卡片。焦点陷阱与 Esc 共用
 function topOverlay() {
   const vis = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
