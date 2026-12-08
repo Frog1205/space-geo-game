@@ -25,7 +25,7 @@ async function names(tag) {
   ok(!bad_.length, `${tag} 无可读名称的控件：${bad_.slice(0, 5).join('；')}`);
 }
 // 焦点在 root 内循环
-async function trap(root, tag, steps = 40) {
+async function trap(root, tag, steps = 40, minSeen = 2) {
   let outside = null, seen = new Set(), noOutline = null;
   for (let i = 0; i < steps; i++) {
     await p.keyboard.press('Tab');
@@ -36,7 +36,7 @@ async function trap(root, tag, steps = 40) {
   }
   ok(!outside, `${tag}：Tab 焦点跑到浮层背后（${outside}）`);
   ok(!noOutline, `${tag}：聚焦的控件没有可见轮廓（${noOutline}）`);
-  ok(seen.size >= 2, `${tag}：Tab 无法在浮层内移动`);
+  ok(seen.size >= minSeen, `${tag}：Tab 无法在浮层内移动`);
 }
 async function closed(sel, tag) {
   await p.keyboard.press('Escape'); await wait(400);
@@ -64,6 +64,10 @@ await p.waitForFunction(() => window.__game.earth.active && !window.__game.earth
 await names('地球');
 await p.evaluate(() => { const e = window.__game.earth; window.__game.openCard([...e.items.values()].find(x => x.item.kind === 'city').item); }); await wait(700);
 await names('卡片'); await trap('#card', '卡片');
+// 卡片打开时弹出升级庆祝（弹窗 z40 盖在卡片 z25 上）：Tab 必须留在庆祝弹窗内，不能跑进背后的卡片（12-08 审查回归）
+await p.evaluate(() => document.querySelector('#celebrate').classList.remove('hidden')); await wait(300);
+await trap('#celebrate', '卡片上方的庆祝弹窗', 8, 1);   // 庆祝弹窗只有一个按钮
+await p.evaluate(() => document.querySelector('#celebrate').classList.add('hidden')); await wait(200);
 await closed('#card', '卡片');
 if (await p.locator('#btn-search').isVisible()) { await p.focus('#btn-search'); await p.keyboard.press('Enter'); await wait(800); await names('搜索'); await trap('#search', '搜索'); await closed('#search', '搜索'); }
 await p.evaluate(() => document.querySelector('#guide-chat').click()); await wait(600);

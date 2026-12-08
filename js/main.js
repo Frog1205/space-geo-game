@@ -714,7 +714,8 @@ document.querySelectorAll('.modal').forEach(m => {
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Tab') return;
   const vis = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
-  const open = [...document.querySelectorAll('.modal'), document.getElementById('card'), document.getElementById('chat')].filter(vis);
+  // 按层级从低到高排列（卡片 z25 < 小星 z30 < 弹窗 z40），取最后一个；升级庆祝弹窗常在打开卡片时弹出，必须优先于卡片
+  const open = [document.getElementById('card'), document.getElementById('chat'), ...document.querySelectorAll('.modal')].filter(vis);
   const root = open[open.length - 1]; if (!root) return;
   const f = [...root.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length && !el.closest('.hidden'));
   if (!f.length) return;
