@@ -22,7 +22,12 @@ function load() {
   } catch (e) { /* ignore */ }
   return defaults();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+// 存储不可用 / 写满时进度只留在内存里；整个会话最多通知一次（main.js 监听 xt-save-fail 并提示）
+let saveFailed = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { if (!saveFailed) { saveFailed = true; try { window.dispatchEvent(new Event('xt-save-fail')); } catch {} } }
+}
 
 export const BADGES = [
   { id: 'continents', name: '七大洲收集者', icon: '🌍', desc: '发现全部七大洲', test: (f) => Object.keys(CONTINENTS).every(k => f['cont-' + k]) },

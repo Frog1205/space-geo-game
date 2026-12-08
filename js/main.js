@@ -107,6 +107,7 @@ function toastRetry(msg, retry) {
   el.append(span, b); $('#toasts').appendChild(el);
   setTimeout(() => el.remove(), 8000);
 }
+window.addEventListener('xt-save-fail', () => toast('进度暂时无法保存（浏览器存储不可用或已满），关闭页面后可能丢失'));
 const show = (el, on = true) => el.classList.toggle('hidden', !on);
 // 全局错误兜底：每个会话最多提示一次，最近 5 条错误留给调试（window.__game.errors）
 const errorLog = []; let errorToasted = false;
