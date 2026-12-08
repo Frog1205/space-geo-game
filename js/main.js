@@ -707,22 +707,38 @@ document.querySelectorAll('.modal').forEach(m => {
       prev = document.activeElement;
       const t = m.querySelector('[data-close], .card-close, button, input');
       if (t) t.focus({ preventScroll: true });
-    } else if (prev) { try { prev.focus({ preventScroll: true }); } catch {} prev = null; }
+    } else if (prev) {
+      // 背后还有别的浮层（如卡片）时，焦点回到那个浮层里，而不是还给浮层外的触发按钮
+      const top = topOverlay(), t = top && !top.contains(prev) ? top.querySelector('.card-close, [data-close], button, input') : prev;
+      try { (t || prev).focus({ preventScroll: true }); } catch {} prev = null;
+    }
   }).observe(m, { attributes: true, attributeFilter: ['class'] });
 });
+// 最上层浮层：按层级从低到高排列（卡片 z25 < 小星 z30 < 弹窗 z40），取最后一个；升级庆祝弹窗常在打开卡片时弹出，必须优先于卡片。焦点陷阱与 Esc 共用
+function topOverlay() {
+  const vis = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
+  const open = [document.getElementById('card'), document.getElementById('chat'), ...document.querySelectorAll('.modal')].filter(vis);
+  return open[open.length - 1] || null;
+}
 // 焦点陷阱：有浮层（弹窗 / 卡片 / 小星对话）打开时，Tab 只在最上层浮层内循环，不跑到背后的画面和按钮
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Tab') return;
-  const vis = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
-  // 按层级从低到高排列（卡片 z25 < 小星 z30 < 弹窗 z40），取最后一个；升级庆祝弹窗常在打开卡片时弹出，必须优先于卡片
-  const open = [document.getElementById('card'), document.getElementById('chat'), ...document.querySelectorAll('.modal')].filter(vis);
-  const root = open[open.length - 1]; if (!root) return;
+  const root = topOverlay(); if (!root) return;
   const f = [...root.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length && !el.closest('.hidden'));
   if (!f.length) return;
   const i = f.indexOf(document.activeElement);
   if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
 });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal:not(#celebrate):not(#age-pick)').forEach(m => show(m, false)); closeCard(); chat.close(); guessUI.stop(); } });
+// Esc 每次只关最上层浮层；庆祝 / 年龄选择弹窗不响应；没有浮层时才退出猜地点
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const top = topOverlay();
+  if (!top) { guessUI.stop(); return; }
+  if (top.id === 'celebrate' || top.id === 'age-pick') return;
+  if (top.id === 'card') closeCard();
+  else if (top.id === 'chat') chat.close();
+  else show(top, false);
+});
 
 // ---------- 键盘操作 ----------
 // 画布说明；方向键旋转、+/- 缩放；标签可用 Tab 聚焦、Enter / 空格打开（不可见的标签浏览器本身不会聚焦）

@@ -73,6 +73,43 @@ if (await p.locator('#btn-search').isVisible()) { await p.focus('#btn-search'); 
 await p.evaluate(() => document.querySelector('#guide-chat').click()); await wait(600);
 await names('小星聊天'); await trap('#chat', '小星聊天');
 await closed('#chat', '小星聊天');
+// Q23 Esc 只关最上层浮层
+const vis = (sel) => p.evaluate((q) => { const e = document.querySelector(q); return !!e && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none'; }, sel);
+const openCardAgain = async () => { await p.evaluate(() => { const e = window.__game.earth; window.__game.openCard([...e.items.values()].find(x => x.item.kind === 'city').item); }); await wait(600); };
+const inside = (sel) => p.evaluate((q) => !!document.querySelector(q)?.contains(document.activeElement), sel);
+// ① 卡片 + 搜索：Esc 只关搜索，卡片仍开，焦点回到卡片内
+await openCardAgain();
+if (await p.locator('#btn-search').isVisible()) {
+  await p.evaluate(() => document.querySelector('#btn-search').click()); await wait(800);
+  ok(await vis('#search') && await vis('#card'), 'Q23：卡片 + 搜索 应同时打开');
+  await p.keyboard.press('Escape'); await wait(400);
+  ok(!(await vis('#search')), 'Q23：Esc 没关掉搜索'); ok(await vis('#card'), 'Q23：Esc 把背后的卡片一起关了（搜索）');
+  ok(await inside('#card'), 'Q23：关闭搜索后焦点没有回到卡片内');
+}
+// ② 卡片 + 图鉴
+await p.evaluate(() => document.querySelector('#btn-passport').click()); await wait(900);
+ok(await vis('#passport') && await vis('#card'), 'Q23：卡片 + 图鉴 应同时打开');
+await p.keyboard.press('Escape'); await wait(400);
+ok(!(await vis('#passport')) && await vis('#card'), 'Q23：卡片 + 图鉴：Esc 只应关图鉴');
+// ③ 卡片 + 小星（强制叠加，小星 z30 盖在卡片 z25 上）：Esc 只关小星
+await p.evaluate(() => document.querySelector('#chat').classList.remove('hidden')); await wait(300);
+await p.keyboard.press('Escape'); await wait(400);
+ok(!(await vis('#chat')) && await vis('#card'), 'Q23：卡片 + 小星：Esc 只应关小星');
+// ④ 庆祝弹窗不响应 Esc，也不连带关掉背后的卡片
+await p.evaluate(() => document.querySelector('#celebrate').classList.remove('hidden')); await wait(300);
+await p.keyboard.press('Escape'); await wait(300);
+ok(await vis('#celebrate') && await vis('#card'), 'Q23：庆祝弹窗不应响应 Esc，卡片也不应被关');
+await p.evaluate(() => document.querySelector('#celebrate').classList.add('hidden')); await wait(200);
+await p.keyboard.press('Escape'); await wait(300);
+ok(!(await vis('#card')), 'Q23：无其他浮层时 Esc 应关闭卡片');
+// ⑤ 猜地点中打开小星：Esc 只关小星，猜地点仍在进行；再按 Esc 才退出猜地点
+await p.evaluate(() => document.querySelector('#btn-guess').click()); await p.waitForFunction(() => window.__game.guessState(), null, { timeout: 15000 }); await wait(400);
+await p.evaluate(() => document.querySelector('#guide-chat').click()); await wait(600);
+ok(await vis('#chat'), 'Q23：猜地点中应能打开小星');
+await p.keyboard.press('Escape'); await wait(300);
+ok(!(await vis('#chat')) && !!(await p.evaluate(() => window.__game.guessState())), 'Q23：小星开着时 Esc 不应退出猜地点');
+await p.keyboard.press('Escape'); await wait(300);
+ok(!(await p.evaluate(() => window.__game.guessState())), 'Q23：没有浮层时 Esc 应退出猜地点');
 ok(!errs.length, '控制台错误：' + errs.slice(0, 3).join(' | '));
 console.log(`${n - bad}/${n} 项通过`);
 await b.close(); process.exit(bad ? 1 : 0);
