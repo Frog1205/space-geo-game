@@ -5,7 +5,7 @@ import { speak, stop as stopSpeech, setEnabled as setTtsEnabled, setRate as setT
 import { progress, levelRange, rankOf, allItems } from './progress.js';
 import { initChat } from './xiaoxing-chat.js';
 import { fadeMs } from './motion.js';
-import { sfx, unlockAudio, setSound } from './audio.js';
+import { sfx, unlockAudio, setSound, pauseAudio, resumeAudio } from './audio.js';
 import { CONTINENTS, OCEANS, XP } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
@@ -71,10 +71,17 @@ function adaptQuality(now) {
   } else if (earth.clouds && earth.layers.clouds) { earth.setLayer('clouds', false); document.querySelector('#layers button[data-layer="clouds"]')?.classList.remove('on'); quality.steps++; }
 }
 const clock = new THREE.Timer();
+const MAX_DT = 0.1;   // 帧间隔上限：切回后台后第一帧不让飞行 / 旋转动画一步跳完
+let lastDt = 0;
+// 切到后台 / 锁屏：停止朗读、暂停音频；切回后不自动恢复朗读，只恢复音频；并重置计时避免巨大的 dt
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopSpeech(); pauseAudio(); }
+  else { resumeAudio(); clock.update(); clock.getDelta(); quality.samples.length = 0; }
+});
 function loop(now = performance.now()) {
   adaptQuality(now);
   clock.update();
-  const dt = Math.min(0.12, clock.getDelta());
+  const dt = Math.min(MAX_DT, clock.getDelta()); lastDt = dt;
   current.update(dt);
   current.render();
   requestAnimationFrame(loop);
@@ -792,4 +799,4 @@ function syncOverlayClasses() {
   syncOverlayClasses();
 }
 
-window.__game = { renderer, errors: errorLog, guessState: () => guessUI.state(), startOnboarding: () => onboard.start(), quality, progress, earth, get moon() { return planets.moon; }, get mars() { return planets.mars; }, get galaxy() { return planets.galaxy; }, planets, loadPlanets, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
+window.__game = { renderer, get lastDt() { return lastDt; }, errors: errorLog, guessState: () => guessUI.state(), startOnboarding: () => onboard.start(), quality, progress, earth, get moon() { return planets.moon; }, get mars() { return planets.mars; }, get galaxy() { return planets.galaxy; }, planets, loadPlanets, hub, openCard, enterEarth: () => selectBody(hub.bodies[0]), enterMoon: () => selectBody(hub.bodies[1]), enterMars: () => selectBody(hub.bodies[2]), enterGalaxy: () => selectBody(hub.bodies[3]) };
