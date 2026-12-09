@@ -23,7 +23,11 @@ for (const [w, h] of SIZES) {
     for (const r of rs) ok(r.l >= -1 && r.t >= -1 && r.r <= w + 1 && r.b <= h + 1, `${w}x${h} [${label}] ${r.sel} 超出视口 (${Math.round(r.l)},${Math.round(r.t)},${Math.round(r.r)},${Math.round(r.b)})`);
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
       const a = rs[i], c = rs[j]; if (a.sel === '#toasts' || c.sel === '#toasts') continue;
-      if (mobile && (a.sel === '#chat' || c.sel === '#chat')) continue;   // 手机上聊天是全屏抽屉，覆盖 HUD 是设计如此
+      if (w <= 700 && (a.sel === '#chat' || c.sel === '#chat')) {   // Q38：手机上聊天是全屏抽屉，必须完全盖住其他元素（而不是跳过检查）
+        const ch = a.sel === '#chat' ? a : c, o = ch === a ? c : a;
+        ok(ch.l <= o.l + 1 && ch.t <= o.t + 1 && ch.r >= o.r - 1 && ch.b >= o.b - 1, `${w}x${h} [${label}] #chat 未完全盖住 ${o.sel}`);
+        continue;
+      }
       const ox = Math.min(a.r, c.r) - Math.max(a.l, c.l), oy = Math.min(a.b, c.b) - Math.max(a.t, c.t);
       ok(!(ox > 4 && oy > 4), `${w}x${h} [${label}] ${a.sel} 与 ${c.sel} 重叠 ${Math.round(ox)}x${Math.round(oy)}`);
     }

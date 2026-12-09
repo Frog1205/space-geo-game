@@ -259,7 +259,8 @@ body.age-senior #guide-chat { flex: none; }   /* 长辈档字号变大时，缩�
 .src-chip { display: inline-block; font: inherit; font-size: 12px; font-weight: 700; margin: 2px 4px 2px 0; padding: 1px 9px; background: #eaf6ff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
 .src-chip:hover { background: var(--sun); }
 .src-chip.off { background: #eee; opacity: .6; cursor: default; }
-.chat-presets { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 8px; }
+.chat-presets { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 8px; flex: 0 1 auto; min-height: 0; max-height: 30%; overflow-y: auto; }   /* Q38：软键盘弹出视口变矮时预设问题可滚动，输入框不被挤出 */
+.chat-head, .chat-form { flex-shrink: 0; }
 .chat-presets.hidden { display: none; }
 .qchip { font: inherit; font-size: 13px; font-weight: 700; padding: 4px 10px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
 .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 3px solid var(--ink); }
