@@ -24,6 +24,10 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   }
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   ok(!(await p.isVisible('#help')), `${name} Esc 应关闭`);
+  // Q23 起 Esc 只关最上层：帮助关闭后设置面板仍在，再按一次才关闭
+  ok(await p.isVisible('#settings'), `${name} 第一次 Esc 后设置面板应保留`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  ok(!(await p.isVisible('#settings')), `${name} 第二次 Esc 应关闭设置`);
   await p.evaluate(() => window.__game.progress.setting('age', 'senior')); // 仅为取字号
   await p.evaluate(() => document.body.classList.add('age-senior'));
   await p.click('#btn-settings'); await p.click('#set-help');
