@@ -1,0 +1,4174 @@
+{
+ "320x568": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "347px",
+    "left": "10px",
+    "width": "220px",
+    "height": "139px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "169.922px",
+    "left": "8px",
+    "width": "304px",
+    "height": "318.078px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "122px",
+    "left": "160px",
+    "width": "296px",
+    "height": "125px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "255px",
+    "left": "160px",
+    "width": "296px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "390x664": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "501.5px",
+    "left": "10px",
+    "width": "290px",
+    "height": "80.5px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "212.172px",
+    "left": "8px",
+    "width": "374px",
+    "height": "371.828px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "122px",
+    "left": "195px",
+    "width": "366px",
+    "height": "125px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "255px",
+    "left": "195px",
+    "width": "366px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "480x800": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "657px",
+    "left": "10px",
+    "width": "380px",
+    "height": "61px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "276.922px",
+    "left": "8px",
+    "width": "464px",
+    "height": "443.078px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "122px",
+    "left": "240px",
+    "width": "456px",
+    "height": "125px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "255px",
+    "left": "240px",
+    "width": "440px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "844x390": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "287px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "468px",
+    "width": "360px",
+    "height": "290px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "101px",
+    "left": "468px",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "101px",
+    "left": "468px",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "108px",
+    "left": "422px",
+    "width": "460px",
+    "height": "123px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "239px",
+    "left": "422px",
+    "width": "440px",
+    "height": "69px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "800x1000": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "897px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "424px",
+    "width": "360px",
+    "height": "461.484px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "464px",
+    "left": "424px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "464px",
+    "left": "424px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "108px",
+    "left": "400px",
+    "width": "460px",
+    "height": "123px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "239px",
+    "left": "400px",
+    "width": "440px",
+    "height": "69px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "1024x768": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "665px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "648px",
+    "width": "360px",
+    "height": "461.484px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "232px",
+    "left": "648px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "232px",
+    "left": "648px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "512px",
+    "width": "460px",
+    "height": "123px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "209px",
+    "left": "512px",
+    "width": "440px",
+    "height": "69px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "1400x860": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "757px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "1024px",
+    "width": "360px",
+    "height": "461.484px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "324px",
+    "left": "1024px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "432.844px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "324px",
+    "left": "1024px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "700px",
+    "width": "460px",
+    "height": "123px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "209px",
+    "left": "700px",
+    "width": "440px",
+    "height": "69px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "320x568-senior": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "132.5px",
+    "left": "10px",
+    "width": "220px",
+    "height": "353.5px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "169.922px",
+    "left": "8px",
+    "width": "304px",
+    "height": "318.078px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "104px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "308px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "320px",
+    "height": "568px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "122px",
+    "left": "160px",
+    "width": "296px",
+    "height": "125px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "274px",
+    "left": "160px",
+    "width": "296px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "160px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "390x664-senior": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "443px",
+    "left": "10px",
+    "width": "290px",
+    "height": "139px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "212.172px",
+    "left": "8px",
+    "width": "374px",
+    "height": "371.828px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "378px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "390px",
+    "height": "664px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "122px",
+    "left": "195px",
+    "width": "366px",
+    "height": "125px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "255px",
+    "left": "195px",
+    "width": "366px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "195px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "480x800-senior": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "637.5px",
+    "left": "10px",
+    "width": "380px",
+    "height": "80.5px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "auto",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "272px",
+    "left": "8px",
+    "width": "464px",
+    "height": "448px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "122px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "110px",
+    "flexWrap": "wrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "464px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "480px",
+    "height": "800px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "8px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "122px",
+    "left": "240px",
+    "width": "456px",
+    "height": "125px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "255px",
+    "left": "240px",
+    "width": "440px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "10px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "112px",
+    "left": "240px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "844x390-senior": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "287px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "468px",
+    "width": "360px",
+    "height": "290px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "101px",
+    "left": "468px",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "844px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "101px",
+    "left": "468px",
+    "width": "360px",
+    "height": "273px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "108px",
+    "left": "422px",
+    "width": "460px",
+    "height": "128px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "244px",
+    "left": "422px",
+    "width": "440px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "422px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "800x1000-senior": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "897px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "424px",
+    "width": "360px",
+    "height": "542.5px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "464px",
+    "left": "424px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "108px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "800px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "464px",
+    "left": "424px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "108px",
+    "left": "400px",
+    "width": "460px",
+    "height": "128px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "244px",
+    "left": "400px",
+    "width": "440px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "400px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "1024x768-senior": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "665px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "648px",
+    "width": "360px",
+    "height": "542.5px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "232px",
+    "left": "648px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1024px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "232px",
+    "left": "648px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "512px",
+    "width": "460px",
+    "height": "128px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "214px",
+    "left": "512px",
+    "width": "440px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "512px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ },
+ "1400x860-senior": {
+  "base": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "757px",
+    "left": "86px",
+    "width": "420px",
+    "height": "85px",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "0px",
+    "height": "0px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "card": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "auto",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "1024px",
+    "width": "360px",
+    "height": "542.5px",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "chat": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "324px",
+    "left": "1024px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "50%",
+    "width": "min(460px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "none",
+    "position": "fixed",
+    "top": "74px",
+    "left": "50%",
+    "width": "min(440px, 100% - 24px)",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  },
+  "forced": {
+   "#hud": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "0px",
+    "left": "0px",
+    "width": "1400px",
+    "height": "80px",
+    "flexWrap": "nowrap"
+   },
+   ".hud-right": {
+    "display": "flex",
+    "position": "static",
+    "top": "auto",
+    "left": "auto",
+    "width": "420.344px",
+    "height": "44px",
+    "flexWrap": "nowrap"
+   },
+   "#chat": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "324px",
+    "left": "1024px",
+    "width": "360px",
+    "height": "520px",
+    "flexWrap": "nowrap"
+   },
+   "#card": {
+    "display": "none",
+    "position": "fixed",
+    "top": "78px",
+    "left": "auto",
+    "width": "360px",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   ".quest": {
+    "display": "block",
+    "position": "fixed",
+    "top": "78px",
+    "left": "700px",
+    "width": "460px",
+    "height": "128px",
+    "flexWrap": "nowrap"
+   },
+   ".onboard": {
+    "display": "block",
+    "position": "fixed",
+    "top": "214px",
+    "left": "700px",
+    "width": "440px",
+    "height": "74px",
+    "flexWrap": "nowrap"
+   },
+   ".guide": {
+    "display": "none",
+    "position": "fixed",
+    "top": "auto",
+    "left": "86px",
+    "width": "auto",
+    "height": "auto",
+    "flexWrap": "nowrap"
+   },
+   "#toasts": {
+    "display": "flex",
+    "position": "fixed",
+    "top": "74px",
+    "left": "700px",
+    "width": "84.3125px",
+    "height": "37px",
+    "flexWrap": "nowrap"
+   }
+  }
+ }
+}
