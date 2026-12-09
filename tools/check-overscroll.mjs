@@ -21,6 +21,11 @@ ok(await p.evaluate(() => getComputedStyle(document.documentElement).height) ===
 await p.setViewportSize({ width: 390, height: 700 }); await p.waitForTimeout(400);
 d = await dims();
 ok(Math.abs(d.h - 700) <= 1 && Math.abs(d.stage - 700) <= 1 && d.sw <= d.cw, `视口变矮后根容器应跟随（${d.h}/${d.stage}，应为 700）`);
+// ②b 手机（≤700px）小星面板是全屏，不能被 701–900px 的浮窗高度覆盖（12-09 Opus 审查回归）；800px 宽仍是浮窗
+const chatRect = () => p.evaluate(() => { const c = document.querySelector('#chat'); c.classList.remove('hidden'); const r = c.getBoundingClientRect(); c.classList.add('hidden'); return { top: r.top, h: r.height, ih: innerHeight }; });
+let cr = await chatRect(); ok(cr.top <= 1 && Math.abs(cr.h - cr.ih) <= 1, `手机上小星面板应全屏（top ${cr.top}，高 ${cr.h} / 视口 ${cr.ih}）`);
+await p.setViewportSize({ width: 800, height: 1000 }); await p.waitForTimeout(300);
+cr = await chatRect(); ok(cr.h <= 520 && cr.top > 0, `800px 宽小星应为浮窗（top ${cr.top}，高 ${cr.h}）`);
 // ③ PC 不受影响
 await p.setViewportSize({ width: 1400, height: 860 }); await p.waitForTimeout(400);
 d = await dims(); ok(Math.abs(d.h - 860) <= 1 && d.sw <= d.cw, `PC 视口根容器高度应为 860（${d.h}）`);

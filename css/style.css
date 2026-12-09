@@ -463,8 +463,9 @@ html, body { overscroll-behavior: none; }
 @supports (height: 100dvh) {
   @media (max-width: 900px) {
     html, body, #stage { height: 100dvh; }
-    .chat { height: min(520px, 70dvh); }
   }
+  /* 701–900px 才用浮窗高度；≤700px 小星是全屏面板（上面的 100dvh），不能被覆盖（Opus 审查 12-09） */
+  @media (min-width: 701px) and (max-width: 900px) { .chat { height: min(520px, 70dvh); } }
 }
 
 /* 带重试按钮的提示：可点击、不挡画面 */
