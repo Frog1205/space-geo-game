@@ -81,6 +81,14 @@ export function initOverlays({ closeCard, chat, guessUI }) {
     if (dismissTop() === 'none') guessUI.stop();
     syncHistory();   // 最上层不可关时补回刚弹掉的记录
   });
+  // 刷新后残留（Q43）：开着浮层刷新时，历史里还留着 {xtLayer:n} 记录，但此时 pushed=0；回退 n 步到无浮层的那条记录，返回键才不会多按几次
+  try {
+    const left = Number(history.state?.xtLayer) || 0;
+    if (left > 0) {
+      ignorePop = true; history.go(-left);
+      setTimeout(() => { if (ignorePop) { ignorePop = false; if (dirtyHist) { dirtyHist = false; syncHistory(); } } }, 800);
+    }
+  } catch { /* 沙盒 / 禁用 history */ }
   {
     const mo = new MutationObserver(syncHistory);
     for (const el of [document.getElementById('card'), document.getElementById('chat'), document.getElementById('guess'), ...document.querySelectorAll('.modal')]) if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });

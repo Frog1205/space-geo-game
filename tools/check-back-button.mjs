@@ -39,7 +39,20 @@ await back(); ok(!(await vis('#card')), '庆祝弹窗关掉后 back 应关卡片
 // ⑤ 猜地点：back 退出猜地点
 await p.evaluate(() => document.querySelector('#btn-guess').click()); await p.waitForFunction(() => window.__game.guessState(), null, { timeout: 15000 }); await wait(500);
 await back(); ok(!(await p.evaluate(() => window.__game.guessState())), 'back 应退出猜地点');
-// ⑥ 没有浮层时 back 离开页面（不卡住）
+// ⑥ 刷新后残留（Q43）：开卡片 + 小星 → 刷新 → 返回 1 次即离开游戏页
+await p.goto('about:blank'); await p.goto('http://localhost:8000/'); await p.waitForSelector('#btn-start'); await p.waitForFunction(() => window.__game?.hub);
+await p.click('#btn-start'); await wait(800); await p.evaluate(() => window.__game.enterEarth());
+await p.waitForFunction(() => window.__game.earth.active && !window.__game.earth.fly, null, { timeout: 90000 }); await wait(600);
+await openCard(); await p.evaluate(() => document.querySelector('#guide-chat')?.click()); await wait(600);
+ok(await p.evaluate(() => history.state?.xtLayer) >= 1, '刷新前历史里应有浮层记录');
+await p.reload(); await p.waitForSelector('#btn-start'); await p.waitForFunction(() => window.__game?.hub); await wait(1500);
+ok(!(await p.evaluate(() => history.state?.xtLayer)), '刷新后应已回退到无浮层记录');
+await p.evaluate(() => history.back()).catch(() => {}); await wait(1200);
+ok(p.url() === 'about:blank', `刷新后返回 1 次应离开游戏页（当前 ${p.url()}）`);
+await p.goto('http://localhost:8000/'); await p.waitForSelector('#btn-start'); await p.waitForFunction(() => window.__game?.hub);
+await p.click('#btn-start'); await wait(800); await p.evaluate(() => window.__game.enterEarth());
+await p.waitForFunction(() => window.__game.earth.active && !window.__game.earth.fly, null, { timeout: 90000 }); await wait(600);
+// ⑦ 没有浮层时 back 离开页面（不卡住）
 await p.evaluate(() => history.back()).catch(() => {}); await wait(1000);
 ok(p.url() !== url0, '没有浮层时 back 应按浏览器默认行为离开本页');
 ok(!errs.length, '控制台错误：' + errs.slice(0, 3).join(' | '));
