@@ -1,4 +1,4 @@
-// 大洲轮廓加载失败检查：拦截 data/continent-shapes.js，验证点击地球、切换自然风貌的兜底与重试。先起静态服务器（8000）。
+// 大洲轮廓加载失败检查：拦截 data/continent-shapes.js 与 data/region-grid.js，验证点击地球、切换自然风貌的兜底与重试。先起静态服务器（8000）。
 import { chromium, devices } from 'playwright';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
@@ -11,7 +11,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   let block = true;
-  await p.route('**/data/continent-shapes.js', (r) => block ? r.abort() : r.continue());
+  await p.route(/data\/(continent-shapes|region-grid)\.js/, (r) => block ? r.abort() : r.continue());
   await p.goto('http://localhost:8000/');
   await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });   // 等主程序挂好点击监听
   await p.click('#btn-start');

@@ -1,7 +1,7 @@
 // 地球场景：卡通地球仪 + 地标 + 城市 + 标签 + 交互
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
-import { paintEarth, regionAt, loadShapes } from './texture.js';
+import { paintEarth, regionAt, loadShapes, loadRegions } from './texture.js';
 import { isReduced, flyDur } from './motion.js';
 import { buildCity, buildLandform } from './models.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
@@ -178,7 +178,7 @@ export class EarthScene {
 
     this.raycaster = new THREE.Raycaster();
     this.bindPointer();
-    loadShapes().catch(() => {});   // 后台加载大洲轮廓，用于点击识别（失败时点击会重试）
+    loadRegions().catch(() => {});   // 后台加载预烘焙区域图，用于点击识别（失败时点击会重试）
     this.applyTexture();
   }
 
@@ -300,7 +300,7 @@ export class EarthScene {
     const { lon, lat } = vecToLonLat(hit.point);
     const reg = regionAt(lon, lat);
     if (reg.kind === 'unknown') {   // 大洲轮廓尚未加载完（或上次加载失败：这里会重新尝试）
-      loadShapes().catch(() => {});
+      loadRegions().catch(() => {});
       this.onNotice && this.onNotice('🗺️ 大洲地图还在加载，请稍候再试');
       return;
     }
