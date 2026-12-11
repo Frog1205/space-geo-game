@@ -22,7 +22,12 @@ export function initPostcard(ctx) {
     if (pcUrl) URL.revokeObjectURL(pcUrl);
     pcUrl = URL.createObjectURL(pcBlob);
     $('#pc-img').src = pcUrl;
-    show($('#pc-share'), !!(navigator.canShare && navigator.canShare({ files: [new File([pcBlob], 'x.png', { type: 'image/png' })] })));
+    const canShareFile = !!(navigator.canShare && navigator.canShare({ files: [new File([pcBlob], 'x.png', { type: 'image/png' })] }));
+    show($('#pc-share'), canShareFile);
+    // iOS Safari 对 <a download> 支持不稳：不能分享文件时，提示长按图片保存（图片本身就是 <img>，可长按）
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    show($('#pc-ios-tip'), isIOS && !canShareFile);
     show($('#postcard'));
   }
   $('#btn-postcard').addEventListener('click', () => { sfx.open(); openPostcard(); });
