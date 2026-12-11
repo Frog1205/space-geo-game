@@ -12,6 +12,7 @@
 ## 运行与测试
 - 启动：`python3 -m http.server 8000`（在项目根目录），打开 http://localhost:8000
 - 检索评测：`node tools/build-knowledge.mjs && node tools/build-eval.mjs && node tools/eval-retrieval.mjs`
+- 重新烘焙区域图（修改了 `data/continent-shapes.js` 或 `buildIdMap` 后；npm test 会检查是否过期）：先启动服务器，再运行 `node tools/bake-region-grid.cjs`
 - 重新烘焙贴图（修改了 `js/texture.js` 的绘制逻辑后）：先启动服务器，再运行 `node tools/bake-textures.cjs`
 - 浏览器测试：系统已预装 Playwright 和 Chromium；WebGL 需要加启动参数 `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`。调试入口是 `window.__game`（包含 progress、earth、hub、openCard、enterEarth）。
 

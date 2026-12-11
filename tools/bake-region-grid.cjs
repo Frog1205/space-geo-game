@@ -1,6 +1,7 @@
 // 烘焙点击识别用区域图 → data/region-grid.js（行程编码）。先启动静态服务器，再运行 node tools/bake-region-grid.cjs
 const { chromium } = require('playwright');
 const fs = require('fs');
+const regionSrc = require('./lib/region-src.cjs');
 (async () => {
   const browser = await chromium.launch({ executablePath: require('fs').existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--no-sandbox'] });
   const page = await browser.newPage();
@@ -19,7 +20,7 @@ const fs = require('fs');
   }
   const b64 = Buffer.from(out).toString('base64');
   fs.writeFileSync(`${__dirname}/../data/region-grid.js`,
-    `// 点击识别区域图（0=水体，1–7=大洲序号），由 tools/bake-region-grid.cjs 生成，请勿手改\nexport const REGION_GRID = { w: ${g.w}, h: ${g.h}, runs: '${b64}' };\n`);
+    `// 点击识别区域图（0=水体，1–7=大洲序号），由 tools/bake-region-grid.cjs 生成，请勿手改\nexport const REGION_GRID = { w: ${g.w}, h: ${g.h}, src: '${regionSrc()}', runs: '${b64}' };\n`);
   console.log('runs', out.length / 2, (b64.length / 1024).toFixed(1) + 'KB');
   await browser.close();
 })();
