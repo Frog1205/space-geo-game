@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星图旅人 · 专家审核工作台</title>
+<style>
+body{font:15px/1.6 system-ui,sans-serif;margin:0;background:#f4f6fb;color:#1c2540}
+header{position:sticky;top:0;background:#1c2540;color:#fff;padding:10px 16px;z-index:2}
+header h1{font-size:17px;margin:0 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar select,.bar input,.bar button{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid #99a;}
+main{padding:12px 16px;max-width:900px;margin:auto}
+.f{background:#fff;border-radius:10px;padding:10px 14px;margin:10px 0;box-shadow:0 1px 3px #0002;border-left:6px solid #ccd}
+.f.pass{border-color:#2a9d5c}.f.wrong{border-color:#d33}.f.doubt{border-color:#e90}
+.meta{font-size:12px;color:#667}.txt{font-size:16px;margin:4px 0}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.btns button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid #99a;background:#fff;cursor:pointer}
+.btns button.on{background:#1c2540;color:#fff}
+textarea{width:100%;box-sizing:border-box;margin-top:6px;font:inherit}
+.err{color:#d33;font-size:13px}
+</style></head><body>
+<header><h1>专家审核工作台（仅供审核顾问使用，不属于游戏）</h1>
+<div class="bar">
+<label>审核人 <input id="who" size="8"></label>
+<label>风险 <select id="risk"><option value="high">高风险</option><option value="medium">中风险</option><option value="">全部</option></select></label>
+<label>类型 <select id="kind"><option value="">全部</option></select></label>
+<label>状态 <select id="st"><option value="">全部</option><option value="todo">未审核</option><option value="pass">通过</option><option value="wrong">有误</option><option value="doubt">存疑</option></select></label>
+<input id="q" placeholder="关键词" size="12">
+<button id="exp">导出 reviews.json</button><span id="sum"></span></div></header>
+<main id="list">加载中…</main>
+<script>
+const KEY='xingtu-reviews-v1';
+let facts=[],reviews={};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+try{reviews=JSON.parse(ls.get(KEY)||'{}')||{}}catch(e){reviews={}}
+const $=id=>document.getElementById(id);
+$('who').value=ls.get(KEY+'-who')||'';
+$('who').oninput=()=>ls.set(KEY+'-who',$('who').value);
+const KIND={continent:'大洲',ocean:'大洋',landform:'地貌',city:'城市',moon:'月球',mars:'火星',galaxy:'银河系',general:'通用知识'};
+function save(){ls.set(KEY,JSON.stringify(reviews))}
+function match(f){
+  if(f.status==='fiction'||f.risk==='none')return false;
+  if($('risk').value&&f.risk!==$('risk').value)return false;
+  if($('kind').value&&f.kind!==$('kind').value)return false;
+  const v=reviews[f.id]?.verdict,s=$('st').value;
+  if(s==='todo'&&v)return false;if(s&&s!=='todo'&&v!==s)return false;
+  const q=$('q').value.trim();
+  return !q||(f.name+f.topic+f.text).includes(q);
+}
+function summary(){
+  const hi=facts.filter(f=>f.risk==='high'&&f.status!=='fiction');
+  const done=hi.filter(f=>reviews[f.id]?.verdict).length;
+  $('sum').textContent=`高风险已审 ${done} / ${hi.length}`;
+}
+function render(){
+  const box=$('list');box.textContent='';
+  const hits=facts.filter(match);
+  hits.slice(0,100).forEach(f=>{
+    const r=reviews[f.id]||{};
+    const d=document.createElement('div');d.className='f '+(r.verdict||'');
+    d.innerHTML='<div class="meta"></div><div class="txt"></div><div class="meta src"></div><div class="btns"></div><div class="nt"></div>';
+    d.children[0].textContent=`${f.id} · ${KIND[f.kind]||f.kind} · ${f.name} · ${f.topic} · ${f.risk==='high'?'高风险':'中风险'}`;
+    d.children[1].textContent=f.text;
+    d.children[2].textContent='来源：'+f.source+(f.dispute?'（溯源有争议）':'');
+    [['pass','通过'],['wrong','有误'],['doubt','存疑']].forEach(([v,l])=>{
+      const b=document.createElement('button');b.textContent=l;if(r.verdict===v)b.className='on';
+      b.onclick=()=>{
+        const note=reviews[f.id]?.note||'';
+        reviews[f.id]={verdict:v,note,reviewer:$('who').value,date:new Date().toISOString().slice(0,10)};
+        save();render();summary();
+      };d.children[3].appendChild(b);
+    });
+    if(r.verdict==='wrong'||r.verdict==='doubt'){
+      const t=document.createElement('textarea');t.rows=2;t.placeholder=r.verdict==='wrong'?'修改建议（必填）':'存疑原因';t.value=r.note||'';
+      t.oninput=()=>{reviews[f.id].note=t.value;save();e.textContent=(r.verdict==='wrong'&&!t.value.trim())?'有误必须填写修改建议':''};
+      const e=document.createElement('div');e.className='err';
+      if(r.verdict==='wrong'&&!(r.note||'').trim())e.textContent='有误必须填写修改建议';
+      d.children[4].append(t,e);
+    }
+    box.appendChild(d);
+  });
+  if(hits.length>100){const m=document.createElement('p');m.textContent=`共 ${hits.length} 条，只显示前 100 条，请用筛选缩小范围`;box.appendChild(m)}
+  if(!hits.length)box.textContent='没有符合条件的条目';
+}
+$('exp').onclick=()=>{
+  const bad=Object.keys(reviews).filter(id=>reviews[id].verdict==='wrong'&&!(reviews[id].note||'').trim());
+  if(bad.length){alert('以下条目标了"有误"但没有修改建议：'+bad.slice(0,10).join('、'));return}
+  const out={};Object.keys(reviews).sort().forEach(id=>out[id]=reviews[id]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
+  a.download='reviews.json';a.click();
+};
+['risk','kind','st'].forEach(i=>$(i).onchange=render);$('q').oninput=render;
+fetch('../data/knowledge.json').then(r=>r.json()).then(k=>{
+  facts=k.facts;
+  [...new Set(facts.filter(f=>f.status!=='fiction').map(f=>f.kind))].forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=KIND[x]||x;$('kind').appendChild(o)});
+  render();summary();
+}).catch(()=>{$('list').textContent='读取失败：请在项目根目录运行 python3 -m http.server 8000，再打开 /tools/review.html'});
+</script></body></html>

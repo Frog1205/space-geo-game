@@ -1,6 +1,6 @@
 // 星图旅人 Service Worker：离线可玩。版本号与预缓存清单由 tools/build-sw.mjs 生成。
 // 策略：/api/ 与非 GET 一律走网络；data/ assets/ lib/ 缓存优先；html/css/js 网络优先，失败回退缓存。
-const VERSION = '5a40ae3b9c';
+const VERSION = '1d6f92f5f7';
 const PRECACHE = [
   "./",
   "manifest.webmanifest",
@@ -62,6 +62,7 @@ const PRECACHE = [
   "data/quizbank.json",
   "data/recipes.js",
   "data/region-grid.js",
+  "data/reviews.json",
   "data/routes.js",
   "data/world.js",
   "assets/earth-continent-2048.webp"

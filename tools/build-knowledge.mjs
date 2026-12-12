@@ -1,6 +1,7 @@
 // 由游戏数据生成小星知识库：每条事实带来源、审核状态、风险等级
 // 用法：node tools/build-knowledge.mjs
 import { writeFileSync, readFileSync, existsSync } from 'fs';
+import { pathToFileURL } from 'url';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
@@ -121,6 +122,26 @@ if (existsSync(srcFile)) {
   const verdict = new Map(JSON.parse(readFileSync(srcFile, 'utf8')).facts.map(x => [x.factId, x.verdict]));
   for (const f of facts) if (['mismatch', 'unverified'].includes(verdict.get(f.id))) f.dispute = verdict.get(f.id);
 }
+// 专家审核（Q49）：data/reviews.json 键为知识条目 id，值 {verdict, note, reviewer, date}
+// 通过 → expert-verified；有误 / 存疑 → expert-flagged（带 note）；条目内容不变。环境变量仅供 check-review 使用
+const reviewFile = process.env.REVIEWS_FILE ? pathToFileURL(process.env.REVIEWS_FILE) : new URL('../data/reviews.json', import.meta.url);
+const outFile = process.env.KNOWLEDGE_OUT ? pathToFileURL(process.env.KNOWLEDGE_OUT) : new URL('../data/knowledge.json', import.meta.url);
+const VERDICTS = { pass: 'expert-verified', wrong: 'expert-flagged', doubt: 'expert-flagged' };
+const reviews = existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'utf8')) : {};
+const ids = new Set(facts.map(f => f.id));
+for (const id of Object.keys(reviews)) {
+  if (!ids.has(id)) console.warn('警告：reviews.json 里的 id 不存在于知识库：' + id);
+  else if (!VERDICTS[reviews[id].verdict]) console.warn('警告：未知 verdict：' + id + ' ' + reviews[id].verdict);
+}
+for (const f of facts) {
+  const r = reviews[f.id];
+  if (!r || f.status === 'fiction' || !VERDICTS[r.verdict]) continue;
+  f.status = VERDICTS[r.verdict];
+  if (f.status === 'expert-flagged') f.note = r.note || '';
+}
 const stat = facts.reduce((m, f) => (m[f.risk] = (m[f.risk] || 0) + 1, m), {});
-writeFileSync(new URL('../data/knowledge.json', import.meta.url), JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
+writeFileSync(outFile, JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
+const high = facts.filter(f => f.risk === 'high');
+const done = high.filter(f => f.status === 'expert-verified').length;
 console.log('facts', facts.length, stat);
+console.log(`已审核高风险事实 ${done} / ${high.length}（有误或存疑 ${facts.filter(f => f.status === 'expert-flagged').length} 条）`);

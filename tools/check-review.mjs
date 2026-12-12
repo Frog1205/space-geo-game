@@ -1,0 +1,39 @@
+// 免浏览器：用临时 reviews 跑一次知识库构建，检查审核状态映射（Q49）
+import { writeFileSync, readFileSync, mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { execFileSync, spawnSync } from 'child_process';
+const dir = mkdtempSync(join(tmpdir(), 'review-'));
+const base = JSON.parse(readFileSync('data/knowledge.json', 'utf8')).facts;
+const hi = base.filter(f => f.risk === 'high');
+const fic = base.find(f => f.status === 'fiction');
+const rev = {
+  [hi[0].id]: { verdict: 'pass', note: '', reviewer: 't', date: '2026-12-12' },
+  [hi[1].id]: { verdict: 'wrong', note: '应为 X', reviewer: 't', date: '2026-12-12' },
+  [hi[2].id]: { verdict: 'doubt', note: '资料不一致', reviewer: 't', date: '2026-12-12' },
+  [fic.id]: { verdict: 'pass', note: '', reviewer: 't', date: '2026-12-12' },
+  f9999: { verdict: 'pass', note: '', reviewer: 't', date: '2026-12-12' },
+};
+const rf = join(dir, 'reviews.json'), out = join(dir, 'k.json');
+writeFileSync(rf, JSON.stringify(rev));
+const r = spawnSync('node', ['tools/build-knowledge.mjs'], { env: { ...process.env, REVIEWS_FILE: rf, KNOWLEDGE_OUT: out }, encoding: 'utf8' });
+let fail = 0;
+const ok = (c, m) => { if (!c) { fail++; console.log('✗ ' + m); } };
+ok(r.status === 0, '构建失败 ' + r.stderr);
+ok(/f9999/.test(r.stderr), '不存在的 id 应报警');
+const got = new Map(JSON.parse(readFileSync(out, 'utf8')).facts.map(f => [f.id, f]));
+ok(got.get(hi[0].id).status === 'expert-verified', '通过 → expert-verified');
+ok(got.get(hi[1].id).status === 'expert-flagged' && got.get(hi[1].id).note === '应为 X', '有误 → expert-flagged 带 note');
+ok(got.get(hi[2].id).status === 'expert-flagged' && got.get(hi[2].id).note === '资料不一致', '存疑 → expert-flagged 带 note');
+ok(got.get(fic.id).status === 'fiction', '虚构条目不被审核改变');
+// 其余字段不变
+for (const f of base) {
+  const g = got.get(f.id), { status, note, ...a } = g, { status: _s, ...b } = f;
+  ok(JSON.stringify(a) === JSON.stringify(b), '内容被改动：' + f.id);
+  if (fail > 5) break;
+}
+// 仓库里的 reviews.json 必须能被识别：所有 id 存在
+const real = JSON.parse(readFileSync('data/reviews.json', 'utf8'));
+for (const id of Object.keys(real)) ok(got.has(id), 'data/reviews.json 里有未知 id ' + id);
+console.log(fail ? `check-review 失败 ${fail} 项` : `check-review 通过（${base.length} 条，状态映射正确）`);
+process.exit(fail ? 1 : 0);
