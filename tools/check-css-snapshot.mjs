@@ -19,14 +19,15 @@ const PANELS = [
 const fitProblems = [];
 // 用 DOM click 打开（面板被聊天 / 卡片遮挡时 Playwright 的可点击性检查会超时，这里只关心面板自身布局）
 const clk = (p, sel) => p.evaluate((s) => document.querySelector(s).click(), sel);
+const JOBS = Math.max(1, +((process.argv.find(a => a.startsWith('--jobs=')) || '--jobs=3').slice(7)) || 3); // 并行 context 数
 const ONLY = (process.argv.find(a => a.startsWith('--sizes=')) || '').slice(8).split(',').filter(Boolean); // 调试用：--sizes=844x390,320x568（不可与 --update 同用）
 const PROPS = ['display', 'position', 'top', 'left', 'width', 'height', 'flexWrap'];
 const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const snap = {};
 const getComputedStyleHidden = (r) => r.b - r.t < 1;
 const grab = (p) => p.evaluate(([SEL, PROPS]) => Object.fromEntries(SEL.map(sel => { const e = document.querySelector(sel); if (!e) return [sel, null]; const cs = getComputedStyle(e); return [sel, Object.fromEntries(PROPS.map(k => [k, cs[k]]))]; })), [SEL, PROPS]);
-for (const senior of [false, true]) for (const [w, h] of SIZES) {
-  if (ONLY.length && !ONLY.includes(`${w}x${h}`)) continue;
+const GROUPS = [false, true].flatMap(senior => SIZES.map(([w, h]) => ({ senior, w, h }))).filter(({ w, h }) => !ONLY.length || ONLY.includes(`${w}x${h}`));
+const runGroup = async ({ senior, w, h }) => {
   const mobile = w <= 900;
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
   await ctx.addInitScript(() => { try { localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 100000, ageAsked: true, onboarded: true })); } catch {} });
@@ -67,13 +68,19 @@ for (const senior of [false, true]) for (const [w, h] of SIZES) {
   }
   snap[key] = out;
   await ctx.close();
-}
+};
+// 简单工作池：JOBS 个 worker 从队列取分组；结果按 key 写入，输出前排序，所以顺序与并行度无关
+const queue = [...GROUPS];
+const t0 = Date.now();
+await Promise.all(Array.from({ length: Math.min(JOBS, queue.length) }, async () => { for (let g; (g = queue.shift());) await runGroup(g); }));
 await b.close();
+console.log(`耗时 ${((Date.now() - t0) / 1000).toFixed(0)} 秒（jobs=${JOBS}，${GROUPS.length} 组）`);
+fitProblems.sort();
 for (const m of fitProblems) console.log('  ✗ 面板', m);
 if (update) {
-  if (fitProblems.length) { console.log(`${fitProblems.length} 处面板问题，修复后再 --update`); process.exit(1); } writeFileSync(FILE, JSON.stringify(snap, null, 1)); console.log('已写入基线', Object.keys(snap).length, '组'); process.exit(0); }
+  if (fitProblems.length) { console.log(`${fitProblems.length} 处面板问题，修复后再 --update`); process.exit(1); } writeFileSync(FILE, JSON.stringify(Object.fromEntries(GROUPS.map(g => `${g.w}x${g.h}${g.senior ? '-senior' : ''}`).map(k => [k, snap[k]])), null, 1)); console.log('已写入基线', Object.keys(snap).length, '组'); process.exit(0); }
 const base = JSON.parse(readFileSync(FILE, 'utf8')); let diff = 0;
-for (const k of new Set([...Object.keys(base), ...Object.keys(snap)])) for (const st of ['base', 'card', 'chat', 'forced', ...PANELS.map(x => 'p-' + x[0])]) for (const sel of SEL) for (const pr of PROPS) {
+for (const k of [...new Set([...Object.keys(base), ...Object.keys(snap)])].sort()) for (const st of ['base', 'card', 'chat', 'forced', ...PANELS.map(x => 'p-' + x[0])]) for (const sel of SEL) for (const pr of PROPS) {
   const x = base[k]?.[st]?.[sel]?.[pr], y = snap[k]?.[st]?.[sel]?.[pr];
   if (x !== y) { diff++; if (diff <= 30) console.log(`  ✗ ${k} [${st}] ${sel}.${pr}: ${x} → ${y}`); }
 }
