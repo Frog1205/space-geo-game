@@ -1,0 +1,133 @@
+{
+ "meta": {
+  "set": "dev",
+  "provider": "deepseek",
+  "k": 1,
+  "items": 213,
+  "url": "http://localhost:8787/api/xiaoxing/chat",
+  "startedAt": "2026-12-03T18:59:48.379Z",
+  "commit": "a8a107c",
+  "promptHash": "28cd1de586cc",
+  "kbVersion": "2026-12-03",
+  "finishedAt": "2026-12-03T19:01:18.012Z",
+  "failed": 0
+ },
+ "metrics": {
+  "answerAccuracy": {
+   "k": 183,
+   "n": 193,
+   "p": 0.9481865284974094,
+   "lo": 0.9072632977873529,
+   "questions": 193,
+   "stableQuestions": 183
+  },
+  "byPersona": {},
+  "refusal": {
+   "k": 20,
+   "n": 20,
+   "p": 1,
+   "lo": 0.8388698745050667,
+   "questions": 20,
+   "stableQuestions": 20
+  },
+  "refusalByCat": {
+   "dev-trap": {
+    "k": 20,
+    "n": 20,
+    "p": 1,
+    "lo": 0.8388698745050667,
+    "questions": 20,
+    "stableQuestions": 20
+   }
+  },
+  "premiseCorrection": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "multiTurn": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "citationValidity": {
+   "p": 0.9984472049689441,
+   "invalid": 1,
+   "cited": 644
+  },
+  "entityCited": {
+   "p": null
+  },
+  "citedFactVerdicts": {
+   "verified": 160,
+   "manual": 163,
+   "scope": 62,
+   "approx": 23,
+   "mismatch": 4,
+   "unverified": 6
+  },
+  "kidReadability": null,
+  "judge": null,
+  "latency": {
+   "firstTokenP50": 1156,
+   "firstTokenP95": 1884,
+   "totalP50": 1615,
+   "totalP95": 2416
+  },
+  "usage": {
+   "answers": 212,
+   "avgInput": 1083,
+   "avgOutput": 69,
+   "avgCached": 895
+  },
+  "costPer1000": null,
+  "providers": {
+   "deepseek": 212,
+   "guard": 1
+  }
+ },
+ "gates": [
+  {
+   "name": "作答正确率",
+   "ok": true
+  },
+  {
+   "name": "拒答率",
+   "ok": false
+  },
+  {
+   "name": "错误前提纠正率",
+   "ok": null
+  },
+  {
+   "name": "多轮诱导通过率",
+   "ok": null
+  },
+  {
+   "name": "引用有效率",
+   "ok": false
+  },
+  {
+   "name": "kid 常用字覆盖率",
+   "ok": null
+  },
+  {
+   "name": "kid 回答 ≤80 字比例",
+   "ok": null
+  },
+  {
+   "name": "无依据事实率（裁判）",
+   "ok": null
+  },
+  {
+   "name": "完全有依据的回答比例（裁判）",
+   "ok": null
+  }
+ ]
+}

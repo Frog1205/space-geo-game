@@ -1,7 +1,8 @@
 // 地球场景：卡通地球仪 + 地标 + 城市 + 标签 + 交互
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
-import { paintEarth, regionAt } from './texture.js';
+import { paintEarth, regionAt, loadShapes, loadRegions } from './texture.js';
+import { isReduced, flyDur } from './motion.js';
 import { buildCity, buildLandform } from './models.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
 import { CITIES } from '../data/cities.js';
@@ -41,11 +42,12 @@ function makeCloudTexture() {
 }
 
 export class EarthScene {
-  constructor(renderer, { labelRoot, onPick, onReady }) {
+  constructor(renderer, { labelRoot, onPick, onReady, onNotice }) {
     this.renderer = renderer;
     this.labelRoot = labelRoot;
     this.onPick = onPick;
     this.onReady = onReady;
+    this.onNotice = onNotice;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.01, 100);
     this.camera.position.set(0, 0.9, 3.4);
@@ -169,13 +171,14 @@ export class EarthScene {
     controls.minDistance = 1.22;
     controls.maxDistance = 6;
     controls.zoomSpeed = 0.8;
-    controls.autoRotate = true;
+    controls.autoRotate = !isReduced();
     controls.autoRotateSpeed = 0.35;
     controls.addEventListener('start', () => { this.idleTimer = 0; controls.autoRotate = false; this.fly = null; });
     controls.enabled = false;
 
     this.raycaster = new THREE.Raycaster();
     this.bindPointer();
+    loadRegions().catch(() => {});   // 后台加载预烘焙区域图，用于点击识别（失败时点击会重试）
     this.applyTexture();
   }
 
@@ -205,6 +208,7 @@ export class EarthScene {
   }
   refreshAllLabels() { this.items.forEach(e => this.refreshLabel(e)); }
 
+  // 返回 Promise：贴图就绪时 resolve，加载 / 绘制失败时 reject
   applyTexture() {
     const key = this.layers.style + (this.layers.oceans ? '1' : '0');
     const max = this.renderer.capabilities.maxTextureSize;
@@ -216,21 +220,29 @@ export class EarthScene {
       this.texCache[key] = tex;
       if (this.layers.style + (this.layers.oceans ? '1' : '0') === key) { this.globeMat.map = tex; this.globeMat.needsUpdate = true; }
     };
-    const paint = () => finish(new THREE.CanvasTexture(paintEarth({ size, style: this.layers.style, oceans: this.layers.oceans })));
-    if (this.texCache[key]) return finish(this.texCache[key]);
+    const paint = () => loadShapes().then(() => finish(new THREE.CanvasTexture(paintEarth({ size, style: this.layers.style, oceans: this.layers.oceans }))));
+    if (this.texCache[key]) { finish(this.texCache[key]); return Promise.resolve(); }
     // 默认风格使用预渲染贴图（tools/bake 生成），加载失败再现场绘制
     if (key === 'continent1') {
-      new THREE.TextureLoader().load(`assets/earth-continent-${size >= 4096 ? 4096 : 2048}.webp`, finish, undefined, paint);
-    } else paint();
+      return new Promise((resolve, reject) => {
+        new THREE.TextureLoader().load(`assets/earth-continent-${size >= 4096 ? 4096 : 2048}.webp`,
+          (t) => { finish(t); resolve(); }, undefined, () => paint().then(resolve, reject));
+      });
+    }
+    return paint();
   }
 
   setLayer(k, v) {
+    const old = this.layers[k];
     this.layers[k] = v;
-    if (k === 'style' || k === 'oceans') this.applyTexture();
+    if (k === 'style' || k === 'oceans') {
+      // 贴图失败时恢复原设置，并把失败告诉调用方
+      return this.applyTexture().catch((err) => { this.layers[k] = old; throw err; });
+    }
     if (k === 'clouds') this.clouds.visible = v;
     if (k === 'grid') this.grid.visible = v;
     if (k === 'landforms' || k === 'cities') {
-      for (const m of this.markers) m.obj.visible = this.markerVisible(m);
+      for (const m of this.markers) m.obj.visible = !this.hideMarkers && this.markerVisible(m);
     }
   }
   markerVisible(m) {
@@ -267,6 +279,7 @@ export class EarthScene {
   facing(v) { return this.camera.position.dot(v) > v.lengthSq() * 1.01; }
 
   nearestMarker(x, y, radius) {
+    if (this.guessMode) return null;   // 猜地点：点哪算哪，不吸附到地标
     let best = null, bd = radius;
     for (const m of this.markers) {
       if (!this.markerVisible(m) || !this.facing(m.pos)) continue;
@@ -286,6 +299,11 @@ export class EarthScene {
     if (!hit) return;
     const { lon, lat } = vecToLonLat(hit.point);
     const reg = regionAt(lon, lat);
+    if (reg.kind === 'unknown') {   // 大洲轮廓尚未加载完（或上次加载失败：这里会重新尝试）
+      loadRegions().catch(() => {});
+      this.onNotice && this.onNotice('🗺️ 大洲地图还在加载，请稍候再试');
+      return;
+    }
     if (reg.kind === 'continent') this.pickItem(this.items.get('cont-' + reg.key), { lon, lat });
     else if (reg.kind === 'ocean') this.pickItem(this.items.get('ocean-' + reg.key), { lon, lat, parent: reg.parent });
     else this.onPick && this.onPick({ kind: 'lake', name: '内陆湖泊', id: 'lake' }, { lon, lat });
@@ -308,7 +326,7 @@ export class EarthScene {
     const from = this.camera.position.clone();
     const d0 = from.length();
     const d1 = dist ?? Math.min(d0, 2.1);
-    this.fly = { q0: from.clone().normalize(), q1: lonLatToVec(lon, lat).normalize(), d0, d1, t: 0, dur: 1.3 };
+    this.fly = { q0: from.clone().normalize(), q1: lonLatToVec(lon, lat).normalize(), d0, d1, t: 0, dur: flyDur(1.3) };
     this.controls.autoRotate = false;
     this.idleTimer = 0;
   }
@@ -326,7 +344,7 @@ export class EarthScene {
     this.labelRoot.style.display = 'block';
     this.camera.position.setLength(5.8);
     const d1 = this.w / this.h < 0.8 ? 4.0 : 3.1;
-    this.fly = { q0: this.camera.position.clone().normalize(), q1: lonLatToVec(105, 25).normalize(), d0: 5.8, d1, t: 0, dur: 2.0 };
+    this.fly = { q0: this.camera.position.clone().normalize(), q1: lonLatToVec(105, 25).normalize(), d0: 5.8, d1, t: 0, dur: flyDur(2.0) };
     requestAnimationFrame(() => this.measure());
   }
   exit() {
@@ -335,6 +353,7 @@ export class EarthScene {
     this.labelRoot.style.display = 'none';
   }
   measure() {
+    this._labelSig = null;
     this.items.forEach((e) => { e.w = e.el.offsetWidth || 60; e.h = e.el.offsetHeight || 20; });
     this.gridLabels?.forEach((g) => { g.w = g.el.offsetWidth; });
   }
@@ -356,7 +375,7 @@ export class EarthScene {
       const e = f.t < 0.5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2;
       const q = new THREE.Quaternion().setFromUnitVectors(f.q0, f.q1);
       const dir = f.q0.clone().applyQuaternion(new THREE.Quaternion().slerp(q, e));
-      const hop = Math.sin(e * Math.PI) * Math.min(0.8, f.q0.angleTo(f.q1) * 0.5);
+      const hop = isReduced() ? 0 : Math.sin(e * Math.PI) * Math.min(0.8, f.q0.angleTo(f.q1) * 0.5);
       cam.position.copy(dir.multiplyScalar(f.d0 + (f.d1 - f.d0) * e + hop));
       cam.lookAt(0, 0, 0);
       if (f.t >= 1) this.fly = null;
@@ -364,7 +383,8 @@ export class EarthScene {
     const dist = cam.position.length();
     controls.rotateSpeed = 0.18 + (dist - 1) * 0.22;
     this.idleTimer += dt;
-    if (this.idleTimer > 10 && !this.selected && !this.fly && !this.detective) controls.autoRotate = true;
+    if (this.idleTimer > 10 && !this.selected && !this.fly && !this.detective && !isReduced()) controls.autoRotate = true;
+    if (isReduced() && controls.autoRotate) controls.autoRotate = false;
     controls.update();
 
     this.clouds.rotation.y += dt * 0.01;
@@ -372,8 +392,12 @@ export class EarthScene {
 
     // 地标缩放与动画
     const k = THREE.MathUtils.clamp(Math.sqrt(dist / 3), 0.62, 1.2);
+    // 背面地标不提交绘制（1300+ 次绘制调用的大头，Q6）；留一点余量避免边缘闪现
+    const cp = this.camera.position;
     for (const m of this.markers) {
-      if (!m.obj.visible) continue;
+      const vis = !this.hideMarkers && this.markerVisible(m) && cp.dot(m.pos) > m.pos.lengthSq() * 0.9;   // hideMarkers：猜地点时隐藏小旗（ui-guess）
+      m.obj.visible = vis;
+      if (!vis) continue;
       let s = m.obj.userData.base * k;
       if (m === this.hovered) s *= 1.35;
       if (m === this.selected) s *= 1.25 + Math.sin(this.time * 6) * 0.12;
@@ -387,6 +411,11 @@ export class EarthScene {
   }
 
   updateLabels(dist) {
+    // 相机、视口、图层、选中项都没变时跳过全部标签投影与 DOM 写入（Q6）
+    const c = this.camera.position, L = this.layers;
+    const sig = `${c.x.toFixed(4)},${c.y.toFixed(4)},${c.z.toFixed(4)}|${this.w}x${this.h}|${L.style}${+L.oceans}${+L.landforms}${+L.cities}${+L.labels}${+L.grid}|${this.selected?.id || ''}|${+this.detective}|${progress.foundCount()}`;
+    if (sig === this._labelSig) return;
+    this._labelSig = sig;
     const placed = [];
     const W = this.w, H = this.h;
     const overlaps = (x, y, w, h) => placed.some(r => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);

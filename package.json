@@ -1,0 +1,16 @@
+{
+  "name": "xingtu-game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:preload": "node tools/check-preload.mjs",
+    "test": "node eval/check-contamination.mjs && node tests/guard.mjs && node tools/check-region-grid-fresh.mjs && node tools/check-review.mjs && node tools/eval-retrieval.mjs && node tests/smoke.mjs",
+    "test:smoke": "node tests/smoke.mjs",
+    "eval:contamination": "node eval/check-contamination.mjs",
+    "check:budget": "node tools/check-budget.mjs"
+  },
+  "devDependencies": {
+    "hanzi": "^4.1.2",
+    "playwright": "^1.57.0"
+  }
+}

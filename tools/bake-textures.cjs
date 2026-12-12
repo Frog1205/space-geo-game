@@ -7,7 +7,8 @@ const fs = require('fs');
   await page.goto(process.env.URL || 'http://localhost:8000/index.html');
   for (const size of [4096, 2048]) {
     const data = await page.evaluate(async (size) => {
-      const { paintEarth } = await import('/js/texture.js');
+      const { paintEarth, loadShapes } = await import('/js/texture.js');
+      await loadShapes();
       const c = paintEarth({ size, style: 'continent', oceans: true });
       return c.toDataURL('image/webp', 0.88);
     }, size);

@@ -1,9 +1,13 @@
 // 由游戏数据生成小星知识库：每条事实带来源、审核状态、风险等级
 // 用法：node tools/build-knowledge.mjs
-import { writeFileSync } from 'fs';
+import { writeFileSync, readFileSync, existsSync } from 'fs';
+import { pathToFileURL } from 'url';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
+import { MOON, MOON_BODY, MOON_TYPES } from '../data/moon.js';
+import { MARS, MARS_BODY, MARS_TYPES, MARS_COMPARE, compareNote } from '../data/mars.js';
+import { GALAXY, GALAXY_BODY } from '../data/galaxy.js';
 
 const SRC_TEXTBOOK = '中国中小学地理教材常用数据（待逐条补充出处）';
 const SRC_PUBLIC = '公开资料整理（待逐条补充出处）';
@@ -57,6 +61,87 @@ for (const c of CITIES) {
   add(e, '地理', `${c.name}：${c.geo}`);
   add(e, '城市故事', `${c.name}的游戏城市故事（虚构）：${c.story}`, { fiction: true });
 }
+// 月球 Lite：追加在末尾，保证已有事实 id 不变
+{
+  const e = { id: 'moon-body', name: '月球', kind: 'moon' };
+  add(e, '概况', '月球是地球唯一的天然卫星。', { source: SRC_TEXTBOOK });
+  for (const [a, b] of MOON_BODY) add(e, a, `月球的${a}：${b}。`, { source: SRC_TEXTBOOK });
+}
+for (const m of MOON) {
+  const e = { id: m.id, name: m.name, kind: 'moon' };
+  add(e, '位置', `${m.name}是月球上的一处${MOON_TYPES[m.type].label}，大约在月面${m.lat >= 0 ? '北纬' : '南纬'}${Math.abs(m.lat).toFixed(1)}度、${m.lon >= 0 ? '东经' : '西经'}${Math.abs(m.lon).toFixed(1)}度。`);
+  add(e, '关键数据', `${m.name}的关键数据：${m.stat}。`, { source: SRC_TEXTBOOK });
+  add(e, '简介', `${m.name}：${m.short}`);
+  sentences(m.detail).forEach(s => add(e, '详解', `${m.name}：${s}`));
+}
+// 火星 Lite：同样追加在末尾（在月球之后）
+{
+  const e = { id: 'mars-body', name: '火星', kind: 'mars' };
+  add(e, '概况', '火星是太阳系里离太阳第四近的行星，因为表面是红色的，也叫"红色星球"。', { source: SRC_TEXTBOOK });
+  for (const [a, b] of MARS_BODY) add(e, a, `火星的${a}：${b}。`, { source: SRC_TEXTBOOK });
+}
+for (const m of MARS) {
+  const e = { id: m.id, name: m.name, kind: 'mars' };
+  add(e, '位置', `${m.name}是火星上的一处${MARS_TYPES[m.type].label}，大约在火星面${m.lat >= 0 ? '北纬' : '南纬'}${Math.abs(m.lat).toFixed(1)}度、${m.lon >= 0 ? '东经' : '西经'}${Math.abs(m.lon).toFixed(1)}度。`);
+  add(e, '关键数据', `${m.name}的关键数据：${m.stat}。`, { source: SRC_TEXTBOOK });
+  add(e, '简介', `${m.name}：${m.short}`);
+  sentences(m.detail).forEach(s => add(e, '详解', `${m.name}：${s}`));
+}
+// 银河系 Lite：追加在火星之后
+{
+  const e = { id: 'gal-body', name: '银河系', kind: 'galaxy' };
+  add(e, '概况', '银河系是我们的太阳系所在的星系，夜空中的银河就是从里面看到的银河系的盘面。', { source: SRC_TEXTBOOK });
+  for (const [a, b] of GALAXY_BODY) add(e, a, `银河系的${a}：${b}。`, { source: SRC_TEXTBOOK });
+}
+for (const g of GALAXY) {
+  const e = { id: g.id, name: g.name, kind: 'galaxy' };
+  add(e, '关键数据', `${g.name}的关键数据：${g.stat}。`, { source: SRC_TEXTBOOK });
+  add(e, '简介', `${g.name}：${g.short}`);
+  sentences(g.detail).forEach(x => add(e, '详解', `${g.name}：${x}`));
+}
+// 通用地理 / 天文知识点（D4）：追加在银河系之后；由 tools/build-general-facts.mjs 生成，AI 起草 + AI 核对，状态 ai-draft
+// 前 BASE_TOPICS 个主题是 D4 的原始 48 个；之后用 --append 追加的主题（C5 起）放在「火星对比事实」之后，这样已发布的事实 id 都不变
+const BASE_TOPICS = 48;
+const generalTopics = existsSync(new URL('../data/general-facts.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('../data/general-facts.json', import.meta.url), 'utf8')).topics : [];
+const addGeneral = (from, to) => generalTopics.forEach((t, i) => {
+  if (i < from || i >= to) return;
+  const e = { id: 'gen-' + i, name: t.name, kind: 'general' };
+  for (const f of t.facts) add(e, '知识点', f.text, { source: '通用科普知识（AI 起草 + AI 核对，待专家审核）' });
+});
+addGeneral(0, BASE_TOPICS);
+// 火星与地球对比（C4）：追加在通用知识点之后；数值来自两个已有的「关键数据」事实，倍数由脚本计算，不手写
+for (const c of Object.values(MARS_COMPARE)) {
+  const e = { id: c.a.entity, name: c.a.label, kind: 'mars' };
+  add(e, '地球对比', `${c.title.replace('？', '')}：${c.a.label}（火星）${c.a.value}，${c.b.label}（地球）${c.b.value}。${compareNote(c)}`, { source: '由两个已有「关键数据」事实的数值直接计算（倍数四舍五入到 1 位小数）；原始数值待专家审核' });
+}
+// C5 起追加的通用主题（gen-48 及以后）
+addGeneral(BASE_TOPICS, Infinity);
+// 事实溯源（E1）判为 mismatch / unverified 的条目标上 dispute，小星引用时要提示"不同资料说法不完全一样"
+const srcFile = new URL('../data/sources.json', import.meta.url);
+if (existsSync(srcFile)) {
+  const verdict = new Map(JSON.parse(readFileSync(srcFile, 'utf8')).facts.map(x => [x.factId, x.verdict]));
+  for (const f of facts) if (['mismatch', 'unverified'].includes(verdict.get(f.id))) f.dispute = verdict.get(f.id);
+}
+// 专家审核（Q49）：data/reviews.json 键为知识条目 id，值 {verdict, note, reviewer, date}
+// 通过 → expert-verified；有误 / 存疑 → expert-flagged（带 note）；条目内容不变。环境变量仅供 check-review 使用
+const reviewFile = process.env.REVIEWS_FILE ? pathToFileURL(process.env.REVIEWS_FILE) : new URL('../data/reviews.json', import.meta.url);
+const outFile = process.env.KNOWLEDGE_OUT ? pathToFileURL(process.env.KNOWLEDGE_OUT) : new URL('../data/knowledge.json', import.meta.url);
+const VERDICTS = { pass: 'expert-verified', wrong: 'expert-flagged', doubt: 'expert-flagged' };
+const reviews = existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'utf8')) : {};
+const ids = new Set(facts.map(f => f.id));
+for (const id of Object.keys(reviews)) {
+  if (!ids.has(id)) console.warn('警告：reviews.json 里的 id 不存在于知识库：' + id);
+  else if (!VERDICTS[reviews[id].verdict]) console.warn('警告：未知 verdict：' + id + ' ' + reviews[id].verdict);
+}
+for (const f of facts) {
+  const r = reviews[f.id];
+  if (!r || f.status === 'fiction' || !VERDICTS[r.verdict]) continue;
+  f.status = VERDICTS[r.verdict];
+  if (f.status === 'expert-flagged') f.note = r.note || '';
+}
 const stat = facts.reduce((m, f) => (m[f.risk] = (m[f.risk] || 0) + 1, m), {});
-writeFileSync(new URL('../data/knowledge.json', import.meta.url), JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
+writeFileSync(outFile, JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
+const high = facts.filter(f => f.risk === 'high');
+const done = high.filter(f => f.status === 'expert-verified').length;
 console.log('facts', facts.length, stat);
+console.log(`已审核高风险事实 ${done} / ${high.length}（有误或存疑 ${facts.filter(f => f.status === 'expert-flagged').length} 条）`);

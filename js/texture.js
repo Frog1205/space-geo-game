@@ -1,5 +1,17 @@
 // 程序化生成卡通风格的星球贴图（等距圆柱投影）
-import { CONTINENT_SHAPES } from '../data/continent-shapes.js';
+// 大洲轮廓数据约 800KB，只有现场绘制贴图或点击识别区域时才需要，改为按需加载（标题页不再下载）
+let CONTINENT_SHAPES = null, shapesPromise = null;
+export function loadShapes() {
+  if (CONTINENT_SHAPES) return Promise.resolve(CONTINENT_SHAPES);
+  // 失败时清掉缓存的 Promise，下次调用会重新尝试加载
+  if (!shapesPromise) {
+    shapesPromise = import('../data/continent-shapes.js')
+      .then((m) => (CONTINENT_SHAPES = m.CONTINENT_SHAPES))
+      .catch((err) => { shapesPromise = null; throw err; });
+  }
+  return shapesPromise;
+}
+export const shapesReady = () => !!CONTINENT_SHAPES;
 import { CONTINENTS, OCEANS } from '../data/world.js';
 
 const CONT_KEYS = ['AS', 'EU', 'AF', 'NA', 'SA', 'OC', 'AN'];
@@ -182,6 +194,7 @@ function oceanLayer(colored) {
 }
 
 export function paintEarth({ size = 4096, style = 'continent', oceans = true } = {}) {
+  if (!CONTINENT_SHAPES) throw new Error('paintEarth 需要先 await loadShapes()');
   const W = size, H = size / 2;
   const P = projector(W, H);
   const k = W / 4096; // 线宽比例
@@ -340,13 +353,44 @@ export function buildIdMap() {
   // 主要湖泊视为水体
   ctx.fillStyle = '#000';
   for (const pts of LAKES_POLY) { polyline(ctx, P, pts); ctx.closePath(); ctx.fill(); }
-  idMap = { w, h, data: ctx.getImageData(0, 0, w, h).data };
+  const px = ctx.getImageData(0, 0, w, h).data, ids = new Uint8Array(w * h);
+  for (let i = 0; i < ids.length; i++) ids[i] = Math.round(px[i * 4] / 30);   // 0=水体，1–7=大洲序号
+  idMap = { w, h, ids };
+  return idMap;
+}
+// 预烘焙区域图（tools/bake-region-grid.cjs 生成，行程编码，约 30KB），点击识别不再需要 800KB 轮廓数据
+function decodeGrid(g) {
+  const bin = atob(g.runs), ids = new Uint8Array(g.w * g.h);
+  let o = 0;
+  for (let i = 0; i + 1 < bin.length; i += 2) {
+    const v = bin.charCodeAt(i) | (bin.charCodeAt(i + 1) << 8), n = (v >> 3) + 1, id = v & 7;
+    ids.fill(id, o, o + n); o += n;
+  }
+  return { w: g.w, h: g.h, ids };
+}
+let gridPromise = null;
+function loadGrid() {
+  if (idMap) return Promise.resolve();
+  if (!gridPromise) {
+    gridPromise = import('../data/region-grid.js')
+      .then((m) => { idMap = decodeGrid(m.REGION_GRID); })
+      .catch((err) => { gridPromise = null; throw err; });
+  }
+  return gridPromise;
+}
+// 加载点击识别所需数据：优先预烘焙区域图；失败时退回到轮廓数据现场绘制
+export function loadRegions() {
+  if (idMap) return Promise.resolve();
+  return loadGrid().catch(() => loadShapes().then(() => { if (!idMap) buildIdMap(); }));
 }
 export function regionAt(lon, lat) {
-  if (!idMap) buildIdMap();
+  if (!idMap) {
+    if (!CONTINENT_SHAPES) return { kind: 'unknown' };   // 数据还在加载
+    buildIdMap();
+  }
   const x = Math.min(idMap.w - 1, Math.max(0, Math.floor((lon + 180) / 360 * idMap.w)));
   const y = Math.min(idMap.h - 1, Math.max(0, Math.floor((90 - lat) / 180 * idMap.h)));
-  const v = idMap.data[(y * idMap.w + x) * 4];
+  const v = idMap.ids[y * idMap.w + x] * 30;
   if (v < 15) {
     const o = oceanAt(lon, lat);
     if (o === 'LAKE') return { kind: 'lake' };

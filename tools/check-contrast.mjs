@@ -1,0 +1,24 @@
+// 高对比开关检查：切换生效、持久化、重置恢复、导出 / 导入保留。先起静态服务器（8000）。
+import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
+const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
+const b = await chromium.launch({ executablePath: exe, args });
+const p = await (await b.newContext({ viewport: { width: 1400, height: 860 }, serviceWorkers: 'block' })).newPage();
+const errs = []; p.on('pageerror', e => errs.push(String(e)));
+await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start'); await p.waitForTimeout(600);
+const hc = () => p.evaluate(() => document.body.classList.contains('hc'));
+ok(!(await hc()), '默认应关闭');
+await p.click('#btn-settings'); await p.click('#set-contrast button[data-v=on]');
+ok(await hc() && await p.evaluate(() => window.__game.progress.setting('contrast') === true), '开启应生效');
+ok(await p.$eval('#set-contrast button[data-v=on]', e => e.classList.contains('on')), '按钮状态');
+await p.reload(); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });
+ok(await hc(), '刷新后应保留');
+const imp = await p.evaluate(async () => { const m = await import('/js/save.js'); return m.sanitizeSave(m.exportSave()); });
+ok(imp?.state?.settings?.contrast === true, '导出 / 导入应保留高对比：' + JSON.stringify(imp?.error || imp?.ok));
+await p.click('#btn-start'); await p.click('#btn-settings'); await p.click('#set-reset'); await p.click('#set-confirm-ok'); await p.waitForTimeout(300);
+ok(!(await hc()), '重置后应恢复关闭');
+ok(errs.length === 0, `控制台错误 ${errs[0]}`);
+await b.close();
+console.log(bad ? `失败 ${bad} 项` : '高对比检查通过'); process.exit(bad ? 1 : 0);

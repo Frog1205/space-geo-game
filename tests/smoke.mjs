@@ -1,0 +1,148 @@
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, devices } from 'playwright';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const MIME = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webp': 'image/webp',
+};
+
+function startStaticServer() {
+  const server = createServer((request, response) => {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, { Allow: 'GET, HEAD' });
+      response.end();
+      return;
+    }
+
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    } catch {
+      response.writeHead(400);
+      response.end('Bad request');
+      return;
+    }
+    if (pathname === '/favicon.ico') {
+      response.writeHead(204);
+      response.end();
+      return;
+    }
+    const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
+    const file = normalize(resolve(ROOT, relative));
+    if (file !== ROOT && !file.startsWith(ROOT + sep)) {
+      response.writeHead(403);
+      response.end('Forbidden');
+      return;
+    }
+
+    let size;
+    try {
+      size = statSync(file).size;
+    } catch {
+      response.writeHead(404);
+      response.end('Not found');
+      return;
+    }
+    response.writeHead(200, {
+      'Cache-Control': 'no-store',
+      'Content-Length': size,
+      'Content-Type': MIME[extname(file).toLowerCase()] || 'application/octet-stream',
+    });
+    if (request.method === 'HEAD') response.end();
+    else createReadStream(file).pipe(response);
+  });
+
+  return new Promise((resolveServer, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.removeListener('error', reject);
+      resolveServer({
+        server,
+        url: `http://127.0.0.1:${server.address().port}`,
+      });
+    });
+  });
+}
+
+async function assertPage(viewportName, contextOptions, baseUrl) {
+  const browserCandidates = [
+    chromium.executablePath(),
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ];
+  const executablePath = browserCandidates.find((candidate) => candidate && existsSync(candidate));
+  const launchOptions = {
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  };
+  if (executablePath) launchOptions.executablePath = executablePath;
+  const browser = await chromium.launch(launchOptions);
+  const context = await browser.newContext(contextOptions);
+  const page = await context.newPage();
+  const consoleErrors = [];
+  const pageErrors = [];
+  const failedResponses = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`);
+  });
+
+  try {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'load' });
+    await page.locator('#btn-start').waitFor({ state: 'visible' });
+    await page.locator('#btn-start').click();
+
+    await page.waitForFunction(
+      () => document.querySelector('#hub-tip')?.classList.contains('hidden') === false,
+      null,
+      { timeout: 5000 },
+    );
+    await page.evaluate(() => window.__game.enterEarth());
+    await page.waitForFunction(
+      () => document.querySelector('#layers')?.classList.contains('hidden') === false,
+      null,
+      { timeout: 15000 },
+    );
+    await page.waitForFunction(() => window.__game?.earth?.built === true, null, { timeout: 15000 });
+    await page.evaluate(() => {
+      const entry = [...window.__game.earth.items.values()].find(({ item }) => item.kind === 'continent');
+      if (!entry) throw new Error('地球场景没有可打开的洲标签');
+      window.__game.openCard(entry.item);
+    });
+    await page.locator('#card:not(.hidden)').waitFor({ state: 'visible' });
+    const title = await page.locator('#card-title').textContent();
+    if (!title?.trim()) throw new Error('信息卡片标题为空');
+
+    if (consoleErrors.length || pageErrors.length || failedResponses.length) {
+      throw new Error([
+        ...consoleErrors.map((message) => `console.error: ${message}`),
+        ...pageErrors.map((message) => `pageerror: ${message}`),
+        ...failedResponses.map((message) => `response: ${message}`),
+      ].join('\n'));
+    }
+    console.log(`smoke ${viewportName}: 通过（进入地球、打开卡片、无控制台错误）`);
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+}
+
+const { server, url } = await startStaticServer();
+try {
+  await assertPage('PC 1400x860', { viewport: { width: 1400, height: 860 } }, url);
+  await assertPage('iPhone 13', { ...devices['iPhone 13'] }, url);
+} finally {
+  await new Promise((resolveClose) => server.close(resolveClose));
+}

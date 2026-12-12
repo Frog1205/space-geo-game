@@ -1,0 +1,6 @@
+2026-12-03T17:21:29.102Z	locked-v1	commit=4bbecf5	prompt=d008d3c617e7	provider=null	k=1
+2026-12-03T17:56:15.981Z	locked-v1	commit=86cc6e2	prompt=d008d3c617e7	provider=deepseek	k=5
+2026-12-03T18:24:50.824Z	locked-v1	commit=2daa288	prompt=b21fa411a3e1	provider=deepseek	k=5
+2026-12-03T19:29:09.200Z	locked-v1	commit=c9a43a9	prompt=8d48f406621d	provider=deepseek	k=5
+2026-12-04T03:00:07.391Z	locked-v2	commit=c4a69d4	prompt=3af41d076207	provider=deepseek	k=5
+2026-12-04T08:40:14.042Z	locked-v2	commit=4abe834	prompt=3af41d076207	provider=deepseek	k=5
