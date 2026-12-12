@@ -27,7 +27,12 @@ export function initPostcard(ctx) {
     // iOS Safari 对 <a download> 支持不稳：不能分享文件时，提示长按图片保存（图片本身就是 <img>，可长按）
     const ua = navigator.userAgent || '';
     const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    show($('#pc-ios-tip'), isIOS && !canShareFile);
+    // 长按提示按平台只显示一条：iOS 无文件分享 → "添加到照片"文案；其他触屏设备 → 简短提示；PC 不显示
+    const touch = (navigator.maxTouchPoints || 0) > 0 || !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    const tip = $('#pc-ios-tip');
+    if (!tip.dataset.ios) tip.dataset.ios = tip.innerHTML;
+    tip.innerHTML = (isIOS && !canShareFile) ? tip.dataset.ios : '<b>📱 长按图片可保存</b>';
+    show(tip, touch || (isIOS && !canShareFile));
     show($('#postcard'));
   }
   $('#btn-postcard').addEventListener('click', () => { sfx.open(); openPostcard(); });

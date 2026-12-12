@@ -53,9 +53,12 @@ for (const [name, opts, stub] of cases) {
   const shareVisible = await p.$eval('#pc-share', e => !e.classList.contains('hidden'));
   ok(shareVisible === (stub === 'share'), `${name} 分享按钮可见性 ${shareVisible}`);
   if (stub === 'share') { await p.click('#pc-share'); await p.waitForTimeout(200); const sh = await p.evaluate(() => window.__shared); ok(sh.length === 1 && sh[0].length === 1 && sh[0][0] === 'image/png', `${name} share 调用 ${JSON.stringify(sh)}`); }
-  // iOS 提示
-  const tip = await p.$eval('#pc-ios-tip', e => !e.classList.contains('hidden'));
-  ok(tip === (/iPhone|iOS/.test(name) && stub === 'none'), `${name} 长按提示可见性 ${tip}`);
+  // 长按提示：每个场景可见的"长按"提示 ≤ 1 条；PC 为 0 条；iOS 无文件分享用"添加到照片"文案；其他触屏用简短文案
+  const holds = await p.$$eval('#postcard p', es => es.filter(e => !e.classList.contains('hidden') && e.offsetParent !== null && /长按/.test(e.innerText)).map(e => e.innerText));
+  ok(holds.length <= 1, `${name} 长按提示 ${holds.length} 条：${holds.join('|')}`);
+  const isPC = name.startsWith('PC'), isIosNoShare = /^iPhone 13 无|^iOS/.test(name);
+  if (isPC) ok(holds.length === 0, `${name} PC 不应显示长按提示：${holds}`);
+  else ok(holds.length === 1 && (isIosNoShare ? /添加到照片/.test(holds[0]) : /长按图片可保存/.test(holds[0])), `${name} 长按提示文案 ${holds}`);
   // 虚构 / 国界：明信片只含称号等级，页面文字不应含"国界"
   const txt = await p.$eval('#postcard', e => e.innerText); ok(!/国界/.test(txt), `${name} 出现"国界"`);
   // Esc 关闭，再打开后点关闭按钮
