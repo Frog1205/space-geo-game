@@ -25,7 +25,8 @@ const PROPS = ['display', 'position', 'top', 'left', 'width', 'height', 'flexWra
 const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const snap = {};
 const getComputedStyleHidden = (r) => r.b - r.t < 1;
-const grab = (p) => p.evaluate(([SEL, PROPS]) => Object.fromEntries(SEL.map(sel => { const e = document.querySelector(sel); if (!e) return [sel, null]; const cs = getComputedStyle(e); return [sel, Object.fromEntries(PROPS.map(k => [k, cs[k]]))]; })), [SEL, PROPS]);
+// 小星气泡会随计时器清空 / 随机换提示，导致 .guide 宽度随机器快慢变化；记录前固定为同一段文字
+const grab = (p) => p.evaluate(([SEL, PROPS]) => { const gb = document.querySelector('#guide-bubble'); if (gb) gb.innerHTML = '固定气泡文字'; return Object.fromEntries(SEL.map(sel => { const e = document.querySelector(sel); if (!e) return [sel, null]; const cs = getComputedStyle(e); return [sel, Object.fromEntries(PROPS.map(k => [k, cs[k]]))]; })); }, [SEL, PROPS]);
 const GROUPS = [false, true].flatMap(senior => SIZES.map(([w, h]) => ({ senior, w, h }))).filter(({ w, h }) => !ONLY.length || ONLY.includes(`${w}x${h}`));
 const runGroup = async ({ senior, w, h }) => {
   const mobile = w <= 900;
