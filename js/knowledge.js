@@ -161,6 +161,8 @@ function tokens(s) {
 const GENERIC_PART = new Set(['特点', '方向', '公转', '演化', '发展', '岛屿']);
 export class KnowledgeBase {
   constructor(facts) {
+    // 专家标为"有误 / 存疑"的条目（expert-flagged）不参与检索，小星宁可拒答也不引用（12-13 审查）
+    facts = facts.filter(f => f.status !== 'expert-flagged');
     this.facts = facts;
     this.docs = facts.map(f => { const t = tokens(f.name + ' ' + f.name + ' ' + f.topic + ' ' + f.text); const tf = {}; t.forEach(x => tf[x] = (tf[x] || 0) + 1); return { tf, len: t.length }; });
     this.avg = this.docs.reduce((a, d) => a + d.len, 0) / this.docs.length;

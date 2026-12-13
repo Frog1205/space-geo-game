@@ -28,10 +28,17 @@ ok(got.get(hi[2].id).status === 'expert-flagged' && got.get(hi[2].id).note === '
 ok(got.get(fic.id).status === 'fiction', '虚构条目不被审核改变');
 // 其余字段不变
 for (const f of base) {
-  const g = got.get(f.id), { status, note, ...a } = g, { status: _s, ...b } = f;
+  const g = got.get(f.id), { status, note, ...a } = g, { status: _s, note: _n, ...b } = f;
   ok(JSON.stringify(a) === JSON.stringify(b), '内容被改动：' + f.id);
   if (fail > 5) break;
 }
+// 检索：expert-flagged 条目不能被小星引用
+const { KnowledgeBase } = await import('../js/knowledge.js');
+const kb = new KnowledgeBase([...got.values()]);
+ok(!kb.facts.some(f => f.status === 'expert-flagged'), 'expert-flagged 条目不应进入检索');
+ok(kb.facts.some(f => f.id === hi[0].id), 'expert-verified 条目应保留在检索中');
+const flagged = got.get(hi[1].id);
+ok(!kb.search(flagged.name + flagged.topic).hits.some(h => h.f.id === flagged.id), 'expert-flagged 条目不应出现在检索结果');
 // 仓库里的 reviews.json 必须能被识别：所有 id 存在
 const real = JSON.parse(readFileSync('data/reviews.json', 'utf8'));
 for (const id of Object.keys(real)) ok(got.has(id), 'data/reviews.json 里有未知 id ' + id);
