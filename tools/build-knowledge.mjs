@@ -2,6 +2,7 @@
 // 用法：node tools/build-knowledge.mjs
 import { writeFileSync, readFileSync, existsSync } from 'fs';
 import { pathToFileURL } from 'url';
+import { createHash } from 'crypto';
 import { CITIES } from '../data/cities.js';
 import { LANDFORMS, LANDFORM_TYPES } from '../data/landforms.js';
 import { CONTINENTS, OCEANS } from '../data/world.js';
@@ -170,7 +171,7 @@ const repairFile = process.env.REPAIR_OUT ? pathToFileURL(process.env.REPAIR_OUT
   writeFileSync(repairFile, md);
 }
 const stat = facts.reduce((m, f) => (m[f.risk] = (m[f.risk] || 0) + 1, m), {});
-writeFileSync(outFile, JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
+writeFileSync(outFile, JSON.stringify({ version: 1, generated: createHash('sha256').update(JSON.stringify(facts)).digest('hex').slice(0, 10), facts }, null, 0)); // 内容哈希：内容不变则文件不变
 const high = facts.filter(f => f.risk === 'high');
 const done = high.filter(f => f.status === 'expert-verified').length;
 console.log('facts', facts.length, stat);
