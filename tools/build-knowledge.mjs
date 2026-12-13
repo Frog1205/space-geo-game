@@ -139,6 +139,36 @@ for (const f of facts) {
   f.status = VERDICTS[r.verdict];
   if (f.status === 'expert-flagged') f.note = r.note || '';
 }
+// 审核待修清单（Q52）：expert-flagged 条目 → 对应数据文件与字段，输出 docs/审核待修.md；没有时写"暂无"
+const FILES = { continent: 'data/world.js', ocean: 'data/world.js', landform: 'data/landforms.js', city: 'data/cities.js', moon: 'data/moon.js', mars: 'data/mars.js', galaxy: 'data/galaxy.js', general: 'data/general-facts.json' };
+function locate(f) {
+  const file = FILES[f.kind] || '（未知）';
+  const t = f.topic;
+  let field;
+  if (f.kind === 'continent' || f.kind === 'ocean') field = t === '概况' ? 'short' : t === '详解' ? 'detail' : `stats["${t}"]`;
+  else if (f.kind === 'city') field = { 位置: 'lat / lon / cont / en', 人口: 'pop', 地理: 'geo', 城市故事: 'story' }[t] || t;
+  else if (f.kind === 'general') field = `topics[${f.entity.slice(4)}].facts（${f.name}）`;
+  else if (f.entity.endsWith('-body')) field = t === '概况' ? '（概况句写在 tools/build-knowledge.mjs）' : `${f.kind.toUpperCase()}_BODY["${t}"]`;
+  else if (t === '地球对比') field = 'MARS_COMPARE（data/mars.js）';
+  else field = { 位置: 'lat / lon / type', 关键数据: 'stat', 简介: 'short', 详解: 'detail' }[t] || t;
+  return { file, field };
+}
+const repairFile = process.env.REPAIR_OUT ? pathToFileURL(process.env.REPAIR_OUT) : new URL('../docs/审核待修.md', import.meta.url);
+{
+  const flagged = facts.filter(f => f.status === 'expert-flagged');
+  const VL = { wrong: '有误', doubt: '存疑' };
+  let md = '# 审核待修清单\n\n> 由 `node tools/build-knowledge.mjs` 自动生成，不要手改。专家标为"有误 / 存疑"的条目会列在这里；数据改好后在审核工作台重新标"通过"，条目即自动消失。\n\n';
+  if (!flagged.length) md += '暂无。\n';
+  else {
+    md += `共 ${flagged.length} 条。\n\n| id | 名称 | 原文 | 审核意见 | 审核人 | 日期 | 数据文件 | 字段 |\n|---|---|---|---|---|---|---|---|\n`;
+    const cell = (x) => String(x ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+    for (const f of flagged) {
+      const r = reviews[f.id], { file, field } = locate(f);
+      md += `| ${f.id} | ${cell(f.name)} | ${cell(f.text)} | ${cell(VL[r.verdict])}：${cell(r.note)} | ${cell(r.reviewer)} | ${cell(r.date)} | \`${file}\` | ${cell(field)} |\n`;
+    }
+  }
+  writeFileSync(repairFile, md);
+}
 const stat = facts.reduce((m, f) => (m[f.risk] = (m[f.risk] || 0) + 1, m), {});
 writeFileSync(outFile, JSON.stringify({ version: 1, generated: new Date().toISOString().slice(0, 10), facts }, null, 0));
 const high = facts.filter(f => f.risk === 'high');

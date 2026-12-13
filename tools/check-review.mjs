@@ -16,7 +16,7 @@ const rev = {
 };
 const rf = join(dir, 'reviews.json'), out = join(dir, 'k.json');
 writeFileSync(rf, JSON.stringify(rev));
-const r = spawnSync('node', ['tools/build-knowledge.mjs'], { env: { ...process.env, REVIEWS_FILE: rf, KNOWLEDGE_OUT: out }, encoding: 'utf8' });
+const r = spawnSync('node', ['tools/build-knowledge.mjs'], { env: { ...process.env, REVIEWS_FILE: rf, KNOWLEDGE_OUT: out, REPAIR_OUT: join(dir, 'repair.md') }, encoding: 'utf8' });
 let fail = 0;
 const ok = (c, m) => { if (!c) { fail++; console.log('✗ ' + m); } };
 ok(r.status === 0, '构建失败 ' + r.stderr);
@@ -26,6 +26,26 @@ ok(got.get(hi[0].id).status === 'expert-verified', '通过 → expert-verified')
 ok(got.get(hi[1].id).status === 'expert-flagged' && got.get(hi[1].id).note === '应为 X', '有误 → expert-flagged 带 note');
 ok(got.get(hi[2].id).status === 'expert-flagged' && got.get(hi[2].id).note === '资料不一致', '存疑 → expert-flagged 带 note');
 ok(got.get(fic.id).status === 'fiction', '虚构条目不被审核改变');
+// 待修清单：城市人口、地貌高度各 1 例的字段定位
+{
+  const cityPop = base.find(f => f.kind === 'city' && f.topic === '人口');
+  const lfStat = base.find(f => f.kind === 'landform' && f.topic === '关键数据');
+  const rv2 = { [cityPop.id]: { verdict: 'wrong', note: '人口过时', reviewer: '张三', date: '2026-12-13' }, [lfStat.id]: { verdict: 'doubt', note: '高度有争议', reviewer: '李四', date: '2026-12-13' }, [hi[0].id]: { verdict: 'pass', note: '', reviewer: 't', date: '2026-12-13' } };
+  const rf2 = join(dir, 'reviews2.json'), rp2 = join(dir, 'repair2.md');
+  writeFileSync(rf2, JSON.stringify(rv2));
+  const r2 = spawnSync('node', ['tools/build-knowledge.mjs'], { env: { ...process.env, REVIEWS_FILE: rf2, KNOWLEDGE_OUT: join(dir, 'k2.json'), REPAIR_OUT: rp2 }, encoding: 'utf8' });
+  ok(r2.status === 0, '第二次构建失败');
+  const md = readFileSync(rp2, 'utf8');
+  const rowOf = (id) => md.split('\n').find(l => l.startsWith('| ' + id + ' '));
+  ok(/共 2 条/.test(md), '清单应有 2 条');
+  ok(rowOf(cityPop.id)?.includes('`data/cities.js`') && rowOf(cityPop.id).includes('| pop |') && rowOf(cityPop.id).includes('人口过时') && rowOf(cityPop.id).includes('张三') && rowOf(cityPop.id).includes('2026-12-13'), '城市人口应定位到 cities.js pop');
+  ok(rowOf(lfStat.id)?.includes('`data/landforms.js`') && rowOf(lfStat.id).includes('| stat |') && rowOf(lfStat.id).includes('存疑：高度有争议'), '地貌高度应定位到 landforms.js stat');
+  ok(!rowOf(hi[0].id), '通过的条目不应在清单里');
+  // 无标记时为"暂无"
+  const rp3 = join(dir, 'repair3.md');
+  spawnSync('node', ['tools/build-knowledge.mjs'], { env: { ...process.env, REVIEWS_FILE: join(dir, 'none.json'), KNOWLEDGE_OUT: join(dir, 'k3.json'), REPAIR_OUT: rp3 }, encoding: 'utf8' });
+  ok(/暂无/.test(readFileSync(rp3, 'utf8')), '无标记时应写"暂无"');
+}
 // 其余字段不变
 for (const f of base) {
   const g = got.get(f.id), { status, note, ...a } = g, { status: _s, note: _n, ...b } = f;
