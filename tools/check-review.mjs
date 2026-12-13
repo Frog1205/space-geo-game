@@ -46,6 +46,22 @@ ok(got.get(fic.id).status === 'fiction', '虚构条目不被审核改变');
   spawnSync('node', ['tools/build-knowledge.mjs'], { env: { ...process.env, REVIEWS_FILE: join(dir, 'none.json'), KNOWLEDGE_OUT: join(dir, 'k3.json'), REPAIR_OUT: rp3 }, encoding: 'utf8' });
   ok(/暂无/.test(readFileSync(rp3, 'utf8')), '无标记时应写"暂无"');
 }
+// 合并规则与统计口径（Q53）
+{
+  const { mergeReviews, countReviews } = await import('./review-merge.js');
+  const R = (verdict, date, note = '') => ({ verdict, note, reviewer: 't', date });
+  const a = { x1: R('pass', '2026-12-01'), x2: R('wrong', '2026-12-05', '甲'), x3: R('pass', '2026-12-01') };
+  const b = { x1: R('wrong', '2026-12-03', '乙'), x2: R('pass', '2026-12-02'), x3: R('pass', '2026-12-09'), x4: R('doubt', '2026-12-01') };
+  const { merged, conflicts } = mergeReviews(a, b);
+  ok(merged.x1.verdict === 'wrong', '合并：较新的导入应覆盖本地');
+  ok(merged.x2.verdict === 'wrong', '合并：较新的本地应保留');
+  ok(merged.x3.date === '2026-12-09' && !conflicts.includes('x3'), '合并：相同结论不算冲突');
+  ok(merged.x4 && conflicts.length === 2 && conflicts.includes('x1') && conflicts.includes('x2'), '合并：新增并标出 2 处冲突');
+  ok(mergeReviews(a, a).conflicts.length === 0, '合并：自身合并无冲突');
+  const hf = base.filter(f => f.risk === 'high');
+  const c = countReviews(base, { [hf[0].id]: R('pass', 'd'), [hf[1].id]: R('wrong', 'd', 'n'), [hf[2].id]: R('doubt', 'd') });
+  ok(c.total === hf.length && c.pass === 1 && c.wrong === 1 && c.doubt === 1 && c.todo === hf.length - 3, '统计：通过 / 有误 / 存疑 / 未审');
+}
 // 其余字段不变
 for (const f of base) {
   const g = got.get(f.id), { status, note, ...a } = g, { status: _s, note: _n, ...b } = f;

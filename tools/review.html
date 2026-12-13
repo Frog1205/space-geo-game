@@ -15,6 +15,11 @@ main{padding:12px 16px;max-width:900px;margin:auto}
 .btns button.on{background:#1c2540;color:#fff}
 textarea{width:100%;box-sizing:border-box;margin-top:6px;font:inherit}
 .err{color:#d33;font-size:13px}
+.cf{color:#b60;font-size:13px}
+.bar button,.btns button,.bar select,.bar input{min-height:40px}
+#sum{font-size:13px}
+@media(max-width:600px){.bar{gap:6px}.bar label{flex:1 1 45%}.bar select,.bar input{width:100%;box-sizing:border-box}main{padding:8px 10px}}
+html,body{overflow-x:hidden}
 </style></head><body>
 <header><h1>专家审核工作台（仅供审核顾问使用，不属于游戏）</h1>
 <div class="bar">
@@ -23,11 +28,12 @@ textarea{width:100%;box-sizing:border-box;margin-top:6px;font:inherit}
 <label>类型 <select id="kind"><option value="">全部</option></select></label>
 <label>状态 <select id="st"><option value="">全部</option><option value="todo">未审核</option><option value="pass">通过</option><option value="wrong">有误</option><option value="doubt">存疑</option></select></label>
 <input id="q" placeholder="关键词" size="12">
-<button id="exp">导出 reviews.json</button><span id="sum"></span></div></header>
+<button id="exp">导出 reviews.json</button><button id="imp">导入 reviews.json</button><input type="file" id="file" accept=".json,application/json" hidden><span id="sum"></span></div></header>
 <main id="list">加载中…</main>
-<script>
+<script type="module">
+import{mergeReviews,countReviews}from'./review-merge.js';
 const KEY='xingtu-reviews-v1';
-let facts=[],reviews={};
+let facts=[],reviews={},conflicts=new Set();
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 try{reviews=JSON.parse(ls.get(KEY)||'{}')||{}}catch(e){reviews={}}
 const $=id=>document.getElementById(id);
@@ -45,10 +51,10 @@ function match(f){
   return !q||(f.name+f.topic+f.text).includes(q);
 }
 function summary(){
-  const hi=facts.filter(f=>f.risk==='high'&&f.status!=='fiction');
-  const done=hi.filter(f=>reviews[f.id]?.verdict).length;
-  $('sum').textContent=`高风险已审 ${done} / ${hi.length}`;
+  const c=countReviews(facts,reviews);
+  $('sum').textContent=`高风险 ${c.total}：通过 ${c.pass} · 有误 ${c.wrong} · 存疑 ${c.doubt} · 未审 ${c.todo}`+(conflicts.size?` · ⚠冲突 ${conflicts.size}`:'');
 }
+function absorb(incoming){const m=mergeReviews(reviews,incoming);reviews=m.merged;m.conflicts.forEach(id=>conflicts.add(id));save();render();summary();return m}
 function render(){
   const box=$('list');box.textContent='';
   const hits=facts.filter(match);
@@ -64,7 +70,7 @@ function render(){
       b.onclick=()=>{
         const note=reviews[f.id]?.note||'';
         reviews[f.id]={verdict:v,note,reviewer:$('who').value,date:new Date().toISOString().slice(0,10)};
-        save();render();summary();
+        conflicts.delete(f.id);save();render();summary();
       };d.children[3].appendChild(b);
     });
     if(r.verdict==='wrong'||r.verdict==='doubt'){
@@ -74,6 +80,7 @@ function render(){
       if(r.verdict==='wrong'&&!(r.note||'').trim())e.textContent='有误必须填写修改建议';
       d.children[4].append(t,e);
     }
+    if(conflicts.has(f.id)){const w=document.createElement('div');w.className='cf';w.textContent='⚠ 本地与导入 / 仓库的审核结果不一致，已取日期较新的，请复核';d.appendChild(w)}
     box.appendChild(d);
   });
   if(hits.length>100){const m=document.createElement('p');m.textContent=`共 ${hits.length} 条，只显示前 100 条，请用筛选缩小范围`;box.appendChild(m)}
@@ -87,8 +94,16 @@ $('exp').onclick=()=>{
   a.download='reviews.json';a.click();
 };
 ['risk','kind','st'].forEach(i=>$(i).onchange=render);$('q').oninput=render;
-fetch('../data/knowledge.json').then(r=>r.json()).then(k=>{
-  facts=k.facts;
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||Array.isArray(j))throw 0;const m=absorb(j);alert(`导入 ${Object.keys(j).length} 条，冲突 ${m.conflicts.length} 条（已取日期较新的）`)}
+  catch(e){alert('文件不是有效的 reviews.json')}
+  $('file').value='';
+};
+window.__review={absorb,get reviews(){return reviews},get conflicts(){return[...conflicts]}};
+Promise.all([fetch('../data/knowledge.json').then(r=>r.json()),fetch('../data/reviews.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([k,repo])=>{
+  facts=k.facts;absorb(repo);
   [...new Set(facts.filter(f=>f.status!=='fiction').map(f=>f.kind))].forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=KIND[x]||x;$('kind').appendChild(o)});
   render();summary();
 }).catch(()=>{$('list').textContent='读取失败：请在项目根目录运行 python3 -m http.server 8000，再打开 /tools/review.html'});
