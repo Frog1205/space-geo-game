@@ -73,14 +73,22 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
     presets.innerHTML = qs.map(q => `<button type="button" class="qchip">${esc(q)}</button>`).join('');
     add('bot', m ? `你好呀，我是${esc(m.cityName)}的吉祥物<b>${esc(m.name)}</b>！（虚构剧情：游戏里的虚构角色）${esc(m.catchphrase)}想知道${esc(m.cityName)}的什么地理小秘密？` : '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
   }
+  let opener = null;   // 打开前的焦点元素，关闭后还回去（键盘 / 读屏用户不会掉到页面顶部）
   function open(m = null) {
+    if (panel.classList.contains('hidden')) { const a = document.activeElement; opener = a && a !== document.body && !panel.contains(a) ? a : null; }
     panel.classList.remove('hidden'); onOpen(); applyLock();
     loadKnowledge().catch(() => {});   // 打开面板就预取知识库（离线作答 / 来源标签都要用），玩家打字的几秒里下载完，首字不用再等（Q21）
     if ((m?.city || null) !== (mascot?.city || null) || !log.children.length) { setMascot(m); if (!m) restore(); }
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
   }
-  function close() { panel.classList.add('hidden'); bar.classList.add('hidden'); stopSpeech(); ctrl && ctrl.abort(); }
+  function close() {
+    const a = document.activeElement, had = !a || a === document.body || panel.contains(a);   // 预设按钮被重绘时焦点会掉到 body，也要还回去
+    panel.classList.add('hidden'); bar.classList.add('hidden'); stopSpeech(); ctrl && ctrl.abort();
+    const back = opener; opener = null;
+    // 向导按钮在聊天打开期间被隐藏，要等界面状态刷新（MutationObserver）后再还焦点
+    if (had) setTimeout(() => { const t = back && back.isConnected && back.offsetParent !== null ? back : document.getElementById('guide-chat'); try { t && t.focus(); } catch {} }, 80);
+  }
   // 清空对话记录（屏幕、本机存档、内存里的 history）：先在面板里二次确认
   const clearBtn = panel.querySelector('[data-chat-clear]'), bar = panel.querySelector('.chat-confirm');
   const syncClear = () => { clearBtn.disabled = !log.querySelector('.msg.user'); };
