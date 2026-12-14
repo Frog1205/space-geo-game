@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KnowledgeBase } from '../js/knowledge.js';
 import { SYSTEM_PROMPT, checkInput, buildUserContent, cleanHistory, mockAnswer, searchQuery } from '../js/xiaoxing-core.js';
+import { createDailyLimiter, capHistory } from './limits.mjs';
 import { PROVIDERS, providerChain, providerStatus } from './providers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,8 @@ function allow(ip) {
   list.push(now); hitsByIp.set(ip, list);
   return true;
 }
+
+const daily = createDailyLimiter();
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const PUBLIC_DIRS = ['index.html', 'css/', 'js/', 'lib/', 'data/', 'assets/'];
@@ -69,7 +72,10 @@ async function chat(req, res) {
   const check = checkInput(question);
   if (!check.ok) return finish(`${check.reply}\n【来源 无】`, 'guard');
 
-  const history = cleanHistory(Array.isArray(body.history) ? body.history : []);
+  const quota = daily.take(ip);
+  if (quota !== 'ok') return finish(quota === 'ip' ? '今天问太多啦，小星要休息了，明天再来找我玩吧！\n【来源 无】' : '今天来找小星的小伙伴太多啦，小星累坏了，明天再来吧！\n【来源 无】', 'limit');
+
+  const history = capHistory(cleanHistory(Array.isArray(body.history) ? body.history : []));
   const result = kb.search(searchQuery(question, history), 6);
   send('meta', { facts: result.hits.map(h => ({ id: h.f.id, name: h.f.name, entity: h.f.entity, status: h.f.status })) });
   const messages = [...history, { role: 'user', content: buildUserContent(question, result.hits, profile) }];

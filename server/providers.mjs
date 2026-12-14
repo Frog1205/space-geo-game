@@ -1,6 +1,6 @@
+import { MAX_OUTPUT_TOKENS } from './limits.mjs';
 // 小星大模型供应商适配层：DeepSeek、Kimi、Claude、Grok + 模拟供应商
 // 每个供应商都实现 stream(system, messages, signal)，以异步生成器的形式逐段返回文本；最后可能返回一个 { usage } 对象（token 用量）。
-import Anthropic from '@anthropic-ai/sdk';
 
 const env = process.env;
 
@@ -27,7 +27,7 @@ async function* streamCompat(cfg, system, messages, signal) {
   const res = await fetch(`${cfg.base()}/chat/completions`, {
     method: 'POST', signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env[cfg.keyEnv]}` },
-    body: JSON.stringify({ model: cfg.model(), stream: true, stream_options: { include_usage: true }, max_tokens: 1024, messages: [{ role: 'system', content: system }, ...messages] }),
+    body: JSON.stringify({ model: cfg.model(), stream: true, stream_options: { include_usage: true }, max_tokens: MAX_OUTPUT_TOKENS, messages: [{ role: 'system', content: system }, ...messages] }),
   });
   if (!res.ok || !res.body) {
     const detail = (await res.text().catch(() => '')).slice(0, 200);
@@ -58,11 +58,11 @@ async function* streamCompat(cfg, system, messages, signal) {
 const CLAUDE_MODEL = () => env.CLAUDE_MODEL || 'claude-haiku-5-5';
 let anthropic = null;
 async function* streamClaude(system, messages, signal) {
-  anthropic ||= new Anthropic(); // 从 ANTHROPIC_API_KEY 读取凭据
+  anthropic ||= new (await import('@anthropic-ai/sdk')).default(); // 惰性加载：未使用 Claude 时无需安装 SDK； 从 ANTHROPIC_API_KEY 读取凭据
   const model = CLAUDE_MODEL();
   const params = {
     model,
-    max_tokens: 4096, // 回答被系统提示限制在 150 字以内，这里留足余量
+    max_tokens: MAX_OUTPUT_TOKENS,
     system,
     messages,
     output_config: { effort: env.CLAUDE_EFFORT || 'low' }, // 聊天场景用 low，降低延迟和成本
