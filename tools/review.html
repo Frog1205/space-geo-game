@@ -31,7 +31,7 @@ html,body{overflow-x:hidden}
 <button id="exp">导出 reviews.json</button><button id="imp">导入 reviews.json</button><input type="file" id="file" accept=".json,application/json" hidden><span id="sum"></span></div></header>
 <main id="list">加载中…</main>
 <script type="module">
-import{mergeReviews,countReviews}from'./review-merge.js';
+import{mergeReviews,countReviews,sanitizeReviews}from'./review-merge.js';
 const KEY='xingtu-reviews-v1';
 let facts=[],reviews={},conflicts=new Set();
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -54,7 +54,7 @@ function summary(){
   const c=countReviews(facts,reviews);
   $('sum').textContent=`高风险 ${c.total}：通过 ${c.pass} · 有误 ${c.wrong} · 存疑 ${c.doubt} · 未审 ${c.todo}`+(conflicts.size?` · ⚠冲突 ${conflicts.size}`:'');
 }
-function absorb(incoming){const m=mergeReviews(reviews,incoming);reviews=m.merged;m.conflicts.forEach(id=>conflicts.add(id));save();render();summary();return m}
+function absorb(incoming){const sx=sanitizeReviews(incoming);const m=mergeReviews(reviews,sx.clean);m.dropped=sx.dropped;reviews=m.merged;m.conflicts.forEach(id=>conflicts.add(id));save();render();summary();return m}
 function render(){
   const box=$('list');box.textContent='';
   const hits=facts.filter(match);
@@ -97,13 +97,13 @@ $('exp').onclick=()=>{
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
   const f=$('file').files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||Array.isArray(j))throw 0;const m=absorb(j);alert(`导入 ${Object.keys(j).length} 条，冲突 ${m.conflicts.length} 条（已取日期较新的）`)}
+  try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||Array.isArray(j))throw 0;const m=absorb(j);alert(`导入 ${Object.keys(j).length-m.dropped} 条，冲突 ${m.conflicts.length} 条（已取日期较新的）`+(m.dropped?`；忽略 ${m.dropped} 条格式不对的记录`:''))}
   catch(e){alert('文件不是有效的 reviews.json')}
   $('file').value='';
 };
 window.__review={absorb,get reviews(){return reviews},get conflicts(){return[...conflicts]}};
 Promise.all([fetch('../data/knowledge.json').then(r=>r.json()),fetch('../data/reviews.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([k,repo])=>{
-  facts=k.facts;absorb(repo);
+  facts=k.facts;{const m=absorb(repo);if(m.dropped)console.warn(`reviews.json 忽略 ${m.dropped} 条格式不对的记录`)}
   [...new Set(facts.filter(f=>f.status!=='fiction').map(f=>f.kind))].forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=KIND[x]||x;$('kind').appendChild(o)});
   render();summary();
 }).catch(()=>{$('list').textContent='读取失败：请在项目根目录运行 python3 -m http.server 8000，再打开 /tools/review.html'});

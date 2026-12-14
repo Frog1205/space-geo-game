@@ -1,16 +1,14 @@
 // 审核工作台界面检查（Q53）：390×844 无横向滚动、按钮 ≥40px、导入合并与冲突标记
-import { createRequire } from 'module';
+import { chromium } from '../tests/lib/pw.mjs';
 import { spawn } from 'child_process';
 import { writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-const require = createRequire(import.meta.url);
-let pw; try { pw = require('playwright'); } catch { pw = require('/node-tools/node_modules/playwright'); }
 const port = 8700 + Math.floor(Math.random() * 200);
 const srv = spawn('python3', ['-m', 'http.server', String(port)], { stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 800));
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('✗ ' + m); } };
-const b = await pw.chromium.launch({ args: ['--no-sandbox'] });
+const b = await chromium.launch({ args: ['--no-sandbox'] });
 try {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', acceptDownloads: true });
   const pg = await ctx.newPage(); const errs = [];

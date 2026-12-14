@@ -19,3 +19,13 @@ export function countReviews(facts, reviews) {
   for (const f of hi) { const v = reviews[f.id]?.verdict; if (v === 'pass' || v === 'wrong' || v === 'doubt') c[v]++; else c.todo++; }
   return c;
 }
+// 导入校验（Q57）：只保留 { verdict ∈ pass/wrong/doubt, date: YYYY-MM-DD } 的对象条目；返回 { clean, dropped }
+export function sanitizeReviews(obj) {
+  const clean = {}; let dropped = 0;
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { clean, dropped: 0 };
+  for (const [id, r] of Object.entries(obj)) {
+    const okDate = r && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && !Number.isNaN(Date.parse(r.date));
+    if (r && typeof r === 'object' && !Array.isArray(r) && ['pass', 'wrong', 'doubt'].includes(r.verdict) && okDate) clean[id] = r; else dropped++;
+  }
+  return { clean, dropped };
+}
