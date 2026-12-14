@@ -86,10 +86,11 @@ export class HubScene {
       g.userData.hit = m; g.userData.spin = m;
       return g;
     };
+    const bodyTex = (typeof innerWidth === 'number' && innerWidth <= 820) ? 512 : 1024;   // 手机上月球 / 火星只有几十像素，减半省首屏纹理上传（Q60）
     const objs = {
       earth: mk('assets/earth-continent-2048.webp', 0.95),
-      moon: mk(paintMoon(1024), 0.6),
-      mars: mk(paintMars(1024), 0.72),
+      moon: mk(paintMoon(bodyTex), 0.6),
+      mars: mk(paintMars(bodyTex), 0.72),
       galaxy: galaxy(),
     };
     // 地球大气
