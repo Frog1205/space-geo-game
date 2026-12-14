@@ -1,5 +1,5 @@
 // 横竖屏与窗口缩放（Q13）：iPhone 13 竖→横→竖，PC 1400×860→800×600→1400×860；在枢纽 / 地球 / 月球各检查。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

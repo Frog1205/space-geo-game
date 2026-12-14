@@ -1,5 +1,5 @@
 // 明信片回归检查：打开 / 非空白 / 视口内 / 关闭 / 保存下载 / 分享按钮 / iOS 长按提示。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

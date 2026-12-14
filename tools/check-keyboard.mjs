@@ -1,5 +1,5 @@
 // H9 月球 / 火星 / 银河键盘操作回归：方向键与 +/- 应改变相机位置。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

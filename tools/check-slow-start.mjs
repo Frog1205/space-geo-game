@@ -1,7 +1,7 @@
 // 慢网首屏检查（Q10）：Fast 3G（1.6Mbps/150ms）+ 4× CPU 降速 + iPhone 13 + 屏蔽 SW。
 // 自带静态服务器（端口随机），默认模拟线上 gzip；加 --raw 测未压缩（最坏情况）。
 // 指标：① 标题页可点"开始"的时间  ② 点开始到地球可交互  ③ 最大 5 个请求。预算：①+② ≤ 5 秒。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';

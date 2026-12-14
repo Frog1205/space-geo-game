@@ -1,7 +1,7 @@
 // 长辈大字档检查（Q14）：产品的"大字"= 设置里的"长辈"年龄档（body.age-senior，字号为 px，不随根字号缩放，故不测根字号 150%/200%）。
 // iPhone 13 与 PC，依次打开 标题 / 枢纽 / 卡片 / 小星聊天 / 设置 / 侦探模式 / 图鉴，断言：
 //   可见按钮最小 44×44、无横向滚动、按钮 / 文字不被裁切（scrollWidth ≤ clientWidth）、可见按钮两两不重叠。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

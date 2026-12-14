@@ -1,5 +1,5 @@
 // 猜地点 Lite 检查（F18）：遮名 / 距离 / 星级的纯函数校验 + 浏览器走完一局。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 import { allItems } from '../js/progress.js';
 import { buildClues, nameVariants, maskName, haversineKm, starsFor, xpFor, pickTargets, ROUNDS } from '../js/guess.js';

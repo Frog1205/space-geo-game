@@ -1,5 +1,5 @@
 // 下一站推荐检查（F14）：小星提示会推荐相机附近、还没发现的地点。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

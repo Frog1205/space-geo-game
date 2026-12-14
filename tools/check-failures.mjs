@@ -1,6 +1,6 @@
 // 加载失败与弱网兜底回归（Q15）：用 Playwright route 让关键请求失败，断言页面不白屏、有友好提示、其余功能可用、无未捕获异常。
 // 先起静态服务器（8000）。静态服务器下 /api/ 本来就 501，这里统一改成连接失败。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

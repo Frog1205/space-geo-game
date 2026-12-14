@@ -1,5 +1,5 @@
 // Q34 屏幕旋转与窗口缩放回归：打开浮层后反复改视口，canvas 跟随、浮层不超出新视口、打开状态保持、无控制台错误。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

@@ -1,7 +1,7 @@
 // Q18 减弱动效与静音回归。先起静态服务器（8000）。
 // ① prefers-reduced-motion: reduce 下：html.reduce-motion、CSS 动画 / 过渡时长收敛、地球不自转、进入枢纽 / 地球无报错；
 // ② 对照：正常模式下有自转；③ 设置里关闭音效后点按钮 / 开卡片不创建任何发声节点；开启时会创建（保证检测有效）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

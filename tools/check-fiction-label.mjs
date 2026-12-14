@@ -1,7 +1,7 @@
 // Q19 虚构内容标注回归。先起静态服务器（8000）。
 // 质量关卡"虚构内容 100% 标注"：城市小故事 / 吉祥物 / 任务线 / 小星回答的虚构资料，界面上都必须带"虚构剧情"；
 // 非虚构的地貌卡片与小星事实回答不应出现该标记。PC + iPhone 13。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

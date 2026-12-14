@@ -1,7 +1,7 @@
 // Q21 小星首字响应耗时（目标 ≤ 2 秒）。自带服务端（模拟模式，随机端口，需先 `cd server && npm ci`），不需要另起服务器。
 // 慢网 Fast 3G + 4×CPU + iPhone 13；从按下发送到气泡里出现第一个字（不算"小星在想"占位）。
 // 场景：A 服务端模拟 SSE（首次 / 再次提问）；B 离线模式（API 501，首次要下载知识库 / 再次提问）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

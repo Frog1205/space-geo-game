@@ -1,5 +1,5 @@
 // 横屏刘海屏安全区：注入 --safe-l/--safe-r = 44px，检查固定界面元素不进入左右 inset 区。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

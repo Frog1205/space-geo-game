@@ -1,6 +1,6 @@
 // Q16 键盘与焦点回归：PC 1400×860。先起静态服务器（8000）。
 // ① 各浮层打开后 Tab 循环不跑到背后；② Esc 关闭，焦点还回；③ 聚焦的按钮有可见轮廓；④ 可见 button / input 有可读名称。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

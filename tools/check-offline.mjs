@@ -1,5 +1,5 @@
 // PWA 离线检查：首次访问后断网刷新仍能进入地球；/api/ 不被缓存。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

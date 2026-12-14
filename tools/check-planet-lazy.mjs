@@ -1,5 +1,5 @@
 // Q7 星球场景按需加载回归：首页不下载月球/火星/银河脚本；加载失败留在枢纽并提示；知识来源能跳到月球地标。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

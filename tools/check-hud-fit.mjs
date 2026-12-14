@@ -1,5 +1,5 @@
 // Q36/Q37 HUD（横屏另检查 HUD 不进入画面中央 40%） 各宽度（及横屏）下不溢出：子元素与按钮都在视口内、按钮互不重叠、等级条宽度 ≥ 48px。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

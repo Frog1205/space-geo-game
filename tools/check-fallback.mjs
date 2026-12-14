@@ -1,4 +1,4 @@
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 // 兜底页检查：先起静态服务器（8000）。模拟方法：--disable-gpu --disable-3d-apis 关闭 WebGL；route.abort 拦截 data/cities.js 模拟资源失败
 const exe=['/opt/pw-browsers/chromium', chromium.executablePath()].find(p=>existsSync(p));

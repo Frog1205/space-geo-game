@@ -1,5 +1,5 @@
 // Q28 资源泄漏守卫：反复进出 地球 / 月球 / 火星 / 银河 10 轮，renderer.info.memory 的几何体 / 纹理数不应持续增长。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

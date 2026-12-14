@@ -1,5 +1,5 @@
 // 大洲轮廓加载失败检查：拦截 data/continent-shapes.js 与 data/region-grid.js，验证点击地球、切换自然风貌的兜底与重试。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

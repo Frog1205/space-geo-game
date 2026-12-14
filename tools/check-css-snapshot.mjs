@@ -1,6 +1,6 @@
 // Q40 CSS 计算样式快照：7 个尺寸 × 普通 / 长辈档，记录关键元素的 display / position / top / left / width / height / flex-wrap。
 // 用法：node tools/check-css-snapshot.mjs --update 写基线（tools/css-snapshot.json）；不带参数则对比基线，有差异则失败。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const FILE = new URL('./css-snapshot.json', import.meta.url);

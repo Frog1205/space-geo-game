@@ -1,5 +1,5 @@
 // Q35 极端缩放与大字号：320×480、deviceScaleFactor 3、html 字号 150%。各界面里按钮不被截断（scrollWidth > clientWidth）、不被遮挡（中心点命中自身）。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

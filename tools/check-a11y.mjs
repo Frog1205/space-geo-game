@@ -1,6 +1,6 @@
 // 无障碍检查：触控区域 ≥44px、图标按钮有 aria-label、弹窗焦点与 Esc、长辈模式对比度
 // 用法：先启动 `python3 -m http.server 8000`，再 `node tools/check-a11y.mjs [url]`
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const URL_ = process.argv[2] || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => { try { return existsSync(p); } catch { return false; } });

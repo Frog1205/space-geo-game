@@ -1,7 +1,7 @@
 // 长时间游玩稳定性（Q11）：iPhone 13 下循环 N 轮「枢纽→地球(开3张卡片、问小星1次)→枢纽→月球→火星→银河→枢纽」，
 // 比较第 2 轮与最后一轮的 geometries / textures / programs / DOM 节点 / JS 堆。先起静态服务器（8000）。
 // 用法：node tools/check-memory.mjs [url] [轮数=20]    不纳入 npm test；预计 ≤ 5 分钟
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const ROUNDS = +(process.argv.find(a => /^\d+$/.test(a)) || 20);

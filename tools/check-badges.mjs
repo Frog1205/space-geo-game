@@ -1,5 +1,5 @@
 // 徽章检查（F15）：用构造的存档逐个验证新徽章的获得条件（含边界）、补发只发一次；再用浏览器确认图鉴徽章页显示正常。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 import { progress, BADGES } from '../js/progress.js';
 import { MOON } from '../data/moon.js';

@@ -1,5 +1,5 @@
 // H7 全局错误兜底：注入一个抛错和一个未处理 Promise 拒绝，断言只出现 1 个 toast、errors 记录正确。先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

@@ -1,5 +1,5 @@
 // Q38 小星面板各尺寸布局：手机全屏、宽屏浮窗、软键盘缩高后输入框可见、预设问题后最新消息可见。先起静态服务器（8000）。SENIOR=1 时只跑长辈档；默认普通档+长辈档各一遍。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

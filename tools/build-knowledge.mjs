@@ -132,11 +132,11 @@ const reviews = existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'ut
 const ids = new Set(facts.map(f => f.id));
 for (const id of Object.keys(reviews)) {
   if (!ids.has(id)) console.warn('警告：reviews.json 里的 id 不存在于知识库：' + id);
-  else if (!VERDICTS[reviews[id].verdict]) console.warn('警告：未知 verdict：' + id + ' ' + reviews[id].verdict);
+  else if (!VERDICTS[reviews[id]?.verdict]) console.warn('警告：未知 verdict：' + id + ' ' + reviews[id]?.verdict);
 }
 for (const f of facts) {
   const r = reviews[f.id];
-  if (!r || f.status === 'fiction' || !VERDICTS[r.verdict]) continue;
+  if (!r || typeof r !== 'object' || f.status === 'fiction' || !VERDICTS[r.verdict]) continue;
   f.status = VERDICTS[r.verdict];
   if (f.status === 'expert-flagged') f.note = r.note || '';
 }

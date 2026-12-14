@@ -1,5 +1,5 @@
 // Q31 本地存储不可用 / 写满：localStorage 一律抛 SecurityError 或 QuotaExceededError 时仍可玩，进度留在内存，最多提示一次。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

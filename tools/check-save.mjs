@@ -1,6 +1,6 @@
 // Q17 存档损坏与版本兼容回归。先起静态服务器（8000）。
 // 对 localStorage 的 9 种异常存档：能进枢纽和地球、无未捕获错误、合法字段保留；存储不可写时仍可玩。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

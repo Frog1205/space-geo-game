@@ -1,5 +1,5 @@
 // Q42 预烘焙区域图检查：随机 5000 点 + 全部城市 / 地貌坐标，预烘焙图与现场绘制（轮廓数据）的 regionAt 一致率；体积 ≤ 80KB。需先起静态服务器（8000）。
-import { chromium } from 'playwright';
+import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync, statSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const URL_ = process.argv[2] || 'http://localhost:8000/';

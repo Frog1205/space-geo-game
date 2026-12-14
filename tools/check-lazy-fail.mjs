@@ -1,6 +1,6 @@
 // Q30 按需模块加载失败兜底：逐个中断 ui-guess / ui-passport / ui-search / ui-postcard / craft，
 // 点击入口后出现带"重试"按钮的提示、其余功能可用；解除中断后点重试能打开；无未捕获异常。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));

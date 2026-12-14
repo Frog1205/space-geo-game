@@ -1,5 +1,5 @@
 // 主题探险路线检查（F11）：数据校验 + 图鉴「路线」页签进度 + 完成奖励只发一次。先起静态服务器（8000）。
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 import { ROUTES } from '../data/routes.js';
 import { allItems } from '../js/progress.js';

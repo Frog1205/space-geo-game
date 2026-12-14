@@ -1,7 +1,7 @@
 // 启动体积与首屏检查：统计标题页与首次进入地球时的请求数、传输体积、进入地球耗时
 // 用法：先启动静态服务器（python3 -m http.server 8000 或 node server/index.mjs），再运行
 //   node tools/measure-startup.mjs [http://localhost:8787/] [--json]
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 
 const url = process.argv.slice(2).find(a => a.startsWith('http')) || 'http://localhost:8787/';
