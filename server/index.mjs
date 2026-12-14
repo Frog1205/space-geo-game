@@ -67,13 +67,13 @@ async function chat(req, res) {
   const mid = body?.profile?.mascot;
   if (typeof mid === 'string' && /^city-\d{1,3}$/.test(mid) && MASCOTS.has(mid)) profile.mascot = MASCOTS.get(mid);
 
-  const finish = (text, provider) => { send('token', { text }); send('done', { provider }); res.end(); };
+  const finish = (text, provider, extra = {}) => { send('token', { text }); send('done', { provider, ...extra }); res.end(); };
   if (!allow(ip)) return finish('小星有点累啦，休息几分钟再来问我吧！\n【来源 无】', 'limit');
   const check = checkInput(question);
   if (!check.ok) return finish(`${check.reply}\n【来源 无】`, 'guard');
 
   const quota = daily.take(ip);
-  if (quota !== 'ok') return finish(quota === 'ip' ? '今天问太多啦，小星要休息了，明天再来找我玩吧！\n【来源 无】' : '今天来找小星的小伙伴太多啦，小星累坏了，明天再来吧！\n【来源 无】', 'limit');
+  if (quota !== 'ok') return finish(quota === 'ip' ? '今天问太多啦，小星要休息了，明天再来找我玩吧！\n【来源 无】' : '今天来找小星的小伙伴太多啦，小星累坏了，明天再来吧！\n【来源 无】', 'limit', { reason: 'daily' });
 
   const history = capHistory(cleanHistory(Array.isArray(body.history) ? body.history : []));
   const result = kb.search(searchQuery(question, history), 6);

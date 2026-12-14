@@ -42,6 +42,20 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   panel.querySelector('[data-chat-close]').addEventListener('click', close);
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
 
+  // 每日额度用完（服务端 done 事件 reason=daily）：记录 UTC 日期，当天禁用输入框，次日自动解除；预设问题仍可点（走离线作答）
+  const LOCK_KEY = 'xingtu-daily-lock', today = () => new Date().toISOString().slice(0, 10);
+  const isLocked = () => { try { return localStorage.getItem(LOCK_KEY) === today(); } catch { return lockedMem; } };
+  let lockedMem = false;
+  const submitBtn = form.querySelector('button[type=submit]');
+  function applyLock() {
+    const l = isLocked();
+    input.disabled = l; if (submitBtn) submitBtn.disabled = l;
+    input.placeholder = l ? '今天的问题问完啦，明天再来' : '问问小星…';
+    if (l) input.value = '';
+  }
+  function lockToday() { lockedMem = true; try { localStorage.setItem(LOCK_KEY, today()); } catch {} applyLock(); }
+  applyLock();
+
   function add(role, html) {
     const d = document.createElement('div');
     d.className = 'msg ' + role; d.innerHTML = html;
@@ -60,7 +74,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
     add('bot', m ? `你好呀，我是${esc(m.cityName)}的吉祥物<b>${esc(m.name)}</b>！（虚构剧情：游戏里的虚构角色）${esc(m.catchphrase)}想知道${esc(m.cityName)}的什么地理小秘密？` : '你好，我是<b>小星</b>！想知道什么宇宙和地理的秘密？点下面的问题，或者直接问我吧～');
   }
   function open(m = null) {
-    panel.classList.remove('hidden'); onOpen();
+    panel.classList.remove('hidden'); onOpen(); applyLock();
     loadKnowledge().catch(() => {});   // 打开面板就预取知识库（离线作答 / 来源标签都要用），玩家打字的几秒里下载完，首字不用再等（Q21）
     if ((m?.city || null) !== (mascot?.city || null) || !log.children.length) { setMascot(m); if (!m) restore(); }
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
@@ -140,13 +154,14 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
     try {
       const profile = { ...progress.memory(), type: progress.ageType(), ...(mascot ? { mascot: mascot.city } : {}) };
       const r = await askXiaoxing({
-        question: q, history: history.slice(-6), profile, signal: ctrl.signal,
+        question: q, history: history.slice(-6), profile, signal: ctrl.signal, offlineOnly: isLocked(),
         onToken: (t) => {
           streamed += t;
           bubble.innerHTML = esc(stripSources(streamed)).replace(/\n/g, '<br>');
           log.scrollTop = log.scrollHeight;
         },
       });
+      if (r.reason === 'daily') lockToday();
       history.push({ role: 'user', content: q }, { role: 'assistant', content: r.body });
       const labels = await sourceLabels(r.sources);
       renderBot(bubble, r.body, labels, r.provider);
