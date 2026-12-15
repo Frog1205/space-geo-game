@@ -2,8 +2,10 @@
 export const MAX_OUTPUT_TOKENS = 1024;      // 每次请求的输出 token 上限（回答本身限制在 150 字内，留余量）
 export const MAX_HISTORY_TURNS = 6;         // 发送给模型的历史消息条数
 export const MAX_HISTORY_CHARS = 2400;      // 历史消息总字符数
-export const DAILY_LIMIT_PER_IP = Number(process.env.DAILY_LIMIT_PER_IP || 100);
-export const DAILY_LIMIT_TOTAL = Number(process.env.DAILY_LIMIT_TOTAL || 5000);
+// 环境变量写错（非正整数）时回退默认值，避免 NaN 让上限失效（n >= NaN 恒为 false）
+const posInt = (v, d) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : d; };
+export const DAILY_LIMIT_PER_IP = posInt(process.env.DAILY_LIMIT_PER_IP, 100);
+export const DAILY_LIMIT_TOTAL = posInt(process.env.DAILY_LIMIT_TOTAL, 5000);
 
 // 按 UTC 日期归零的每日计数器；now 可注入，便于测试"次日归零"
 export function createDailyLimiter({ perIp = DAILY_LIMIT_PER_IP, total = DAILY_LIMIT_TOTAL, now = () => Date.now() } = {}) {

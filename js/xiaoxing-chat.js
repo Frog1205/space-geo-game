@@ -144,6 +144,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   function setBusy(on) {
     busy = on; sendBtn.textContent = on ? '停止' : '发送'; sendBtn.classList.toggle('btn-danger', on);
     sendBtn.setAttribute('aria-label', on ? '停止回答' : '发送');
+    log.setAttribute('aria-busy', on ? 'true' : 'false');   // 流式输出期间不让读屏逐字播报，回答完整后再读一次
   }
   sendBtn.addEventListener('click', (e) => { if (busy) { e.preventDefault(); ctrl && ctrl.abort(); } });
   form.addEventListener('submit', (e) => { if (busy) e.stopImmediatePropagation(); }, true);
