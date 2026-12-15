@@ -43,17 +43,25 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
 
   // 每日额度用完（服务端 done 事件 reason=daily）：记录 UTC 日期，当天禁用输入框，次日自动解除；预设问题仍可点（走离线作答）
+  // 锁定信息 = { d: UTC 日期, s: 'ip' | 'total' }；localStorage 不可用时存在内存里，同样按日期判断（跨日自动解除）
   const LOCK_KEY = 'xingtu-daily-lock', today = () => new Date().toISOString().slice(0, 10);
-  const isLocked = () => { try { return localStorage.getItem(LOCK_KEY) === today(); } catch { return lockedMem; } };
-  let lockedMem = false;
+  let lockedMem = null;
+  const readLock = () => {
+    let raw = null;
+    try { raw = localStorage.getItem(LOCK_KEY); } catch { return lockedMem && lockedMem.d === today() ? lockedMem : null; }
+    if (!raw) return lockedMem && lockedMem.d === today() ? lockedMem : null;
+    const [d, s] = raw.split('|');     // 旧版只存日期
+    return d === today() ? { d, s: s === 'total' ? 'total' : 'ip' } : null;
+  };
+  const isLocked = () => !!readLock();
   const submitBtn = form.querySelector('button[type=submit]');
   function applyLock() {
-    const l = isLocked();
-    input.disabled = l; if (submitBtn) submitBtn.disabled = l;
-    input.placeholder = l ? '今天的问题问完啦，明天再来' : '问问小星…';
+    const l = readLock();
+    input.disabled = !!l; if (submitBtn) submitBtn.disabled = !!l;
+    input.placeholder = l ? (l.s === 'total' ? '今天来的小伙伴太多啦，明天再来' : '今天的问题问完啦，明天再来') : '问问小星…';
     if (l) input.value = '';
   }
-  function lockToday() { lockedMem = true; try { localStorage.setItem(LOCK_KEY, today()); } catch {} applyLock(); }
+  function lockToday(scope) { lockedMem = { d: today(), s: scope === 'total' ? 'total' : 'ip' }; try { localStorage.setItem(LOCK_KEY, `${lockedMem.d}|${lockedMem.s}`); } catch {} applyLock(); }
   applyLock();
 
   function add(role, html) {
@@ -170,7 +178,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
           log.scrollTop = log.scrollHeight;
         },
       });
-      if (r.reason === 'daily') lockToday();
+      if (r.reason === 'daily') lockToday(r.scope);
       history.push({ role: 'user', content: q }, { role: 'assistant', content: r.body });
       const labels = await sourceLabels(r.sources);
       renderBot(bubble, r.body, labels, r.provider);

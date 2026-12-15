@@ -37,7 +37,7 @@ async function offline(question, profile, history = []) {
  * @returns {Promise<{text:string, body:string, sources:string[], provider:string}>}
  */
 export async function askXiaoxing({ question, history = [], profile = {}, provider, onToken, signal, offlineOnly = false } = {}) {
-  let text = '', usedProvider = 'offline', reason = null;
+  let text = '', usedProvider = 'offline', reason = null, scope = null;
   try {
     if (offlineOnly) throw new Error('offline-only');   // 今日额度用完：不请求服务端，直接用本地资料库作答
     const res = await fetch(`${API}/chat`, {
@@ -61,14 +61,14 @@ export async function askXiaoxing({ question, history = [], profile = {}, provid
         if (!event || !data) continue;
         const payload = JSON.parse(data);
         if (event === 'token') { text += payload.text; onToken && onToken(payload.text); }
-        if (event === 'done') { usedProvider = payload.provider; reason = payload.reason || null; }
+        if (event === 'done') { usedProvider = payload.provider; reason = payload.reason || null; scope = payload.scope || null; }
       }
     }
   } catch (err) {
     if (signal?.aborted) throw err;
     if (!text) { text = await offline(question, profile, history); onToken && onToken(text); usedProvider = 'offline'; }
   }
-  return { text, ...splitSources(text), provider: usedProvider, reason };
+  return { text, ...splitSources(text), provider: usedProvider, reason, scope };
 }
 
 export async function xiaoxingProviders() {
