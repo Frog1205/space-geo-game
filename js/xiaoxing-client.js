@@ -1,6 +1,5 @@
 // 小星前端客户端：调用服务端 /api/xiaoxing/chat（流式）。
 // 服务端不可用时（例如纯静态托管或 claude.ai 预览页），自动改用本地知识库的离线模式。
-import { KnowledgeBase } from './knowledge.js';
 import { checkInput, mockAnswer, splitSources, searchQuery, cleanHistory } from './xiaoxing-core.js';
 
 const API = (typeof window !== 'undefined' && window.XIAOXING_API) || 'api/xiaoxing';
@@ -13,8 +12,14 @@ export function loadKnowledge() {
   return kbData;
 }
 
+// 检索模块（约 7KB gzip）只有离线作答才用，改为按需加载，不占首屏（Q63）
+let kbModule = null;
+const loadKbModule = () => kbModule || (kbModule = import('./knowledge.js').catch(e => { kbModule = null; throw e; }));
+// 打开聊天面板时预取：知识库 JSON + 检索模块，玩家打字时下载完（Q21）
+export function prefetchOffline() { return Promise.all([loadKnowledge(), loadKbModule()]); }
+
 async function offline(question, profile, history = []) {
-  if (!offlineKb) offlineKb = new KnowledgeBase((await loadKnowledge()).facts);
+  if (!offlineKb) { const [data, { KnowledgeBase }] = await prefetchOffline(); offlineKb = new KnowledgeBase(data.facts); }
   const check = checkInput(question);
   const note = profile.mascot ? '（吉祥物现在没法上线聊天，由小星来回答～）\n' : '';
   return check.ok ? note + mockAnswer(question, offlineKb.search(searchQuery(question, cleanHistory(history)), 6), profile) : `${check.reply}\n【来源 无】`;

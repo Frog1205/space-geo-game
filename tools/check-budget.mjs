@@ -29,7 +29,7 @@ for (const [c, t] of Object.entries(total)) {
   ok(t.gz <= budget[c].gz, `${c} gzip ${kb(t.gz)} 超出预算 ${kb(budget[c].gz)}`);
 }
 // 按需文件不能进首屏清单
-const lazy = ['js/ui-guess.js', 'js/ui-passport.js', 'js/ui-search.js', 'js/ui-postcard.js', 'js/planet-scenes.js', 'js/moon.js', 'js/mars.js', 'js/galaxy.js', 'js/craft.js', 'data/knowledge.json', 'data/continent-shapes.js', 'data/quests.json', 'data/mascots.json', 'data/quizbank.json'].filter(f => existsSync(root + f));
+const lazy = ['js/ui-guess.js', 'js/ui-passport.js', 'js/ui-search.js', 'js/ui-postcard.js', 'js/planet-scenes.js', 'js/moon.js', 'js/mars.js', 'js/galaxy.js', 'js/craft.js', 'js/knowledge.js', 'data/knowledge.json', 'data/continent-shapes.js', 'data/quests.json', 'data/mascots.json', 'data/quizbank.json'].filter(f => existsSync(root + f));
 ok(lazy.length >= 8, `按需文件清单过短（${lazy.length}）`);
 for (const f of lazy) ok(!files.has(f), `按需文件 ${f} 出现在首屏清单里`);
 console.log(`continent-shapes.js（${kb(readFileSync(root + 'data/continent-shapes.js').length)}）${files.has('data/continent-shapes.js') ? '⚠ 在首屏闭包里' : '不在首屏闭包里（已改为动态加载）'}`);

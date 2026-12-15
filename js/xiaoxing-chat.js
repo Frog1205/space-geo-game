@@ -1,5 +1,5 @@
 // 小星聊天面板：PC 为右下角面板，手机为全屏抽屉。只调用 askXiaoxing。
-import { askXiaoxing, loadKnowledge } from './xiaoxing-client.js';
+import { askXiaoxing, loadKnowledge, prefetchOffline } from './xiaoxing-client.js';
 import { speak, stop as stopSpeech } from './tts.js';
 
 // 预设问题必须能在知识库中找到答案（见 eval/xiaoxing-eval.json）
@@ -77,7 +77,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   function open(m = null) {
     if (panel.classList.contains('hidden')) { const a = document.activeElement; opener = a && a !== document.body && !panel.contains(a) ? a : null; }
     panel.classList.remove('hidden'); onOpen(); applyLock();
-    loadKnowledge().catch(() => {});   // 打开面板就预取知识库（离线作答 / 来源标签都要用），玩家打字的几秒里下载完，首字不用再等（Q21）
+    prefetchOffline().catch(() => {});   // 打开面板就预取知识库（离线作答 / 来源标签都要用），玩家打字的几秒里下载完，首字不用再等（Q21）
     if ((m?.city || null) !== (mascot?.city || null) || !log.children.length) { setMascot(m); if (!m) restore(); }
     // 只在有鼠标的设备上自动聚焦；手机上自动弹出键盘会挡住预设问题
     if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus(), 50);
