@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { expectedSw } from './lib/sw-expected.mjs';
 const { version, count, src } = expectedSw();
-const cur = readFileSync('sw.js', 'utf8');
+const cur = readFileSync('sw.js', 'utf8').replace(/\r\n/g, '\n');   // 忽略 CRLF 差异
 if (cur !== src) {
   const have = /const VERSION = '([^']*)'/.exec(cur)?.[1];
   console.error(`sw.js 已过期（现有版本 ${have}，应为 ${version}）。请运行：node tools/build-sw.mjs`);
