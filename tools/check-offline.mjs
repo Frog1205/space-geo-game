@@ -70,6 +70,25 @@ await p2.evaluate(() => document.querySelector('#set-update').click());
 await p2.waitForFunction(() => /最新|发现|暂时/.test(document.querySelector('#set-update-msg').textContent), null, { timeout: 30000 }).catch(() => {});
 ok(/暂时检查不了/.test(await msg()), `断网时应提示暂时检查不了更新（${await msg()}）`);
 ok(errs2.length === 0, `控制台错误 ${errs2[0]}`);
+// ---- Q66：断网首开小星 ----（SW 装好后断网刷新，打开小星面板问第一个预设问题；知识库 / knowledge.js 须来自 SW 缓存）
+import { devices } from '../tests/lib/pw.mjs';
+for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
+  const c3 = await b.newContext(opts); const p3 = await c3.newPage(); const e3 = []; p3.on('pageerror', e => e3.push(String(e))); p3.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) e3.push(m.text()); });
+  await p3.goto('http://localhost:8000/'); await p3.waitForFunction(() => navigator.serviceWorker.ready.then(() => true), null, { timeout: 20000 }); await p3.waitForTimeout(3000);
+  await p3.reload(); await p3.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {}); await p3.waitForTimeout(1500);
+  await c3.setOffline(true);
+  const sw = {}; p3.on('response', r => { const u = new URL(r.url()).pathname; if (/\/js\/knowledge\.js$|\/data\/knowledge\.json$/.test(u)) sw[u] = r.fromServiceWorker(); });
+  await p3.reload(); await p3.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p3.click('#btn-start');
+  await p3.waitForFunction(() => document.querySelector('#title').classList.contains('hidden'), null, { timeout: 60000 }); await p3.waitForTimeout(600);
+  await p3.evaluate(() => window.__game.progress.flag('onboarded', true));
+  await p3.evaluate(() => document.querySelector('#guide-chat').click());
+  await p3.waitForSelector('.chat-presets .qchip', { timeout: 15000 }); await p3.click('.chat-presets .qchip');
+  await p3.waitForSelector('.chat-log .msg.bot .src', { timeout: 15000 }).catch(() => {});
+  ok(await p3.evaluate(() => !!document.querySelector('.chat-log .msg.bot .src')), `${name} 断网时小星应在 15 秒内给出带知识来源的回答`);
+  ok(sw['/js/knowledge.js'] === true && sw['/data/knowledge.json'] === true, `${name} knowledge.js 与 knowledge.json 应来自 SW 缓存：${JSON.stringify(sw)}`);
+  ok(e3.length === 0, `${name} 控制台错误 ${e3[0]}`);
+  await c3.close();
+}
 srv.close();
 await b.close();
 console.log(bad ? `失败 ${bad} 项` : 'PWA 离线检查通过'); process.exit(bad ? 1 : 0);
