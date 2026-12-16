@@ -112,7 +112,9 @@ window.addEventListener('xt-save-fail', () => toast('进度暂时无法保存（
 const show = (el, on = true) => el.classList.toggle('hidden', !on);
 // 全局错误兜底：每个会话最多提示一次，最近 5 条错误留给调试（window.__game.errors）
 const errorLog = []; let errorToasted = false;
+const feedbackErrors = [];   // 试玩反馈用：最近 20 条错误，只在内存里
 function noteError(msg) {
+  feedbackErrors.push(String(msg).slice(0, 200)); if (feedbackErrors.length > 20) feedbackErrors.shift();
   errorLog.push(String(msg).slice(0, 300)); if (errorLog.length > 5) errorLog.shift();
   if (!errorToasted) { errorToasted = true; toast('小星迷路了，刷新试试', 'warn'); }
 }
@@ -447,7 +449,7 @@ $('#btn-craft').addEventListener('click', () => { sfx.open(); craft.open(); });
 const daily = initDaily(ctx);
 
 // ---------- 设置 ----------
-ctx.updateDailyBadge = daily.updateBadge;
+ctx.updateDailyBadge = daily.updateBadge; ctx.feedbackErrors = feedbackErrors; ctx.getQuality = () => quality;
 const settings = initSettings(ctx);
 const { applyAge, applyContrast, ttsOn, render: renderSettings } = settings;
 document.querySelectorAll('.modal [data-close]').forEach(b => {

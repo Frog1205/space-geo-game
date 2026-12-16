@@ -76,6 +76,22 @@ export function initSettings(ctx) {
   // ---- 存档导出 / 导入 ----
   let pendingImport = null;   // 已校验、等待用户二次确认的存档
   const saveMsg = (t) => { $('#set-save-msg').textContent = t; };
+  // ---- Q67：复制试玩反馈（不含昵称等个人信息）----
+  $('#set-feedback').addEventListener('click', async () => {
+    sfx.click();
+    const q = ctx.getQuality?.() || {};
+    const text = [
+      `版本：${(await swVersion(800)) || '无离线包'}`,
+      `UA：${navigator.userAgent}`,
+      `视口：${innerWidth}x${innerHeight} @${devicePixelRatio}x`,
+      `画质：像素比 ${q.ratio ?? '?'}，自动降档 ${q.steps ?? 0} 次`,
+      `进度：Lv.${progress.level}，已发现 ${progress.foundCount()} 项`,
+      `最近错误（${ctx.feedbackErrors.length}）：`, ...ctx.feedbackErrors.map(e => '- ' + e)
+    ].join('\n');
+    const box = $('#set-fb-text'); box.value = text;
+    try { await navigator.clipboard.writeText(text); show(box, false); updMsg('已复制，请粘贴给开发者 ✓'); }
+    catch { show(box, true); box.focus(); box.select(); updMsg('请长按 / 全选上面的文字复制'); }
+  });
   $('#set-export').addEventListener('click', () => {
     sfx.click();
     try {
