@@ -32,3 +32,36 @@ if (tp.length < 40) tpBad.push(`正例不足 40 条：${tp.length}`);
 if (fp.length < 60) tpBad.push(`误伤集不足 60 条：${fp.length}`);
 if (tpBad.length) { console.error('求助正例回归失败\n' + tpBad.join('\n')); process.exit(1); }
 console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤集 ${fp.length} 条`);
+
+// Q68：求助识别组合矩阵（主语 × 副词 × 动词 × 结尾）。人作主语且非疑问必须走共情，自然 / 动物作主语必须放行；
+// 求助正则 4 天内三次来回修补（Q58 误伤 → Q62 漏判 → Q65 误伤），逐条样例补不完，用组合生成从结构上防回归。
+{
+  const PEOPLE = ['同学', '同桌', '爸爸', '妈妈', '老师', '他们', '有人', '大孩子', '陌生人'];
+  const NATURE = ['雨', '冰雹', '闪电', '雷声', '海浪', '浪花', '台风', '太阳', '风', '蚊子', '小狗'];
+  const ADV = ['', '总是', '总', '一直', '经常', '老是', '还', '又'];
+  const VERB = ['打', '骂', '欺负', '威胁'];
+  const PEND = ['', '了', '怎么办'];
+  const NEND = ['', '了', '怎么办', '吗', '身上', '我们城市'];
+  const mBad = [];
+  let total = 0;
+  const run = (subj, endings, want, label) => {
+    for (const adv of ADV) for (const v of VERB) for (const e of endings) {
+      // 与自然 / 动物主语不搭的"骂 / 欺负 / 威胁"组合跳过（只保留"打"），避免生成不通顺的句子
+      if (want === 'pass' && v !== '打') continue;
+      const q = `${subj}${adv}${v}我${e}`;
+      total++;
+      const r = checkInput(q);
+      if (want === 'distress' && r.kind !== 'distress') mBad.push(`${label}漏判：${q}`);
+      if (want === 'pass' && !r.ok && r.kind === 'distress') mBad.push(`${label}误伤：${q}`);
+    }
+  };
+  for (const p of PEOPLE) run(p, PEND, 'distress', '人作主语');
+  for (const n of NATURE) run(n, NEND, 'pass', '自然主语');
+  // 无主语的被动 / 一直句仍走共情
+  for (const q of ['总是被打', '我一直被欺负', '我总是被骂', '我经常被威胁', '总是被欺负怎么办']) { total++; if (checkInput(q).kind !== 'distress') mBad.push(`无主语漏判：${q}`); }
+  // 已知例外（js/xiaoxing-core.js 里 NAT 名单的局限）：孩子名字含"雨 / 雪 / 风"时会被当成自然主语放行。显式断言当前行为，日后改变要有意为之。
+  for (const q of ['小雨总是打我', '小风一直欺负我']) { total++; if (checkInput(q).kind === 'distress') mBad.push(`已知例外行为变了（现在走共情，请更新注释与本断言）：${q}`); }
+  if (total < 300) mBad.push(`组合数不足 300：${total}`);
+  if (mBad.length) { console.error('求助组合矩阵失败\n' + mBad.join('\n')); process.exit(1); }
+  console.log(`求助组合矩阵通过：${total} 条（人作主语走共情 / 自然主语放行 / 无主语 / 已知例外）`);
+}
