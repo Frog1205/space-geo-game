@@ -490,3 +490,8 @@ html, body { overscroll-behavior: none; }
 
 
 .set-fb-text { width: 100%; box-sizing: border-box; font-size: 12px; }
+
+/* Q70：长辈档可见文字一律 ≥ 16px（check-elder 回归）；徽标 / 经验条文字也放大 */
+body.age-senior .hint, body.age-senior .sub, body.age-senior .lbl-txt, body.age-senior #rank, body.age-senior #lv, body.age-senior #xptext,
+body.age-senior .card .chip, body.age-senior .card small, body.age-senior .fineprint, body.age-senior .fineprint small { font-size: 16px; }
+body.age-senior .daily-badge { font-size: 16px; min-width: 22px; height: 22px; line-height: 22px; }
