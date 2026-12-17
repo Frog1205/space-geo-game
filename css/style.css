@@ -488,3 +488,5 @@ html, body { overscroll-behavior: none; }
 .toast-retry { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
 .toast-retry .btn { min-height: 44px; flex: none; }
 
+
+.set-fb-text { width: 100%; box-sizing: border-box; font-size: 12px; }

@@ -30,7 +30,7 @@ export function initSettings(ctx) {
     $('#help-play').classList.toggle('hidden', t !== 'play'); $('#help-about').classList.toggle('hidden', t !== 'about');
   }
   document.querySelectorAll('#help-tabs button').forEach(b => b.addEventListener('click', () => { sfx.click(); showHelpTab(b.dataset.tab); }));
-  $('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); updMsg(''); showVersion(); show($('#settings')); });
+  $('#btn-settings').addEventListener('click', () => { sfx.click(); renderSettings(); updMsg(''); resetFeedbackBox(); showVersion(); show($('#settings')); });
   $('#set-age').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     progress.setting('age', b.dataset.v);
@@ -77,12 +77,16 @@ export function initSettings(ctx) {
   let pendingImport = null;   // 已校验、等待用户二次确认的存档
   const saveMsg = (t) => { $('#set-save-msg').textContent = t; };
   // ---- Q67：复制试玩反馈（不含昵称等个人信息）----
+  const SCENE = { title: '标题页', hub: '星际枢纽', earth: '地球', moon: '月球', mars: '火星', galaxy: '银河系' };
+  function resetFeedbackBox() { const box = $('#set-fb-text'); box.value = ''; show(box, false); updMsg(''); }   // Q69：每次打开设置面板都复位
   $('#set-feedback').addEventListener('click', async () => {
     sfx.click();
     const q = ctx.getQuality?.() || {};
     const text = [
       `版本：${(await swVersion(800)) || '无离线包'}`,
       `UA：${navigator.userAgent}`,
+      `当前场景：${SCENE[ctx.getMode?.()] || ctx.getMode?.() || '未知'}`,
+      `设置：年龄档 ${progress.ageType()}，高对比 ${progress.setting('contrast') ? '开' : '关'}，朗读 ${progress.setting('tts') ? '开' : '关'}`,
       `视口：${innerWidth}x${innerHeight} @${devicePixelRatio}x`,
       `画质：像素比 ${q.ratio ?? '?'}，自动降档 ${q.steps ?? 0} 次`,
       `进度：Lv.${progress.level}，已发现 ${progress.foundCount()} 项`,

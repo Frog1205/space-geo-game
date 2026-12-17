@@ -449,7 +449,7 @@ $('#btn-craft').addEventListener('click', () => { sfx.open(); craft.open(); });
 const daily = initDaily(ctx);
 
 // ---------- 设置 ----------
-ctx.updateDailyBadge = daily.updateBadge; ctx.feedbackErrors = feedbackErrors; ctx.getQuality = () => quality;
+ctx.updateDailyBadge = daily.updateBadge; ctx.feedbackErrors = feedbackErrors; ctx.getQuality = () => quality; ctx.getMode = () => mode;
 const settings = initSettings(ctx);
 const { applyAge, applyContrast, ttsOn, render: renderSettings } = settings;
 document.querySelectorAll('.modal [data-close]').forEach(b => {
