@@ -8,7 +8,11 @@ const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:80
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
-const MIN_FONT = 16, MIN_TOUCH = 44;
+// 例外：#xptext（经验条内的数字）在窄屏刻意缩到 8–9px（条高 14px），等级与 XP 在别处也有展示
+// Q75：AGE=kid|adult|senior（默认 senior）。长辈档 ≥16px / ≥44px；儿童 / 成人档手机 ≥12px / ≥44px，PC ≥12px / ≥36px
+const AGE = process.argv.find(a => a.startsWith('--age='))?.slice(6) || process.env.AGE || 'senior';
+const MIN_FONT = AGE === 'senior' ? 16 : 12;
+let MIN_TOUCH = 44;
 const sel = (el) => { const id = el.id ? '#' + el.id : ''; const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(c => '.' + c).join('') : ''; return el.tagName.toLowerCase() + id + cls; };
 
 // 在页面里扫描 root 下可见的控件与文字
@@ -27,22 +31,23 @@ const scan = (root, opts) => document.querySelector(root) && (() => {
     if (!t.textContent.trim()) continue; const el = t.parentElement;
     if (!el || seen.has(el) || el.closest('.hidden, script, style, canvas, svg')) continue; seen.add(el);
     if (!vis(el)) continue; const fs = parseFloat(getComputedStyle(el).fontSize);
-    if (fs < opts.font - 0.01) out.font.push(`${s(el)} ${fs}px "${t.textContent.trim().slice(0, 14)}"`);
+    if (fs < opts.font - 0.01 && el.id !== 'xptext') out.font.push(`${s(el)} ${fs}px "${t.textContent.trim().slice(0, 14)}"`);
   }
   return out;
 })();
 
 async function run(name, opts) {
-  console.log('【' + name + '】');
+  console.log('【' + AGE + ' · ' + name + '】');
+  MIN_TOUCH = AGE === 'senior' || opts.isMobile ? 44 : 36;
   const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' });
-  await ctx.addInitScript(() => { try { localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 100000, flags: { ageAsked: true, onboarded: true }, settings: { age: 'senior', depth: 'senior' } })); } catch {} });
+  await ctx.addInitScript((st) => { try { localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 100000, flags: { ageAsked: true, onboarded: true }, settings: st })); } catch {} }, AGE === 'senior' ? { age: 'senior', depth: 'senior' } : { age: AGE });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/501|Failed to load resource/.test(m.text()) && errs.push(m.text()));
   const check = async (label, root) => {
     await p.waitForTimeout(1000);
     const r = await p.evaluate(`(${scan.toString()})(${JSON.stringify(root)}, ${JSON.stringify({ touch: MIN_TOUCH, font: MIN_FONT })})`);
     if (!r) { ok(false, `${label}：找不到 ${root}`); return; }
-    ok(await p.evaluate(() => document.body.classList.contains('age-senior')), `${label}：应为长辈模式`);
+    ok(await p.evaluate(() => document.body.classList.contains('age-senior')) === (AGE === 'senior'), `${label}：年龄档应为 ${AGE}`);
     ok(!r.hscroll, `${label}：不应横向滚动`);
     r.touch.forEach(t => ok(false, `${label} 触控目标不足 ${MIN_TOUCH}px：${t}`));
     r.font.forEach(t => ok(false, `${label} 字号不足 ${MIN_FONT}px：${t}`));
@@ -89,4 +94,4 @@ async function run(name, opts) {
 await run('PC 1400×860', { viewport: { width: 1400, height: 860 } });
 await run('iPhone 13', devices['iPhone 13']);
 await b.close();
-console.log(bad ? `失败 ${bad} / ${n} 项` : `长辈模式检查通过（${n} 项）`); process.exit(bad ? 1 : 0);
+console.log(bad ? `失败 ${bad} / ${n} 项` : `${AGE} 档面板检查通过（${n} 项）`); process.exit(bad ? 1 : 0);

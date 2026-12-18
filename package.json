@@ -7,7 +7,8 @@
     "test": "node eval/check-contamination.mjs && node tests/guard.mjs && node tools/check-region-grid-fresh.mjs && node tools/check-sw-fresh.mjs && node tools/check-review.mjs && node tools/check-cost-cap.mjs && node tools/eval-retrieval.mjs && node tests/smoke.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "eval:contamination": "node eval/check-contamination.mjs",
-    "check:budget": "node tools/check-budget.mjs"
+    "check:budget": "node tools/check-budget.mjs",
+    "check:panels": "node tools/check-elder.mjs && node tools/check-elder.mjs --age=kid && node tools/check-elder.mjs --age=adult"
   },
   "devDependencies": {
     "hanzi": "^4.1.2",
