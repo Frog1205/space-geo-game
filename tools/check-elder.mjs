@@ -39,7 +39,7 @@ async function run(name, opts) {
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/501|Failed to load resource/.test(m.text()) && errs.push(m.text()));
   const check = async (label, root) => {
-    await p.waitForTimeout(500);
+    await p.waitForTimeout(1000);
     const r = await p.evaluate(`(${scan.toString()})(${JSON.stringify(root)}, ${JSON.stringify({ touch: MIN_TOUCH, font: MIN_FONT })})`);
     if (!r) { ok(false, `${label}：找不到 ${root}`); return; }
     ok(await p.evaluate(() => document.body.classList.contains('age-senior')), `${label}：应为长辈模式`);
@@ -62,6 +62,27 @@ async function run(name, opts) {
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector('#btn-settings').click()); await p.waitForTimeout(600);
   await check('设置面板', '#settings');
+  // Q72：操作后才出现的面板（试玩反馈文本框、图鉴、明信片、炼成、炼成书、每日挑战、猜地点、侦探模式、toast）
+  const closeAll = async () => { for (let i = 0; i < 3; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); } await p.evaluate(() => document.querySelectorAll('.panel:not(.hidden) .close, .overlay:not(.hidden) .close, [id$="-close"]').forEach(b => b.offsetParent && b.click())); await p.waitForTimeout(250); };
+  const open = async (label, btn, root, pre) => {
+    await closeAll();
+    const has = await p.evaluate((b) => { const e = document.querySelector(b); if (!e || e.classList.contains('hidden')) return false; e.click(); return true; }, btn);
+    if (!has) { ok(false, `${label}：找不到入口 ${btn}`); return; }
+    if (pre) { await p.waitForTimeout(500); await pre(); }
+    await check(label, root);
+  };
+  await open('设置·试玩反馈', '#btn-settings', '#settings', async () => { await p.evaluate(() => document.querySelector('#set-feedback').click()); });
+  await open('图鉴', '#btn-passport', '#passport');
+  await p.evaluate(() => document.querySelector('#btn-postcard')?.click()); await p.waitForFunction(() => !document.querySelector('#postcard')?.classList.contains('hidden'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(300);
+  if (await p.evaluate(() => document.querySelector('#postcard') && !document.querySelector('#postcard').classList.contains('hidden'))) await check('明信片', '#postcard'); else ok(false, '明信片未能打开');
+  await open('炼成', '#btn-craft', '#craft');
+  await p.evaluate(() => document.querySelector('#craft-book-btn')?.click()); await p.waitForTimeout(500); await check('炼成书', '#craft-book');
+  await open('每日挑战', '#btn-daily', '#daily');
+  await open('猜地点', '#btn-guess', '#guess');
+  await open('侦探模式', '#btn-detective', '#quest');
+  await closeAll();
+  await p.evaluate(() => { const t = document.createElement('div'); t.className = 'toast xp'; t.textContent = '+10 经验 · 发现新地点'; document.querySelector('#toasts').appendChild(t); });
+  await check('toast', '#toasts');
   ok(errs.length === 0, `${name} 控制台错误：${errs[0]}`);
   await ctx.close();
 }

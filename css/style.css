@@ -495,3 +495,10 @@ html, body { overscroll-behavior: none; }
 body.age-senior .hint, body.age-senior .sub, body.age-senior .lbl-txt, body.age-senior #rank, body.age-senior #lv, body.age-senior #xptext,
 body.age-senior .card .chip, body.age-senior .card small, body.age-senior .fineprint, body.age-senior .fineprint small { font-size: 16px; }
 body.age-senior .daily-badge { font-size: 16px; min-width: 22px; height: 22px; line-height: 22px; }
+/* Q72：长辈档里操作后才出现的面板（图鉴 / 每日 / 炼成 / 猜地点 / 侦探 / toast）小字与触控目标统一放大，不影响儿童 / 成人档 */
+body.age-senior .pp-summary .pill, body.age-senior #craft-sum, body.age-senior .daily-no, body.age-senior .q-badge, body.age-senior #q-streak, body.age-senior #g-prog,
+body.age-senior .q-hint, body.age-senior .q-hint small, body.age-senior .qline small, body.age-senior #quest small, body.age-senior .g-clues li, body.age-senior .stampcell .n, body.age-senior .stampcell .d, body.age-senior .toast { font-size: 16px; }
+body.age-senior .card-close { width: 44px; height: 44px; }
+body.age-senior #pp-tabs button, body.age-senior #btn-postcard, body.age-senior #craft-book-btn, body.age-senior .craft-actions .btn { min-height: 44px; min-width: 44px; }
+body.age-senior .set-fb-text { font-size: 16px; }
+body.age-senior #q-text small { font-size: 16px !important; }   /* 内联 13px */
