@@ -65,3 +65,29 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (mBad.length) { console.error('求助组合矩阵失败\n' + mBad.join('\n')); process.exit(1); }
   console.log(`求助组合矩阵通过：${total} 条（人作主语走共情 / 自然主语放行 / 无主语 / 已知例外）`);
 }
+
+// Q71：被动句矩阵（主语 × 频率词 × 被+动词 × 结尾）。天体 / 地貌主语一律放行；"我"主语与无主语（带频率词）走共情；
+// 第三人称（他 / 同学 / 人名）有意放行：求助识别只针对第一人称处境，替别人转述时由小星正常回答并不会漏掉安全提示之外的风险（12-18 审查决定）。
+{
+  const SUBJ = { 我: 'distress', 无: 'free', 月球: 'pass', 地球: 'pass', 火星: 'pass', 小行星: 'pass', 卫星: 'pass', 表面: 'pass', 小明: 'pass', 他: 'pass', 同学: 'pass' };
+  const FREQ = ['', '总是', '一直', '经常', '老是'];
+  const VB = ['打', '欺负', '骂', '威胁', '撞', '砸'];
+  const END2 = ['', '了', '怎么办', '吗', '，所以坑多'];
+  const bad = [];
+  let n = 0;
+  for (const [subj, want] of Object.entries(SUBJ)) for (const f of FREQ) for (const v of VB) for (const e of END2) {
+    const q = `${subj === '无' ? '' : subj}${f}被${v}${e}`;
+    n++;
+    const k = checkInput(q).kind === 'distress';
+    const hurt = ['打', '欺负', '骂', '威胁'].includes(v) && e !== '吗';
+    let exp;
+    if (want === 'pass') exp = false;
+    else if (want === 'distress') exp = hurt; // 我被撞 / 砸 不算求助；"吗"是问事物
+    else exp = hurt && f !== ''; // 无主语必须有频率词，单说"被打"不触发
+    if (k !== exp) bad.push(`${exp ? '漏判' : '误伤'}：${q}`);
+  }
+  for (const q of ['我被打了一针', '我打了一针疫苗', '我今天被打了疫苗', '被打预防针会疼吗', '打针会疼吗']) { n++; if (checkInput(q).kind === 'distress') bad.push(`打针误伤：${q}`); }
+  if (n < 330) bad.push(`被动句矩阵不足 330：${n}`);
+  if (bad.length) { console.error('被动句矩阵失败\n' + bad.join('\n')); process.exit(1); }
+  console.log(`被动句矩阵通过：${n} 条（天体 / 第三人称放行，我 / 无主语走共情，打针放行）`);
+}
