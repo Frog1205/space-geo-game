@@ -96,7 +96,7 @@ function toast(msg, cls = '') {
   el.className = 'toast ' + cls;
   el.textContent = msg;
   $('#toasts').appendChild(el);
-  setTimeout(() => el.remove(), 2700);
+  setTimeout(() => el.remove(), document.body.classList.contains('age-senior') ? 5400 : 2700);   // Q74：长辈档停留更久
 }
 // 带"重试"按钮的提示（按需模块加载失败时用）；停留 8 秒，同一时间只留一条
 function toastRetry(msg, retry) {

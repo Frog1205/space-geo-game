@@ -502,3 +502,6 @@ body.age-senior .card-close { width: 44px; height: 44px; }
 body.age-senior #pp-tabs button, body.age-senior #btn-postcard, body.age-senior #craft-book-btn, body.age-senior .craft-actions .btn { min-height: 44px; min-width: 44px; }
 body.age-senior .set-fb-text { font-size: 16px; }
 body.age-senior #q-text small { font-size: 16px !important; }   /* 内联 13px */
+/* Q74：减少动画模式下 toast 的 .01ms 动画会瞬间走到 opacity 0（forwards），提示完全看不到——改为无动画直接显示；长辈档动画延长到 5.4 秒 */
+.reduce-motion .toast { animation: none !important; }
+body.age-senior .toast { animation-duration: 5.4s; }
