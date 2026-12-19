@@ -26,7 +26,7 @@ export async function enterEarth(page, { timeout = 120000, url } = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       if (attempt && url) await page.goto(url);
-      if (await page.evaluate(() => !!window.__game?.earth)) return;
+      if (await page.evaluate(() => window.__game?.earth?.built === true)) return;
       await page.waitForSelector('#btn-start', { state: 'visible', timeout });
       if (await page.locator('#btn-start').isVisible()) await page.click('#btn-start');
       await page.waitForFunction(() => window.__game?.hub, null, { timeout });
