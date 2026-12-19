@@ -12,8 +12,8 @@ const ok = (c, m) => { total++; if (!c) { fails++; console.log('✗', m); } };
 const freePort = () => new Promise(r => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 
 // 用原始 http 请求，避免 fetch 对 URL 的规范化改写路径
-const raw = (port, method, p, body) => new Promise((resolve, reject) => {
-  const req = http.request({ host: '127.0.0.1', port, method, path: p, headers: body != null ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {} }, res => {
+const raw = (port, method, p, body, extra = {}) => new Promise((resolve, reject) => {
+  const req = http.request({ host: '127.0.0.1', port, method, path: p, headers: { ...(body != null ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}), ...extra } }, res => {
     let data = ''; res.setEncoding('utf8'); res.on('data', c => data += c); res.on('end', () => resolve({ status: res.statusCode, body: data }));
   });
   req.on('error', reject);
@@ -34,7 +34,7 @@ async function start(extraEnv) {
   return { port, stop: () => new Promise(r => { child.removeAllListeners('exit'); child.on('exit', r); child.kill(); }) };
 }
 
-const ask = (port, obj) => raw(port, 'POST', '/api/xiaoxing/chat', typeof obj === 'string' ? obj : JSON.stringify(obj));
+const ask = (port, obj, extra) => raw(port, 'POST', '/api/xiaoxing/chat', typeof obj === 'string' ? obj : JSON.stringify(obj), extra);
 const hasDone = r => r.status === 200 && /event: done/.test(r.body);
 
 // ① 路径穿越与静态文件
@@ -69,6 +69,35 @@ try {
   ok(/"provider":"mock"/.test(r.body), '回退后 provider 应为 mock');
   const pv = await raw(s.port, 'GET', '/api/xiaoxing/providers');
   ok(!pv.body.includes('sk-fake'), 'providers 接口不得泄露 Key');
+} finally { await s.stop(); }
+
+// ④ /api/health 与 TRUST_PROXY：未设置时忽略 X-Forwarded-For；设置后按最左侧 IP 计数（分钟限流与每日上限共用）
+s = await start({ RATE_LIMIT: '2', DAILY_LIMIT_PER_IP: '3' });
+try {
+  const h = await raw(s.port, 'GET', '/api/health');
+  const hj = JSON.parse(h.body);
+  ok(h.status === 200 && hj.ok === true && Array.isArray(hj.providers), '/api/health 应返回 {ok:true, providers:[]}');
+  const spoof = [];
+  for (let i = 0; i < 3; i++) spoof.push(await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': `9.9.9.${i}` }));
+  ok(/"provider":"limit"/.test(spoof[2].body), '未设置 TRUST_PROXY 时伪造 X-Forwarded-For 不能绕过限流');
+} finally { await s.stop(); }
+s = await start({ RATE_LIMIT: '2', DAILY_LIMIT_PER_IP: '3', TRUST_PROXY: '1', DEEPSEEK_API_KEY: 'sk-secret-xyz', DEEPSEEK_BASE_URL: 'http://127.0.0.1:1' });
+try {
+  const h = await raw(s.port, 'GET', '/api/health');
+  ok(h.status === 200 && h.body.includes('deepseek') && !h.body.includes('sk-secret-xyz'), '/api/health 列出已配置供应商且不泄露 Key');
+  const a = [];
+  for (let i = 0; i < 3; i++) a.push(await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': '1.1.1.1, 10.0.0.1' }));
+  ok(/"provider":"limit"/.test(a[2].body), 'TRUST_PROXY=1：同一最左侧 IP 第 3 次触发分钟限流');
+  const b = await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': '2.2.2.2' });
+  ok(!/"provider":"limit"/.test(b.body), 'TRUST_PROXY=1：不同 IP 各自计数');
+} finally { await s.stop(); }
+s = await start({ RATE_LIMIT: '100', DAILY_LIMIT_PER_IP: '2', TRUST_PROXY: '1' });
+try {
+  const a = [];
+  for (let i = 0; i < 3; i++) a.push(await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': '3.3.3.3' }));
+  ok(/"reason":"daily"/.test(a[2].body), 'TRUST_PROXY=1：每日上限按真实 IP 计数');
+  const b = await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': '4.4.4.4' });
+  ok(!/"reason":"daily"/.test(b.body), 'TRUST_PROXY=1：另一个 IP 不受每日上限牵连');
 } finally { await s.stop(); }
 
 console.log(fails ? `服务端回归测试：${fails}/${total} 项失败` : `服务端回归测试：${total} 项全部通过`);

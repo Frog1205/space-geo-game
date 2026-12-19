@@ -35,3 +35,12 @@ export function capHistory(history) {
   while (out.length && out[0].role !== 'user') out = out.slice(1);
   return out;
 }
+
+// 客户端 IP：仅当 TRUST_PROXY=1（部署在可信反向代理后）时取 X-Forwarded-For 最左侧；否则忽略该头，防止伪造绕过限流
+export function clientIp(req, env = process.env) {
+  if (env.TRUST_PROXY === '1') {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (xff) return xff.slice(0, 64);
+  }
+  return req.socket.remoteAddress || '?';
+}

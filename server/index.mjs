@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KnowledgeBase } from '../js/knowledge.js';
 import { SYSTEM_PROMPT, checkInput, buildUserContent, cleanHistory, mockAnswer, searchQuery } from '../js/xiaoxing-core.js';
-import { createDailyLimiter, capHistory } from './limits.mjs';
+import { createDailyLimiter, capHistory, clientIp } from './limits.mjs';
 import { PROVIDERS, providerChain, providerStatus } from './providers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -60,7 +60,7 @@ async function chat(req, res) {
   try { body = await readJson(req); } catch { res.writeHead(400).end('bad request'); return; }
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
   const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-  const ip = req.socket.remoteAddress || '?';
+  const ip = clientIp(req); // 分钟限流与每日上限共用同一个 IP 解析
   if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
   const question = String(body.question || '').trim();
   const list = (v, n) => (Array.isArray(v) ? v : []).map(String).map(x => x.slice(0, 40)).slice(-n);
@@ -106,7 +106,10 @@ async function chat(req, res) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
-    if (url.pathname === '/api/xiaoxing/providers' && req.method === 'GET') {
+    if (url.pathname === '/api/health' && req.method === 'GET') {
+      // 只列出已配置的供应商 id，不返回 Key 或模型细节
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify({ ok: true, providers: providerChain() }));
+    } else if (url.pathname === '/api/xiaoxing/providers' && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify({ providers: providerStatus(), chain: providerChain() }));
     } else if (url.pathname === '/api/xiaoxing/chat' && req.method === 'POST') {
       await chat(req, res);
