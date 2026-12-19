@@ -11,6 +11,7 @@
     "check:motion": "node tools/check-reduce-motion.mjs",
     "check:hit": "node tools/check-hit-test.mjs",
     "check:all": "node tools/run-all-checks.mjs",
+    "rc": "node tools/rc-check.mjs",
     "playtest": "node tests/playtest.mjs",
     "check:budget": "node tools/check-budget.mjs",
     "check:panels": "node tools/check-elder.mjs && node tools/check-elder.mjs --age=kid && node tools/check-elder.mjs --age=adult"
