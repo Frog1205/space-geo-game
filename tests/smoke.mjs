@@ -76,6 +76,7 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
     chromium.executablePath(),
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    '/opt/pw-browsers/chromium',
     '/usr/bin/google-chrome',
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
@@ -91,12 +92,16 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
   const consoleErrors = [];
   const pageErrors = [];
   const failedResponses = [];
+  const kbRequests = [];
+  page.on('request', (r) => { if (r.url().includes('data/knowledge.json')) kbRequests.push(r.url()); });
   page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    // 小星 POST 在静态服务器上得到 405 / 501 时浏览器会打一条通用的资源加载错误，属预期
+    if (message.type() === 'error' && !/status of (405|501)/.test(message.text())) consoleErrors.push(message.text());
   });
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('response', (response) => {
-    if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`);
+    // 静态服务器没有 /api：小星 POST 会得到 405 / 501，属于允许的响应（客户端会走离线作答）
+    if (response.status() >= 400 && !(response.request().method() === 'POST' && response.url().includes('/api/'))) failedResponses.push(`${response.status()} ${response.url()}`);
   });
 
   try {
@@ -125,6 +130,16 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
     const title = await page.locator('#card-title').textContent();
     if (!title?.trim()) throw new Error('信息卡片标题为空');
 
+
+    // 小星：打开面板 → 点第一个预设问题 → 15 秒内出现带"知识来源"的回答 → Esc 关闭
+    await page.evaluate(() => document.querySelector('#guide-chat').click());
+    await page.locator('#chat:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#chat .qchip').first().click();
+    await page.waitForFunction(() => /知识来源/.test(document.querySelector('#chat .chat-log')?.textContent || ''), null, { timeout: 15000 });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('#chat')?.classList.contains('hidden'), null, { timeout: 3000 });
+    if (kbRequests.length !== 1) throw new Error(`data/knowledge.json 应只请求 1 次，实际 ${kbRequests.length} 次`);
+
     if (consoleErrors.length || pageErrors.length || failedResponses.length) {
       throw new Error([
         ...consoleErrors.map((message) => `console.error: ${message}`),
@@ -132,7 +147,7 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
         ...failedResponses.map((message) => `response: ${message}`),
       ].join('\n'));
     }
-    console.log(`smoke ${viewportName}: 通过（进入地球、打开卡片、无控制台错误）`);
+    console.log(`smoke ${viewportName}: 通过（进入地球、打开卡片、小星回答带来源并可 Esc 关闭、知识库只请求 1 次、无控制台错误）`);
   } finally {
     await context.close();
     await browser.close();
