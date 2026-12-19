@@ -1,8 +1,6 @@
 // Q25 页面切后台：停止朗读、暂停音频、切回后帧间隔限幅。PC + iPhone 13。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 const FAKE = () => {
   const log = { cancels: 0, speaks: 0, suspends: 0, resumes: 0 }; window.__vis = log;
@@ -12,7 +10,7 @@ const FAKE = () => {
   window.AudioContext = class { constructor() { this.state = 'running'; this.currentTime = 0; this.destination = {}; } suspend() { log.suspends++; this.state = 'suspended'; return Promise.resolve(); } resume() { log.resumes++; this.state = 'running'; return Promise.resolve(); } createOscillator() { return { type: '', frequency: { setValueAtTime() {} }, connect: () => ({ connect() {} }), start() {}, stop() {} }; } createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: () => ({ connect() {} }) }; } };
 };
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' });
   await ctx.addInitScript(FAKE);
   const p = await ctx.newPage(); const errs = [];

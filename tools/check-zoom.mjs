@@ -1,9 +1,8 @@
 // Q35 极端缩放与大字号：320×480、deviceScaleFactor 3、html 字号 150%。各界面里按钮不被截断（scrollWidth > clientWidth）、不被遮挡（中心点命中自身）。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 const ctx = await b.newContext({ viewport: { width: 320, height: 480 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
 await ctx.addInitScript(() => { try { if (!localStorage.getItem('xingtu-progress-v1')) localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 100000, ageAsked: true, onboarded: true })); } catch {} });

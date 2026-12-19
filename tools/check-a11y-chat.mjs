@@ -1,9 +1,8 @@
 // Q61 小星面板可访问性：键盘可操作、aria-live、按钮名称、触控目标 ≥ 40px（390×844）。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 const errs = [];
 async function open(opts) {

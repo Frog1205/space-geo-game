@@ -1,8 +1,6 @@
 // 朗读稳定性检查（F5）：注入假的 speechSynthesis，验证分句排队、看门狗、cancel 后延迟 speak、打断时复位。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 // 假实现：mode = 'normal'（10ms 后触发 onend）或 'stall'（第一句永不结束）；记录每次 speak / cancel 的时间与并发数
 const FAKE = () => {
@@ -25,7 +23,7 @@ const FAKE = () => {
 };
 const LONG = '地球是太阳系里唯一已知有生命的行星。它表面大约七成被海洋覆盖！你知道为什么叫蓝色星球吗？因为从太空看，海洋让它显得蔚蓝。大气层像一层薄薄的毯子保护着我们，还让白天不会太热，夜晚不会太冷；地球自转一圈大约是二十四小时，所以才有昼夜交替。'.repeat(3);
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' });
   await ctx.addInitScript(FAKE);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));

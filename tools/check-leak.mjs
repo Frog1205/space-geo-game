@@ -1,8 +1,7 @@
 // Q28 资源泄漏守卫：反复进出 地球 / 月球 / 火星 / 银河 10 轮，renderer.info.memory 的几何体 / 纹理数不应持续增长。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 const ctx = await b.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
 await ctx.addInitScript(() => { try { localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 999999, ageAsked: true, onboarded: true })); } catch {} });

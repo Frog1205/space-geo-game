@@ -2,11 +2,10 @@
 // 年龄档设为"长辈"后，在 iPhone 13 与 PC 1400×860 遍历 标题页 / 地球 / 信息卡片 / 小星面板 / 设置面板：
 // 可见 button、[role=button]、a 触控目标 ≥ 44×44 CSS px，可见正文字号 ≥ 16px，无横向滚动，无控制台错误。
 // 触控 / 字号已有的 check-touch、check-a11y 只测单一状态，这里专测长辈档（body.age-senior）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 // 例外：#xptext（经验条内的数字）在窄屏刻意缩到 8–9px（条高 14px），等级与 XP 在别处也有展示
 // Q75：AGE=kid|adult|senior（默认 senior）。长辈档 ≥16px / ≥44px；儿童 / 成人档手机 ≥12px / ≥44px，PC ≥12px / ≥36px

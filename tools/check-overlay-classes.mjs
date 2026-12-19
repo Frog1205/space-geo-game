@@ -1,10 +1,8 @@
 // Q8 body 类随界面开关切换：card-open / chat-open / qline-open。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
-const b = await chromium.launch({ executablePath: exe, args });
+const b = await launchBrowser();
 for (const [name, opt] of [['PC', { viewport: { width: 1400, height: 860 } }], ['手机', { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }]]) {
   const ctx = await b.newContext({ ...opt, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));

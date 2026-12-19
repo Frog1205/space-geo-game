@@ -1,11 +1,10 @@
 // 中端手机性能自检：4x CPU 降速 + iPhone 13，记录进入地球耗时与帧率。先起静态服务器（8000）。
 // 注意：无头 + 软件渲染（swiftshader）下 GPU 部分偏慢，数值只用于相对比较。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv[2] || 'http://localhost:8000/';
 const rate = +(process.argv[3] || 4);
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 const ctx = await b.newContext(devices['iPhone 13']); const p = await ctx.newPage();
 const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate });
 await p.goto(url); await p.waitForSelector('#btn-start');

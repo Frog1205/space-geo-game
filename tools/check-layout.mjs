@@ -1,8 +1,6 @@
 // 多尺寸布局回归：固定元素不超出视口、互相不重叠。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const ALL = [[320, 568], [375, 667], [667, 375], [844, 390], [768, 1024], [1920, 1080]];
 const only = process.argv[2];   // 可选：只测一个尺寸，如 node tools/check-layout.mjs 667x375
 const SIZES = only ? ALL.filter(([w, h]) => `${w}x${h}` === only) : ALL;
@@ -10,7 +8,7 @@ const SEL = ['#hud', '#layers', '#guide', '#card', '.quest', '#chat', '#onboard'
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 for (const [w, h] of SIZES) {
   const mobile = w < 800;
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e) + (process.env.LAP ? ' @ ' + (e.stack || '').split('\n')[1] : '')));
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');

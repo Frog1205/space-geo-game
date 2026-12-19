@@ -1,11 +1,10 @@
 // 触控手势回归（Q12）：iPhone 13 与 Pixel 7，用 CDP Input.dispatchTouchEvent 发真实触摸。先起静态服务器（8000）。
 // 覆盖：单指拖动转动、双指张合（受 min/max 限制且不触发页面缩放）、轻点地标开卡片、从地标拖动不误触、
 //       卡片 / 聊天面板内滑动不转动地球、月球场景重复拖动与轻点。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 
 async function run(name) {

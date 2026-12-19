@@ -1,11 +1,10 @@
 // Q33 快速操作竞态压力测试：固定种子随机快速点击 HUD、切换天体、开关浮层、连发 Esc / history.back（每种设备 30 秒）。先起静态服务器（8000）。
 // 断言：无未捕获异常 / 控制台错误；结束后 window.__game 仍可用，能回到地球并开卡片。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const SECS = Number(process.env.SECS || 30);
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 for (const mode of ['pc', 'mobile']) {
   let seed = Number(process.env.SEED || 33) + (mode === 'pc' ? 0 : 1); const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;

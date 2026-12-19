@@ -1,14 +1,12 @@
 // 横屏刘海屏安全区：注入 --safe-l/--safe-r = 44px，检查固定界面元素不进入左右 inset 区。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const INS = 44, SIZES = [[667, 375], [844, 390], [1400, 860]];
 const SEL = ['#hud > *', '#layers', '#guide', '#card', '.quest', '#chat', '#onboard', '#qline'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 for (const [w, h] of SIZES) {
   const mobile = w < 800;
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');

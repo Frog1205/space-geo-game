@@ -1,10 +1,8 @@
 // 标题页检查：无存档"开始探索"、有存档"继续探险"+等级、关于入口、小屏不溢出。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
-const b = await chromium.launch({ executablePath: exe, args });
+const b = await launchBrowser();
 for (const [w, h] of [[1400, 860], [320, 568], [667, 375]]) {
   const mobile = w < 800;
   for (const saved of [false, true]) {

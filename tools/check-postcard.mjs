@@ -1,10 +1,8 @@
 // 明信片回归检查：打开 / 非空白 / 视口内 / 关闭 / 保存下载 / 分享按钮 / iOS 长按提示。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
-const b = await chromium.launch({ executablePath: exe, args });
+const b = await launchBrowser();
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1';
 // 场景：stub = 无 / 'share'（有 canShare+share） / 'ios'（iOS UA，无 canShare）
 const cases = [

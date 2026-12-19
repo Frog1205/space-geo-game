@@ -1,8 +1,6 @@
 // Q59：每日上限的前端体验。先起静态服务器（8000）。node tools/check-chat-limit.mjs
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 const LIMIT_TOTAL = LIMIT_T();
 function LIMIT_T() { return 'event: token\ndata: {"text":"今天来找小星的小伙伴太多啦，小星累坏了，明天再来吧！\\n【来源 无】"}\n\nevent: done\ndata: {"provider":"limit","reason":"daily","scope":"total"}\n\n'; }
@@ -13,7 +11,7 @@ async function enter(p) {
   await p.evaluate(() => window.__game.progress.flag('onboarded', true));
 }
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args }); const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' }); const p = await ctx.newPage();
+  const b = await launchBrowser(); const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await enter(p);
   const openChat = async () => { await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(300); };

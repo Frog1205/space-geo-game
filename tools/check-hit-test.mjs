@@ -2,11 +2,10 @@
 // ① 每个可见按钮 / 链接 / 输入框的中心点 elementFromPoint 必须命中自己或其后代（被浮层合理覆盖的写进 COVER_OK）
 // ② opacity<0.05 或 visibility:hidden、面积>100px² 且 pointer-events≠none 的元素（隐形可点击层）数量为 0（写进 INVISIBLE_OK）
 // ③ 关闭面板 / 进出地球后 1 秒内再测一次，防止过渡动画残留遮挡
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 // 白名单（选择器 → 原因）
 const COVER_OK = {

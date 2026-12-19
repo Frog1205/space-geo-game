@@ -1,11 +1,9 @@
 // 设置面板检查：开关、重置二次确认、手机不溢出。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']], ['小屏横向', { viewport: { width: 667, height: 320 }, hasTouch: true, isMobile: true }]]) {
-  const b = await chromium.launch({ executablePath: exe, args }); const p = await (await b.newContext(opts)).newPage();
+  const b = await launchBrowser(); const p = await (await b.newContext(opts)).newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');
   await p.waitForTimeout(800);

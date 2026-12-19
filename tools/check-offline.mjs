@@ -1,9 +1,8 @@
 // PWA 离线检查：首次访问后断网刷新仍能进入地球；/api/ 不被缓存。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const ctx = await b.newContext({ viewport: { width: 1200, height: 800 } }); const p = await ctx.newPage();
+const b = await launchBrowser();
+const ctx = await b.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'allow' }); const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(String(e)));
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 await p.goto('http://localhost:8000/');
@@ -40,7 +39,7 @@ const srv = createServer((req, res) => {
   res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(body);
 }).listen(0);
 const port = srv.address().port, base = `http://localhost:${port}/`;
-const ctx2 = await b.newContext({ viewport: { width: 1200, height: 800 } }); const p2 = await ctx2.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(String(e)));
+const ctx2 = await b.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'allow' }); const p2 = await ctx2.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(String(e)));
 await p2.goto(base); await p2.waitForFunction(() => navigator.serviceWorker.ready.then(() => true), null, { timeout: 20000 }); await p2.waitForTimeout(3000);
 await p2.reload(); await p2.waitForFunction(() => window.__game?.earth, null, { timeout: 60000 });
 await p2.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
@@ -71,9 +70,8 @@ await p2.waitForFunction(() => /最新|发现|暂时/.test(document.querySelecto
 ok(/暂时检查不了/.test(await msg()), `断网时应提示暂时检查不了更新（${await msg()}）`);
 ok(errs2.length === 0, `控制台错误 ${errs2[0]}`);
 // ---- Q66：断网首开小星 ----（SW 装好后断网刷新，打开小星面板问第一个预设问题；知识库 / knowledge.js 须来自 SW 缓存）
-import { devices } from '../tests/lib/pw.mjs';
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const c3 = await b.newContext(opts); const p3 = await c3.newPage(); const e3 = []; p3.on('pageerror', e => e3.push(String(e))); p3.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) e3.push(m.text()); });
+  const c3 = await b.newContext({ ...opts, serviceWorkers: 'allow' }); const p3 = await c3.newPage(); const e3 = []; p3.on('pageerror', e => e3.push(String(e))); p3.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) e3.push(m.text()); });
   await p3.goto('http://localhost:8000/'); await p3.waitForFunction(() => navigator.serviceWorker.ready.then(() => true), null, { timeout: 20000 }); await p3.waitForTimeout(3000);
   await p3.reload(); await p3.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {}); await p3.waitForTimeout(1500);
   await c3.setOffline(true);

@@ -1,7 +1,7 @@
 // Q21 小星首字响应耗时（目标 ≤ 2 秒）。自带服务端（模拟模式，随机端口，需先 `cd server && npm ci`），不需要另起服务器。
 // 慢网 Fast 3G + 4×CPU + iPhone 13；从按下发送到气泡里出现第一个字（不算"小星在想"占位）。
 // 场景：A 服务端模拟 SSE（首次 / 再次提问）；B 离线模式（API 501，首次要下载知识库 / 再次提问）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,8 +12,7 @@ if (!existsSync(root + 'server/node_modules')) { console.log('跳过：server �
 const port = 20000 + Math.floor(Math.random() * 20000);
 const srv = spawn('node', ['server/index.mjs'], { cwd: root, env: { ...process.env, PORT: String(port), DEEPSEEK_API_KEY: '', KIMI_API_KEY: '', MOONSHOT_API_KEY: '', ANTHROPIC_API_KEY: '', XAI_API_KEY: '' }, stdio: 'ignore' });
 const url = `http://localhost:${port}/`;
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 try {
   for (let i = 0; i < 40; i++) { try { if ((await fetch(url + 'api/xiaoxing/providers')).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
 

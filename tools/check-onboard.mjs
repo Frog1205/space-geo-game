@@ -1,11 +1,9 @@
 // 新手引导与小状态检查（F4）：引导只在地球场景推进；重置进度后每日挑战徽章刷新。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const p = await (await b.newContext({ ...opts, serviceWorkers: 'block' })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:8000/');

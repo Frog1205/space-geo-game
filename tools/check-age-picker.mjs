@@ -1,12 +1,10 @@
 // 首次启动选择年龄档检查（F10）。自动化浏览器默认不弹，所以用 ?agepick=1 强制开启。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 const OLD_SAVE = JSON.stringify({ xp: 120, found: { 'cont-AS': 1 }, deep: {}, badges: {}, settings: { depth: 'detail', sound: true }, weak: {}, streak: { n: 0, last: '', best: 0 } });   // 旧存档：没有 age / onboarded 字段
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const page = async (seed, url = '/?agepick=1') => {
     const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' });
     if (seed) await ctx.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('xingtu-progress-v1', s); sessionStorage.setItem('seeded', '1'); } }, seed);

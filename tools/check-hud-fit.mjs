@@ -1,9 +1,8 @@
 // Q36/Q37 HUD（横屏另检查 HUD 不进入画面中央 40%） 各宽度（及横屏）下不溢出：子元素与按钮都在视口内、按钮互不重叠、等级条宽度 ≥ 48px。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 const SIZES = [[320, 640], [360, 740], [375, 812], [390, 844], [414, 896], [480, 800], [600, 900], [768, 1024], [900, 1100], [1024, 768], [667, 375], [844, 390]];
 for (const [w, h] of SIZES) {

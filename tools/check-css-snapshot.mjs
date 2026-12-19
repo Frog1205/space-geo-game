@@ -1,8 +1,7 @@
 // Q40 CSS 计算样式快照：7 个尺寸 × 普通 / 长辈档，记录关键元素的 display / position / top / left / width / height / flex-wrap。
 // 用法：node tools/check-css-snapshot.mjs --update 写基线（tools/css-snapshot.json）；不带参数则对比基线，有差异则失败。先起静态服务器（8000）。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const FILE = new URL('./css-snapshot.json', import.meta.url);
 const update = process.argv.includes('--update');
 const SIZES = [[320, 568], [390, 664], [480, 800], [844, 390], [800, 1000], [1024, 768], [1400, 860]];
@@ -22,7 +21,7 @@ const clk = (p, sel) => p.evaluate((s) => document.querySelector(s).click(), sel
 const JOBS = Math.max(1, +((process.argv.find(a => a.startsWith('--jobs=')) || '--jobs=3').slice(7)) || 3); // 并行 context 数
 const ONLY = (process.argv.find(a => a.startsWith('--sizes=')) || '').slice(8).split(',').filter(Boolean); // 调试用：--sizes=844x390,320x568（不可与 --update 同用）
 const PROPS = ['display', 'position', 'top', 'left', 'width', 'height', 'flexWrap'];
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 const snap = {};
 const getComputedStyleHidden = (r) => r.b - r.t < 1;
 // 小星气泡会随计时器清空 / 随机换提示，导致 .guide 宽度随机器快慢变化；记录前固定为同一段文字

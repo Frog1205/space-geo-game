@@ -8,11 +8,10 @@
 //   dotb(430 小星"思考中"三个点)         infinite 变 1 次，无 forwards，结束回到静态 opacity 1；由脚本实测（见小星面板用例）
 // js 侧：js/motion.js 注明功能不依赖 animationend / transitionend；本脚本同时断言主流程（进地球、开关各面板）在减少动画下能走完。
 // 断言：每个面板内带 animation 的可见元素，有效不透明度（含祖先）≥ 0.9，且 visibility 可见（静态样式里有意的半透明不算）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 
 // 在页面里扫描 root 下占位的元素（有尺寸且非 display:none），返回有效不透明度 < 0.9 的

@@ -1,10 +1,9 @@
 // Q29 浮层层级汇总回归：固定种子随机打开 3 层（卡片 / 搜索 / 图鉴 / 小星 / 每日），
 // PC 用 Esc、手机用 history.back 逐层关闭：每次恰好少一层、焦点在剩余最上层内、无控制台错误。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 let seed = 20261208; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 const LAYERS = ['card', 'search', 'passport', 'chat', 'daily'];

@@ -1,5 +1,5 @@
 // 主题探险路线检查（F11）：数据校验 + 图鉴「路线」页签进度 + 完成奖励只发一次。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 import { ROUTES } from '../data/routes.js';
 import { allItems } from '../js/progress.js';
@@ -18,10 +18,8 @@ for (const r of ROUTES) {
   ok(r.name && r.icon, `${r.id} 缺少名称或图标`);
 }
 // 2. 界面
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const p = await (await b.newContext({ ...opts, serviceWorkers: 'block' })).newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });
   await p.click('#btn-start'); await p.waitForTimeout(600);

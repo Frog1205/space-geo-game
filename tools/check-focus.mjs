@@ -1,10 +1,9 @@
 // Q16 键盘与焦点回归：PC 1400×860。先起静态服务器（8000）。
 // ① 各浮层打开后 Tab 循环不跑到背后；② Esc 关闭，焦点还回；③ 聚焦的按钮有可见轮廓；④ 可见 button / input 有可读名称。
-import { chromium } from '../tests/lib/pw.mjs';
+import { chromium, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await launchBrowser();
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } };
 const ctx = await b.newContext({ viewport: { width: 1400, height: 860 }, serviceWorkers: 'block' });
 await ctx.addInitScript(() => { try { if (!localStorage.getItem('xingtu-progress-v1')) localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 100000, ageAsked: true })); } catch {} });

@@ -1,10 +1,8 @@
 // 每日挑战分享检查：答完后"复制成绩"写入剪贴板；无剪贴板权限时回退为选中文本。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
-const b = await chromium.launch({ executablePath: exe, args });
+const b = await launchBrowser();
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
   for (const perm of [true, false]) {
     const ctx = await b.newContext({ ...opts, serviceWorkers: 'block', permissions: perm && !opts.isMobile ? ['clipboard-read', 'clipboard-write'] : [] });

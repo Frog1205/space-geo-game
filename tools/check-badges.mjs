@@ -1,5 +1,5 @@
 // 徽章检查（F15）：用构造的存档逐个验证新徽章的获得条件（含边界）、补发只发一次；再用浏览器确认图鉴徽章页显示正常。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 import { progress, BADGES } from '../js/progress.js';
 import { MOON } from '../data/moon.js';
@@ -37,10 +37,8 @@ const xp1 = progress.state.xp; progress.checkBadges();
 ok(got.length === first.length && progress.state.xp === xp1, '再次检查不应重复发放 / 加 XP');
 ok(xp1 >= first.length * XP.badge, `每枚徽章应加 ${XP.badge} XP（${first.length} 枚共 ${xp1}）`);
 // 浏览器：图鉴徽章页显示 15 枚，控制台无报错
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const p = await (await b.newContext({ ...opts, serviceWorkers: 'block' })).newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });
   await p.click('#btn-start'); await p.waitForTimeout(600);

@@ -1,8 +1,6 @@
 // 小星对话体验检查：思考动画 / 停止 / 重试 / 刷新后保留历史 / 重置清除。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 async function enter(p) {
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');
@@ -10,7 +8,7 @@ async function enter(p) {
   await p.evaluate(() => window.__game.progress.flag('onboarded', true));
 }
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args }); const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' }); const p = await ctx.newPage();   // 屏蔽 SW：否则缓存里的知识库让"失败重试"场景无法复现
+  const b = await launchBrowser(); const ctx = await b.newContext({ ...opts, serviceWorkers: 'block' }); const p = await ctx.newPage();   // 屏蔽 SW：否则缓存里的知识库让"失败重试"场景无法复现
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await enter(p);
   const openChat = async () => { await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(300); };

@@ -1,5 +1,5 @@
 // 猜地点 Lite 检查（F18）：遮名 / 距离 / 星级的纯函数校验 + 浏览器走完一局。先起静态服务器（8000）。
-import { chromium, devices } from '../tests/lib/pw.mjs';
+import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 import { allItems } from '../js/progress.js';
 import { buildClues, nameVariants, maskName, haversineKm, starsFor, xpFor, pickTargets, ROUNDS } from '../js/guess.js';
@@ -20,10 +20,8 @@ for (const [km, used, want] of [[0, 1, 3], [300, 1, 3], [301, 1, 2], [1000, 1, 2
 ok(xpFor(15) === 30 && xpFor(3) === 6 && xpFor(99) === 30 && xpFor(0) === 0, 'xpFor 应为每星 2、封顶 30');
 const pick = pickTargets(allItems()); ok(pick.length === ROUNDS && new Set(pick.map(p => p.id)).size === ROUNDS, '每局应抽 5 个不重复目标');
 // 2. 浏览器
-const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
-const args = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], ['iPhone 13', devices['iPhone 13']]]) {
-  const b = await chromium.launch({ executablePath: exe, args });
+  const b = await launchBrowser();
   const p = await (await b.newContext({ ...opts, serviceWorkers: 'block' })).newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:8000/'); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });
   await p.click('#btn-start'); await p.waitForTimeout(600);
