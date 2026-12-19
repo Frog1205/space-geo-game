@@ -43,5 +43,52 @@ const state = (p) => p.evaluate(() => { const t = document.querySelector('#toast
   ok(r.l >= 0 && r.r <= r.w, `iPhone 13 长辈档长 toast 不应超出屏幕（${Math.round(r.l)}–${Math.round(r.r)} / ${r.w}）`);
   await ctx.close();
 }
+// Q79 ① 1 秒内连续 XP 提示合并成一条；错误 / 存档失败提示不受影响
+{
+  const { ctx, p } = await page({ age: 'adult' });
+  await p.evaluate(() => { const g = window.__game; g.progress.addXP(10, 't'); g.progress.addXP(10, 't'); g.progress.addXP(10, 't'); });
+  await p.waitForTimeout(300);
+  const xp = await p.evaluate(() => [...document.querySelectorAll('#toasts .toast.xp')].map(e => e.textContent));
+  ok(xp.length === 1 && /^\+30 XP ×3$/.test(xp[0]), `连续 3 次 +10 XP 应合并为一条"+30 XP ×3"（实际 ${JSON.stringify(xp)}）`);
+  await fire(p); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.querySelectorAll('#toasts .toast').length) === 2, '存档失败提示应单独保留，不被 XP 合并吞掉');
+  await p.waitForTimeout(1300);
+  await p.evaluate(() => window.__game.progress.addXP(10, 't')); await p.waitForTimeout(200);
+  ok((await p.evaluate(() => [...document.querySelectorAll('#toasts .toast.xp')].map(e => e.textContent))).includes('+10 XP'), '超过 1 秒后的 XP 应另起一条（不带 ×）');
+  await ctx.close();
+}
+// Q79 ② toast-retry 在 320×568 与 844×390 横屏：文字换行、按钮完整在屏内
+for (const [w, h] of [[320, 568], [844, 390]]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 100, flags: { ageAsked: true, onboarded: true }, settings: { age: 'senior', depth: 'senior' } })); } catch {} });
+  const p = await ctx.newPage(); await p.goto(url); await p.waitForSelector('#btn-start', { timeout: 60000 });
+  await p.evaluate(() => { const el = document.createElement('div'); el.className = 'toast toast-retry'; const s = document.createElement('span'); s.textContent = '这个功能暂时打不开，请检查网络后再试'; const bt = document.createElement('button'); bt.className = 'btn btn-small'; bt.textContent = '🔄 重试'; el.append(s, bt); document.querySelector('#toasts').appendChild(el); });
+  await p.waitForTimeout(500);
+  const r = await p.evaluate(() => { const t = document.querySelector('.toast-retry').getBoundingClientRect(), bt = document.querySelector('.toast-retry button').getBoundingClientRect(); return { tl: t.left, tr: t.right, bl: bt.left, br: bt.right, bt: bt.top, bb: bt.bottom, w: innerWidth, h: innerHeight, sw: document.documentElement.scrollWidth }; });
+  ok(r.tl >= 0 && r.tr <= r.w + 0.5, `${w}×${h} retry toast 不应超出屏幕（${Math.round(r.tl)}–${Math.round(r.tr)} / ${r.w}）`);
+  ok(r.bl >= 0 && r.br <= r.w + 0.5 && r.bt >= 0 && r.bb <= r.h, `${w}×${h} 重试按钮应完整在屏内`);
+  ok(r.sw <= r.w + 1, `${w}×${h} 不应出现横向滚动`);
+  await ctx.close();
+}
+// Q79 ③ 手机侦探模式（body.questing）：toast 不遮挡任务条里的按钮
+{
+  const ctx = await b.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('xingtu-progress-v1', JSON.stringify({ xp: 100000, flags: { ageAsked: true, onboarded: true }, settings: { age: 'adult' } })); } catch {} });
+  const p = await ctx.newPage(); await p.goto(url); await p.waitForSelector('#btn-start', { timeout: 60000 });
+  await p.click('#btn-start'); await p.waitForFunction(() => window.__game?.hub, null, { timeout: 120000 }).catch(() => {});
+  await p.evaluate(() => window.__game.enterEarth()); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.waitForTimeout(1200);
+  await p.evaluate(() => document.querySelector('#btn-detective').click()); await p.waitForTimeout(1200);
+  const q = await p.evaluate(() => document.body.classList.contains('questing'));
+  ok(q, '应进入侦探模式（body.questing）');
+  await p.evaluate(() => { window.__game.progress.addXP(10, 't'); window.dispatchEvent(new Event('xt-save-fail')); }); await p.waitForTimeout(700);
+  const hit = await p.evaluate(() => {
+    const ts = [...document.querySelectorAll('#toasts .toast')].map(e => e.getBoundingClientRect());
+    const btns = [...document.querySelectorAll('#quest button')].filter(e => e.offsetParent).map(e => ({ n: e.textContent.trim().slice(0, 8), r: e.getBoundingClientRect() }));
+    return { nt: ts.length, nb: btns.length, over: btns.filter(x => ts.some(t => x.r.left < t.right && x.r.right > t.left && x.r.top < t.bottom && x.r.bottom > t.top)).map(x => x.n) };
+  });
+  ok(hit.nt >= 2 && hit.nb >= 1, `应有 toast 与任务条按钮（toast ${hit.nt}，按钮 ${hit.nb}）`);
+  ok(hit.over.length === 0, `toast 不应遮挡任务条按钮：${hit.over.join('、')}`);
+  await ctx.close();
+}
 await b.close();
 console.log(bad ? `失败 ${bad} / ${n} 项` : `toast 检查通过（${n} 项）`); process.exit(bad ? 1 : 0);

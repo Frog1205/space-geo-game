@@ -108,6 +108,15 @@ function toastRetry(msg, retry) {
   el.append(span, b); $('#toasts').appendChild(el);
   setTimeout(() => el.remove(), 8000);
 }
+// Q79：1 秒内连续的 XP 提示合并成一条（"+30 XP ×3"），视觉与读屏一致；其余提示不受影响
+let xpMerge = { el: null, sum: 0, n: 0, t: 0 };
+function toastXP(amount) {
+  const now = Date.now();
+  if (xpMerge.el?.isConnected && now - xpMerge.t < 1000) { xpMerge.el.remove(); xpMerge.sum += amount; xpMerge.n++; } else { xpMerge.sum = amount; xpMerge.n = 1; }
+  xpMerge.t = now;
+  toast(`+${xpMerge.sum} XP${xpMerge.n > 1 ? ` ×${xpMerge.n}` : ''}`, 'xp');
+  xpMerge.el = $('#toasts').lastElementChild;
+}
 window.addEventListener('xt-save-fail', () => toast('进度暂时无法保存（浏览器存储不可用或已满），关闭页面后可能丢失'));
 const show = (el, on = true) => el.classList.toggle('hidden', !on);
 // 全局错误兜底：每个会话最多提示一次，最近 5 条错误留给调试（window.__game.errors）
@@ -174,7 +183,7 @@ progress.onChange((e) => {
   if (e.type === 'xp') {
     updateHUD();
     if (e.amount > 0) {
-      toast(`+${e.amount} XP`, 'xp');
+      toastXP(e.amount);
       $('#player').classList.remove('bump'); void $('#player').offsetWidth; $('#player').classList.add('bump');
     }
   }
