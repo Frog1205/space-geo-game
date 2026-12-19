@@ -8,6 +8,7 @@
     "test:server": "node tests/server.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "eval:contamination": "node eval/check-contamination.mjs",
+    "check:motion": "node tools/check-reduce-motion.mjs",
     "check:budget": "node tools/check-budget.mjs",
     "check:panels": "node tools/check-elder.mjs && node tools/check-elder.mjs --age=kid && node tools/check-elder.mjs --age=adult"
   },
