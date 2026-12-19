@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "check:preload": "node tools/check-preload.mjs",
-    "test": "node eval/check-contamination.mjs && node tests/guard.mjs && node tools/check-region-grid-fresh.mjs && node tools/check-sw-fresh.mjs && node tools/check-review.mjs && node tools/check-cost-cap.mjs && node tools/eval-retrieval.mjs && node tests/smoke.mjs",
+    "test": "node eval/check-contamination.mjs && node tests/guard.mjs && node tools/check-region-grid-fresh.mjs && node tools/check-sw-fresh.mjs && node tools/check-review.mjs && node tools/check-cost-cap.mjs && node tools/eval-retrieval.mjs && node tests/server.mjs && node tests/smoke.mjs",
+    "test:server": "node tests/server.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "eval:contamination": "node eval/check-contamination.mjs",
     "check:budget": "node tools/check-budget.mjs",

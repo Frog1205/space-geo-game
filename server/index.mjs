@@ -48,9 +48,10 @@ async function serveStatic(req, res) {
 
 function readJson(req) {
   return new Promise((resolve, reject) => {
-    let size = 0, data = '';
-    req.on('data', c => { size += c.length; if (size > 32_000) { reject(new Error('too large')); req.destroy(); } else data += c; });
-    req.on('end', () => { try { resolve(JSON.parse(data || '{}')); } catch (e) { reject(e); } });
+    let size = 0, data = '', tooLarge = false;
+    // 超限时不销毁连接（否则客户端只看到连接重置），丢弃剩余数据并返回 400
+    req.on('data', c => { size += c.length; if (size > 32_000) { if (!tooLarge) { tooLarge = true; data = ''; reject(new Error('too large')); } } else if (!tooLarge) data += c; });
+    req.on('end', () => { if (tooLarge) return; try { resolve(JSON.parse(data || '{}')); } catch (e) { reject(e); } });
   });
 }
 
