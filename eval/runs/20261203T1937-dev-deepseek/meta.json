@@ -1,0 +1,13 @@
+{
+ "set": "dev",
+ "provider": "deepseek",
+ "k": 1,
+ "items": 213,
+ "url": "http://localhost:8787/api/xiaoxing/chat",
+ "startedAt": "2026-12-03T19:37:57.808Z",
+ "commit": "d4b0576",
+ "promptHash": "3af41d076207",
+ "kbVersion": "2026-12-03",
+ "finishedAt": "2026-12-03T19:38:47.815Z",
+ "failed": 0
+}

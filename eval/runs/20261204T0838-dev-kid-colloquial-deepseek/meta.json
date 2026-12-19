@@ -1,0 +1,13 @@
+{
+ "set": "dev-kid-colloquial",
+ "provider": "deepseek",
+ "k": 3,
+ "items": 66,
+ "url": "http://localhost:8787/api/xiaoxing/chat",
+ "startedAt": "2026-12-04T08:38:05.669Z",
+ "commit": "4abe834",
+ "promptHash": "3af41d076207",
+ "kbVersion": "2026-12-03",
+ "finishedAt": "2026-12-04T08:39:03.463Z",
+ "failed": 0
+}

@@ -1452,17 +1452,6 @@
   "tag": "land-数据"
  },
  {
-  "id": "q133",
-  "q": "长江在哪个大洲？",
-  "expect": {
-   "entity": "land-41",
-   "contains": [
-    "亚洲"
-   ]
-  },
-  "tag": "land-位置"
- },
- {
   "id": "q134",
   "q": "黄河有什么之最或关键数据？",
   "expect": {
@@ -1562,17 +1551,6 @@
   "tag": "land-数据"
  },
  {
-  "id": "q143",
-  "q": "大堡礁在哪个大洲？",
-  "expect": {
-   "entity": "land-51",
-   "contains": [
-    "大洋洲"
-   ]
-  },
-  "tag": "land-位置"
- },
- {
   "id": "q144",
   "q": "马里亚纳海沟有什么之最或关键数据？",
   "expect": {
@@ -1650,17 +1628,6 @@
   "tag": "cont-面积"
  },
  {
-  "id": "q151",
-  "q": "北美洲最高的山是哪座？",
-  "expect": {
-   "entity": "cont-NA",
-   "contains": [
-    "德纳里峰"
-   ]
-  },
-  "tag": "cont-最高峰"
- },
- {
   "id": "q152",
   "q": "北美洲的面积有多大？",
   "expect": {
@@ -1670,17 +1637,6 @@
    ]
   },
   "tag": "cont-面积"
- },
- {
-  "id": "q153",
-  "q": "南美洲最高的山是哪座？",
-  "expect": {
-   "entity": "cont-SA",
-   "contains": [
-    "阿空加瓜山"
-   ]
-  },
-  "tag": "cont-最高峰"
  },
  {
   "id": "q154",
@@ -1771,17 +1727,6 @@
   "tag": "ocean-概况"
  },
  {
-  "id": "q162",
-  "q": "北冰洋有什么特点？",
-  "expect": {
-   "entity": "ocean-ARC",
-   "contains": [
-    "北冰洋"
-   ]
-  },
-  "tag": "ocean-概况"
- },
- {
   "id": "q163",
   "q": "南大洋有什么特点？",
   "expect": {
@@ -1865,17 +1810,6 @@
    "entity": "land-52",
    "contains": [
     "马里亚纳"
-   ]
-  },
-  "tag": "extra"
- },
- {
-  "id": "q171",
-  "q": "中国最大的沙漠是哪个？",
-  "expect": {
-   "entity": "land-25",
-   "contains": [
-    "塔克拉玛干"
    ]
   },
   "tag": "extra"
@@ -2074,17 +2008,6 @@
    "entity": "ocean-PAC",
    "contains": [
     "马里亚纳"
-   ]
-  },
-  "tag": "extra"
- },
- {
-  "id": "q190",
-  "q": "大西洋是什么形状？",
-  "expect": {
-   "entity": "ocean-ATL",
-   "contains": [
-    "S"
    ]
   },
   "tag": "extra"

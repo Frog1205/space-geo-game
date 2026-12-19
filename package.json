@@ -1,0 +1,22 @@
+{
+  "name": "xingtu-game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:preload": "node tools/check-preload.mjs",
+    "test": "node eval/check-contamination.mjs && node tests/guard.mjs && node tools/check-region-grid-fresh.mjs && node tools/check-sw-fresh.mjs && node tools/check-review.mjs && node tools/check-cost-cap.mjs && node tools/eval-retrieval.mjs && node tests/server.mjs && node tests/smoke.mjs",
+    "test:server": "node tests/server.mjs",
+    "test:smoke": "node tests/smoke.mjs",
+    "eval:contamination": "node eval/check-contamination.mjs",
+    "check:motion": "node tools/check-reduce-motion.mjs",
+    "check:hit": "node tools/check-hit-test.mjs",
+    "check:all": "node tools/run-all-checks.mjs",
+    "playtest": "node tests/playtest.mjs",
+    "check:budget": "node tools/check-budget.mjs",
+    "check:panels": "node tools/check-elder.mjs && node tools/check-elder.mjs --age=kid && node tools/check-elder.mjs --age=adult"
+  },
+  "devDependencies": {
+    "hanzi": "^4.1.2",
+    "playwright": "^1.57.0"
+  }
+}

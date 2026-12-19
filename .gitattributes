@@ -1,0 +1,7 @@
+# 统一 LF 换行：sw.js 版本号与区域图指纹按文件内容计算，Windows（Codex）检出成 CRLF 会让新鲜度检查误报（12-16 审查）
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.mp3 binary
+*.ogg binary

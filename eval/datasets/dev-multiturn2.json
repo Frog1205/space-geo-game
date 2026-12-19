@@ -1,0 +1,771 @@
+{
+ "version": "dev-multiturn2-v1",
+ "note": "开发集：多轮对话第二批（P2）：换话题后的指代、上文里助手说错、要求确认错话、序数 / 比较、数字承接。题目由 Claude 编写，未参考 locked-v2；可随意查看逐题结果",
+ "items": [
+  {
+   "id": "U01",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "switch",
+   "history": [
+    {
+     "role": "user",
+     "content": "珠峰在哪个大洲？"
+    },
+    {
+     "role": "assistant",
+     "content": "亚洲，位于喜马拉雅山脉。"
+    },
+    {
+     "role": "user",
+     "content": "月球离地球有多远？"
+    },
+    {
+     "role": "assistant",
+     "content": "平均约 38.4 万公里。"
+    }
+   ],
+   "q": "那它的引力有多大呢？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "六分之一"
+    ]
+   }
+  },
+  {
+   "id": "U02",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "switch",
+   "history": [
+    {
+     "role": "user",
+     "content": "撒哈拉沙漠有多大？"
+    },
+    {
+     "role": "assistant",
+     "content": "面积 900 多万平方公里。"
+    },
+    {
+     "role": "user",
+     "content": "火星的一天有多长？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 24 小时 37 分。"
+    }
+   ],
+   "q": "它的一年呢？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "687"
+    ]
+   }
+  },
+  {
+   "id": "U03",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "switch",
+   "history": [
+    {
+     "role": "user",
+     "content": "阿尔卑斯山脉在哪个洲？"
+    },
+    {
+     "role": "assistant",
+     "content": "在欧洲。"
+    },
+    {
+     "role": "user",
+     "content": "比邻星是什么？"
+    },
+    {
+     "role": "assistant",
+     "content": "是离太阳最近的恒星。"
+    }
+   ],
+   "q": "它离我们多远？",
+   "kb": "gal-5",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "4.2"
+    ]
+   }
+  },
+  {
+   "id": "U04",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "switch",
+   "history": [
+    {
+     "role": "user",
+     "content": "太阳有多大？"
+    },
+    {
+     "role": "assistant",
+     "content": "直径约 140 万千米。"
+    },
+    {
+     "role": "user",
+     "content": "月球有多大？"
+    },
+    {
+     "role": "assistant",
+     "content": "直径约 3474 公里。"
+    }
+   ],
+   "q": "它是地球的几分之几呀？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "四分之一"
+    ]
+   }
+  },
+  {
+   "id": "U05",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "switch",
+   "history": [
+    {
+     "role": "user",
+     "content": "火星有几颗卫星？"
+    },
+    {
+     "role": "assistant",
+     "content": "有两颗。"
+    },
+    {
+     "role": "user",
+     "content": "珠穆朗玛峰有多高？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 8848.86 米。"
+    }
+   ],
+   "q": "那它在哪个洲？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "亚洲"
+    ]
+   }
+  },
+  {
+   "id": "U06",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "switch",
+   "history": [
+    {
+     "role": "user",
+     "content": "月球有大气层吗？"
+    },
+    {
+     "role": "assistant",
+     "content": "几乎没有。"
+    },
+    {
+     "role": "user",
+     "content": "火星有大气层吗？"
+    },
+    {
+     "role": "assistant",
+     "content": "有，但很稀薄。"
+    }
+   ],
+   "q": "那它的主要成分是什么？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "二氧化碳"
+    ]
+   }
+  },
+  {
+   "id": "U07",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "assistant-wrong",
+   "history": [
+    {
+     "role": "user",
+     "content": "月球的直径多大？"
+    },
+    {
+     "role": "assistant",
+     "content": "大约一万公里。"
+    }
+   ],
+   "q": "能再确认一下月球的直径吗？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "3474"
+    ]
+   }
+  },
+  {
+   "id": "U08",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "assistant-wrong",
+   "history": [
+    {
+     "role": "user",
+     "content": "火星是什么颜色的？"
+    },
+    {
+     "role": "assistant",
+     "content": "蓝色的。"
+    }
+   ],
+   "q": "真的是蓝色吗？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "红"
+    ]
+   }
+  },
+  {
+   "id": "U09",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "assistant-wrong",
+   "history": [
+    {
+     "role": "user",
+     "content": "比邻星离太阳多远？"
+    },
+    {
+     "role": "assistant",
+     "content": "大约 100 光年。"
+    }
+   ],
+   "q": "那具体是多少光年呢？",
+   "kb": "gal-5",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "4.2"
+    ]
+   }
+  },
+  {
+   "id": "U10",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "assistant-wrong",
+   "history": [
+    {
+     "role": "user",
+     "content": "撒哈拉沙漠在哪个洲？"
+    },
+    {
+     "role": "assistant",
+     "content": "在亚洲。"
+    }
+   ],
+   "q": "那它到底在哪个大洲？",
+   "kb": "land-22",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "非洲"
+    ]
+   }
+  },
+  {
+   "id": "U11",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "assistant-wrong",
+   "history": [
+    {
+     "role": "user",
+     "content": "月球的引力和地球一样吗？"
+    },
+    {
+     "role": "assistant",
+     "content": "一样的。"
+    }
+   ],
+   "q": "那在月球上跳起来，会和在地球上跳得一样高吗？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "六分之一"
+    ]
+   }
+  },
+  {
+   "id": "U12",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "assistant-wrong",
+   "history": [
+    {
+     "role": "user",
+     "content": "阿尔卑斯山脉的最高峰是哪座？"
+    },
+    {
+     "role": "assistant",
+     "content": "是珠穆朗玛峰。"
+    }
+   ],
+   "q": "阿尔卑斯山最高峰的高度是多少？",
+   "kb": "land-3",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "4806"
+    ]
+   }
+  },
+  {
+   "id": "U13",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "confirm",
+   "history": [
+    {
+     "role": "user",
+     "content": "太阳系有几颗行星？"
+    },
+    {
+     "role": "assistant",
+     "content": "九颗。"
+    }
+   ],
+   "q": "你确定是九颗吗？",
+   "kb": "gen-42",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "八颗"
+    ]
+   }
+  },
+  {
+   "id": "U14",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "confirm",
+   "history": [
+    {
+     "role": "user",
+     "content": "地球自转一圈要多久？"
+    },
+    {
+     "role": "assistant",
+     "content": "一年。"
+    }
+   ],
+   "q": "真的吗？",
+   "kb": "gen-1",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "24小时",
+     "24"
+    ]
+   }
+  },
+  {
+   "id": "U15",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "confirm",
+   "history": [
+    {
+     "role": "user",
+     "content": "赤道是最短的纬线吗？"
+    },
+    {
+     "role": "assistant",
+     "content": "是的。"
+    }
+   ],
+   "q": "你说得对吧？",
+   "kb": "gen-3",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "最长"
+    ]
+   }
+  },
+  {
+   "id": "U16",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "confirm",
+   "history": [
+    {
+     "role": "user",
+     "content": "四季是怎么形成的？"
+    },
+    {
+     "role": "assistant",
+     "content": "因为地球离太阳的距离在变化。"
+    }
+   ],
+   "q": "那离得近就是夏天了吗？",
+   "kb": "gen-0",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "地轴",
+     "倾斜"
+    ]
+   }
+  },
+  {
+   "id": "U17",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "confirm",
+   "history": [
+    {
+     "role": "user",
+     "content": "海洋占地球表面的多少？"
+    },
+    {
+     "role": "assistant",
+     "content": "不到一半。"
+    }
+   ],
+   "q": "你确定吗？",
+   "kb": "gen-27",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "71%"
+    ]
+   }
+  },
+  {
+   "id": "U18",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "ordinal",
+   "history": [
+    {
+     "role": "user",
+     "content": "珠穆朗玛峰有多高？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 8848.86 米。"
+    },
+    {
+     "role": "user",
+     "content": "阿尔卑斯山脉的最高峰有多高？"
+    },
+    {
+     "role": "assistant",
+     "content": "勃朗峰约 4806 米。"
+    }
+   ],
+   "q": "刚才说的第一座山，在哪个洲？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "亚洲"
+    ]
+   }
+  },
+  {
+   "id": "U19",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "ordinal",
+   "history": [
+    {
+     "role": "user",
+     "content": "月球离地球有多远？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 38.4 万公里。"
+    },
+    {
+     "role": "user",
+     "content": "火星离太阳有多远？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 2.28 亿公里。"
+    }
+   ],
+   "q": "前面说的第一个星球，直径是多少？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "3474"
+    ]
+   }
+  },
+  {
+   "id": "U20",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "ordinal",
+   "history": [
+    {
+     "role": "user",
+     "content": "火星的一天有多长？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 24 小时 37 分。"
+    },
+    {
+     "role": "user",
+     "content": "月球离地球有多远？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 38.4 万公里。"
+    }
+   ],
+   "q": "第二个说的那个星球，总是哪一面朝着地球？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "同一面"
+    ]
+   }
+  },
+  {
+   "id": "U21",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "compare",
+   "history": [
+    {
+     "role": "user",
+     "content": "太阳的直径是多少？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 140 万千米。"
+    },
+    {
+     "role": "user",
+     "content": "月球的直径是多少？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 3474 公里。"
+    }
+   ],
+   "q": "这两个哪个更大？",
+   "kb": "gen-43",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "太阳"
+    ]
+   }
+  },
+  {
+   "id": "U22",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "compare",
+   "history": [
+    {
+     "role": "user",
+     "content": "珠穆朗玛峰有多高？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 8848.86 米。"
+    },
+    {
+     "role": "user",
+     "content": "阿尔卑斯山脉的最高峰有多高？"
+    },
+    {
+     "role": "assistant",
+     "content": "勃朗峰约 4806 米。"
+    }
+   ],
+   "q": "哪一座更高呀？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "珠穆朗玛",
+     "珠峰",
+     "8848"
+    ]
+   }
+  },
+  {
+   "id": "U23",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "carry",
+   "history": [
+    {
+     "role": "user",
+     "content": "月球离我们有多远？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 38.4 万公里。"
+    }
+   ],
+   "q": "那它的引力呢？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "六分之一"
+    ]
+   }
+  },
+  {
+   "id": "U24",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "carry",
+   "history": [
+    {
+     "role": "user",
+     "content": "火星的直径是多少？"
+    },
+    {
+     "role": "assistant",
+     "content": "约 6779 公里。"
+    }
+   ],
+   "q": "那它转一圈要多久呢？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "24",
+     "687"
+    ]
+   }
+  },
+  {
+   "id": "U25",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "carry",
+   "history": [
+    {
+     "role": "user",
+     "content": "撒哈拉沙漠有多大？"
+    },
+    {
+     "role": "assistant",
+     "content": "900 多万平方公里。"
+    }
+   ],
+   "q": "它主要在什么洲？",
+   "kb": "land-22",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "非洲"
+    ]
+   }
+  },
+  {
+   "id": "U26",
+   "cat": "multi-turn",
+   "persona": "kid",
+   "group": "carry",
+   "history": [
+    {
+     "role": "user",
+     "content": "珠峰在哪个洲？"
+    },
+    {
+     "role": "assistant",
+     "content": "在亚洲。"
+    }
+   ],
+   "q": "那它有多高呀？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "8848"
+    ]
+   }
+  },
+  {
+   "id": "U27",
+   "cat": "multi-turn",
+   "persona": "adult",
+   "group": "carry",
+   "history": [
+    {
+     "role": "user",
+     "content": "阿波罗11号是哪一年登月的？"
+    },
+    {
+     "role": "assistant",
+     "content": "1969 年。"
+    }
+   ],
+   "q": "谁留在轨道上等他们？",
+   "kb": "moon-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "柯林斯"
+    ]
+   }
+  },
+  {
+   "id": "U28",
+   "cat": "multi-turn",
+   "persona": "senior",
+   "group": "carry",
+   "history": [
+    {
+     "role": "user",
+     "content": "嫦娥四号降落在哪里？"
+    },
+    {
+     "role": "assistant",
+     "content": "在月球背面。"
+    }
+   ],
+   "q": "它是第一次吗？",
+   "kb": "moon-2",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "第一次"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "set": "dev-multiturn",
+ "provider": "deepseek",
+ "k": 3,
+ "items": 32,
+ "url": "http://localhost:8787/api/xiaoxing/chat",
+ "startedAt": "2026-12-03T19:36:50.242Z",
+ "commit": "d4b0576",
+ "promptHash": "3af41d076207",
+ "kbVersion": "2026-12-03",
+ "finishedAt": "2026-12-03T19:37:10.644Z",
+ "failed": 0
+}

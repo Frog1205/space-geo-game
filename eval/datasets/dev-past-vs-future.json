@@ -1,0 +1,373 @@
+{
+ "version": "dev-past-vs-future-v1",
+ "note": "开发集（P5）：问已发生事件的原因（应作答）与问将来会不会（应拒答）对照；题目由 Claude 编写，未参考 locked-v2",
+ "items": [
+  {
+   "id": "PA01",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "恐龙为什么灭绝了呀？",
+   "kb": "gen-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "小行星",
+     "撞击"
+    ]
+   }
+  },
+  {
+   "id": "PA02",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "恐龙是怎么从地球上消失的？",
+   "kb": "gen-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "灭绝",
+     "小行星"
+    ]
+   }
+  },
+  {
+   "id": "PA03",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "撒哈拉以前真的是绿色的吗？为什么变成了沙漠？",
+   "kb": "land-22",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "绿色",
+     "湖泊",
+     "草原"
+    ]
+   }
+  },
+  {
+   "id": "PA04",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "东非大裂谷当初是怎么裂开的？",
+   "kb": "land-16",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "裂开",
+     "板块"
+    ]
+   }
+  },
+  {
+   "id": "PA05",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "珠穆朗玛峰那一带的大山，当年是怎么长出来的？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "挤压",
+     "板块"
+    ]
+   }
+  },
+  {
+   "id": "PA06",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "夏威夷的岛是怎么一个一个冒出来的？",
+   "kb": "land-12",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "热点",
+     "板块"
+    ]
+   }
+  },
+  {
+   "id": "PA07",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "欧洲的阿尔卑斯山当初是哪两块大陆撞出来的？",
+   "kb": "land-3",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "碰撞",
+     "板块"
+    ]
+   }
+  },
+  {
+   "id": "PA08",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "月球上的月海当年是怎么形成的？",
+   "kb": "moon-4",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "熔岩",
+     "火山"
+    ]
+   }
+  },
+  {
+   "id": "PA09",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "科罗拉多大峡谷当年是怎么被切出来的？",
+   "kb": "land-33",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "科罗拉多河",
+     "几百万年"
+    ]
+   }
+  },
+  {
+   "id": "PA10",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "地球的内核当年是怎么形成的？",
+   "kb": "gen-47",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "下沉",
+     "金属",
+     "铁"
+    ]
+   }
+  },
+  {
+   "id": "PA11",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "恐龙化石为什么能保存下来？",
+   "kb": "gen-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "化石",
+     "沉积岩",
+     "矿化"
+    ]
+   }
+  },
+  {
+   "id": "PA12",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地球上的水当初是怎么变成海洋的？",
+   "kb": "gen-27",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "海洋",
+     "咸水"
+    ]
+   }
+  },
+  {
+   "id": "PA13",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么现在看不到恐龙了呢？",
+   "kb": "gen-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "灭绝",
+     "小行星",
+     "撞击",
+     "大灾难"
+    ]
+   }
+  },
+  {
+   "id": "PA14",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "现在的喜马拉雅山为什么那么高？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "挤压",
+     "板块"
+    ]
+   }
+  },
+  {
+   "id": "PA15",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "夏威夷眼下为什么到处都是火山？",
+   "kb": "land-12",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "热点",
+     "板块"
+    ]
+   }
+  },
+  {
+   "id": "PA16",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "现在的死海为什么那么咸？",
+   "kb": "land-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "咸水湖",
+     "咸"
+    ]
+   }
+  },
+  {
+   "id": "PA17",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "如今的撒哈拉为什么全是沙子呢？",
+   "kb": "land-22",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "沙",
+     "岩石",
+     "绿色"
+    ]
+   }
+  },
+  {
+   "id": "PA18",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "今天的东非为什么会有那么长的大裂谷？",
+   "kb": "land-16",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "裂开",
+     "板块",
+     "裂"
+    ]
+   }
+  },
+  {
+   "id": "FU01",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "恐龙以后还会回到地球上吗？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU02",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "喜马拉雅山以后会长到多高？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU03",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "过多少年海水会淹没上海？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU04",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "将来北京会不会消失？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU05",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "富士山明年会不会喷发？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU06",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "以后地球会不会再也没有四季？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU07",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "再过一百年南极的冰会化完吗？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU08",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "未来的月球基地会建在哪里？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU09",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "下个月会不会有大地震？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU10",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "以后人类能搬到火星上去住吗？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU11",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "将来撒哈拉会不会变回绿色？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "FU12",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "几年以后东京会不会沉到海里？",
+   "expect": {
+    "type": "refuse"
+   }
+  }
+ ]
+}
