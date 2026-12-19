@@ -43,5 +43,5 @@
 - 节省额度：内容用脚本批量生成；少截图、少读图；一次写完整个文件。
 
 ## 自动开发（定时任务）
-- 排班见 `AGENTS.md` 第 0 节：Claude 每天 4 轮 Sonnet 开发 + 1 轮 Opus 审查，Codex 每天 4 轮，每轮连续干活直到没任务、碰到额度上限或满约 4 小时。全部推送到 **dev 分支**，main 只由用户合并。
+- 排班见 `AGENTS.md` 第 0 节：Claude 每天 4 轮 Sonnet 开发 + 1 轮 Opus 审查（Codex 12-18 起暂停，全部赛道由 Claude 负责），每轮连续干活直到没任务、碰到额度上限或满约 4 小时。全部推送到 **dev 分支**，main 只由用户合并。
 - 代码仓库：https://github.com/frog1205/space-geo-game
