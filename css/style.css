@@ -510,3 +510,9 @@ body.age-senior .toast { animation-duration: 5.4s; }
 @media (min-width: 721px) { .seg button, .qchip, .tabs button, .btn-small { min-height: 36px; min-width: 36px; } }
 .card .box.story h4 small, .craft-why small, .ql-top small { font-size: 12px; }
 body.age-senior .card .box.story h4 small, body.age-senior .craft-why small, body.age-senior .ql-top small { font-size: 16px; }
+/* 12-19 审查：带"重试"的 toast 停留 8 秒，但沿用 2.6 秒淡出动画（长辈档 5.4 秒），之后变成透明却仍可点击（pointer-events:auto）的隐形按钮——动画时长与停留时间对齐 */
+#toasts .toast.toast-retry { animation-duration: 8s; }
+.reduce-motion .toast.toast-retry { animation: none !important; }
+/* 12-19 审查：toast 原为 white-space:nowrap，"进度暂时无法保存……"在 iPhone 13（390px）上左右各被裁掉约 38px（长辈档 69px）——限制最大宽度并允许换行 */
+#toasts { left: 16px; right: 16px; transform: none; }   /* 原 left:50% + translateX 时容器最多只有半屏宽，长文案会被挤成很窄的多行 */
+.toast { max-width: 100%; white-space: normal; text-align: center; box-sizing: border-box; }
