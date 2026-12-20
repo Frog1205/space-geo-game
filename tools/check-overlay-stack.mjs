@@ -29,13 +29,15 @@ for (const mode of ['pc', 'mobile']) {
       if (k === 'card') { const e = window.__game.earth; window.__game.openCard([...e.items.values()].find(x => x.item.kind === 'city').item); }
       else if (k === 'chat') document.querySelector('#guide-chat').click();
       else document.querySelector('#btn-' + k).click();
-    }, k); await wait(k === 'chat' ? 900 : 700);
+    }, k);
+    await p.waitForFunction(([m, k]) => { const e = document.querySelector(m[k]); return e && !e.classList.contains('hidden'); }, [SEL, k], { timeout: 4000 }).catch(() => {});   // Q90：按条件等待，不再固定 700–900ms
+    await wait(k === 'chat' ? 250 : 100);
   };
   const focusInside = (k) => p.evaluate((s) => { const r = document.querySelector(s), a = document.activeElement; return !!(r && a && r.contains(a)); }, SEL[k]);
   for (const combo of combos) {
     const tag = `${mode} ${combo.join('>')}`;
     // 起点：没有浮层
-    let guard = 0; while ((await openSet()).length && guard++ < 5) { await p.keyboard.press('Escape'); await wait(300); }
+    let guard = 0; while ((await openSet()).length && guard++ < 5) { await p.keyboard.press('Escape'); await wait(200); }
     const opened = [];
     for (const k of combo) { await open(k); const s = await openSet(); if (!s.includes(k)) { ok(false, `${tag}：${k} 未能打开（当前：${s.join(',')}）`); break; } opened.push(k); }
     if (opened.length < combo.length) continue;
@@ -46,7 +48,8 @@ for (const mode of ['pc', 'mobile']) {
     for (let i = stack.length - 1; i >= 0; i--) {
       const before = (await openSet()).length;
       if (mode === 'pc') await p.keyboard.press('Escape'); else await p.evaluate(() => history.back());
-      await wait(700);
+      await p.waitForFunction((n) => document.querySelectorAll('#card:not(.hidden), #chat:not(.hidden), .modal:not(.hidden)').length < n, before, { timeout: 4000 }).catch(() => {});
+      await wait(150);
       const after = await openSet();
       ok(after.length === before - 1, `${tag}：关闭 ${stack[i]} 后应少一层（${before}→${after.length}）`);
       ok(!after.includes(stack[i]), `${tag}：应先关最上层 ${stack[i]}，剩余 ${after.join(',')}`);

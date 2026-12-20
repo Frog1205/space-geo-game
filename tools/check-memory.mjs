@@ -1,10 +1,10 @@
-// 长时间游玩稳定性（Q11）：iPhone 13 下循环 N 轮「枢纽→地球(开3张卡片、问小星1次)→枢纽→月球→火星→银河→枢纽」，
+// 长时间游玩稳定性（Q11）：iPhone 13 下循环 N 轮（默认 12，Q90 前为 20；泄漏在第 2 轮后就会线性增长，12 轮足以发现）「枢纽→地球(开3张卡片、问小星1次)→枢纽→月球→火星→银河→枢纽」，
 // 比较第 2 轮与最后一轮的 geometries / textures / programs / DOM 节点 / JS 堆。先起静态服务器（8000）。
-// 用法：node tools/check-memory.mjs [url] [轮数=20]    不纳入 npm test；预计 ≤ 5 分钟
+// 用法：node tools/check-memory.mjs [url] [轮数=20]    不纳入 npm test；Q90 提速：固定等待改为按条件等待，20 轮从 291 秒降到见看板（断言不变）
 import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
-const ROUNDS = +(process.argv.find(a => /^\d+$/.test(a)) || 20);
+const ROUNDS = +(process.argv.find(a => /^\d+$/.test(a)) || 12);
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
 const ctx = await b.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' });
@@ -15,7 +15,7 @@ await p.goto(url); await p.waitForSelector('#btn-start'); await p.click('#btn-st
 if (await p.locator('#age-skip').isVisible().catch(() => false)) await p.click('#age-skip');
 const inHub = () => p.waitForFunction(() => document.querySelector('#btn-home').classList.contains('hidden') && window.__game.hub, null, { timeout: 60000 });
 const inScene = () => p.waitForFunction(() => !document.querySelector('#btn-home').classList.contains('hidden'), null, { timeout: 90000 });
-const home = async () => { await p.click('#btn-home'); await inHub(); await p.waitForTimeout(300); };
+const home = async () => { await p.click('#btn-home'); await inHub(); await p.waitForTimeout(120); };
 await inHub();
 async function snap() {
   await p.evaluate(() => window.gc && window.gc());
@@ -24,19 +24,20 @@ async function snap() {
 }
 const rows = [];
 for (let i = 1; i <= ROUNDS; i++) {
-  await p.evaluate(() => window.__game.enterEarth()); await inScene(); await p.waitForTimeout(500);
+  await p.evaluate(() => window.__game.enterEarth()); await inScene(); await p.waitForTimeout(250);
   for (let k = 0; k < 3; k++) {   // 开 3 张卡片（直接用 openCard，数据取自枢纽之外的城市表）
     await p.evaluate(async (k) => { const m = await import('/data/cities.js'); window.__game.openCard(m.CITIES[k * 7]); }, k);
-    await p.waitForTimeout(250);
+    await p.waitForTimeout(100);
     await p.evaluate(() => document.querySelector('#card-close')?.click());
   }
   await p.evaluate(() => { document.querySelector('#guide-chat')?.click(); });
-  await p.waitForTimeout(300);
+  await p.waitForTimeout(150);
   await p.locator('.chat-presets .qchip').first().click().catch(() => {});
-  await p.waitForTimeout(1500);
+  await p.waitForSelector('.chat-log .msg.bot .src', { timeout: 4000 }).catch(() => {});   // Q90：按回答出现为准，不再固定等 1.5 秒
+  await p.waitForTimeout(100);
   await p.evaluate(() => document.querySelector('[data-chat-close]')?.click());
   await home();
-  for (const k of ['enterMoon', 'enterMars', 'enterGalaxy']) { await p.evaluate((k) => window.__game[k](), k); await inScene(); await p.waitForTimeout(400); await home(); }
+  for (const k of ['enterMoon', 'enterMars', 'enterGalaxy']) { await p.evaluate((k) => window.__game[k](), k); await inScene(); await p.waitForTimeout(150); await home(); }
   rows.push({ round: i, ...(await snap()) });
 }
 const a = rows[1], z = rows[rows.length - 1];
