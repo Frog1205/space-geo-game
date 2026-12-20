@@ -38,7 +38,13 @@ export function capHistory(history) {
 
 // 客户端 IP：仅当 TRUST_PROXY=1（部署在一层可信反向代理后）时取 X-Forwarded-For **最右侧**——那一项是可信代理追加的真实对端地址；
 // 最左侧由客户端自己填写，取它会让玩家每次换一个伪造值就绕过限流（2026-12-19 Opus 审查修复）。未设置时忽略该头。
+// CLIENT_IP_HEADER（如 fly-client-ip、cf-connecting-ip）：平台边缘代理写入的专用真实 IP 头，设置后优先读它（值 ≤ 64 字符且只含 IP 字符），无效则回到下面的逻辑。
 export function clientIp(req, env = process.env) {
+  const hn = String(env.CLIENT_IP_HEADER || '').trim().toLowerCase();
+  if (/^[a-z0-9-]{1,40}$/.test(hn)) {
+    const v = String(req.headers[hn] || '').trim();
+    if (v && v.length <= 64 && /^[0-9a-fA-F:.]+$/.test(v)) return v;
+  }
   if (env.TRUST_PROXY === '1') {
     const xff = String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean).at(-1);
     if (xff) return xff.slice(0, 64);

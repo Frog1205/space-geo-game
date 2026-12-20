@@ -101,5 +101,24 @@ try {
   ok(!/"reason":"daily"/.test(b.body), 'TRUST_PROXY=1：另一个 IP 不受每日上限牵连');
 } finally { await s.stop(); }
 
+// ⑤ CLIENT_IP_HEADER：设置后按专用头计数，伪造 X-Forwarded-For 无效；未设置时该头被忽略；值非法时回退
+s = await start({ RATE_LIMIT: '2', DAILY_LIMIT_PER_IP: '100', CLIENT_IP_HEADER: 'Fly-Client-IP', TRUST_PROXY: '1' });
+try {
+  const a = [];
+  for (let i = 0; i < 3; i++) a.push(await ask(s.port, { question: '月球有多大？' }, { 'Fly-Client-IP': '7.7.7.7', 'X-Forwarded-For': `8.8.8.${i}` }));
+  ok(/"provider":"limit"/.test(a[2].body), 'CLIENT_IP_HEADER：按专用头计数，伪造 X-Forwarded-For 无效');
+  const b = await ask(s.port, { question: '月球有多大？' }, { 'Fly-Client-IP': '7.7.7.8' });
+  ok(!/"provider":"limit"/.test(b.body), 'CLIENT_IP_HEADER：不同专用头 IP 各自计数');
+  const c = [];
+  for (let i = 0; i < 3; i++) c.push(await ask(s.port, { question: '月球有多大？' }, { 'Fly-Client-IP': `bad value ${i}!`, 'X-Forwarded-For': '5.5.5.5' }));
+  ok(/"provider":"limit"/.test(c[2].body), 'CLIENT_IP_HEADER：值含非法字符时回退到 X-Forwarded-For 最右侧');
+} finally { await s.stop(); }
+s = await start({ RATE_LIMIT: '2', DAILY_LIMIT_PER_IP: '100' });
+try {
+  const a = [];
+  for (let i = 0; i < 3; i++) a.push(await ask(s.port, { question: '月球有多大？' }, { 'Fly-Client-IP': `9.1.1.${i}` }));
+  ok(/"provider":"limit"/.test(a[2].body), '未设置 CLIENT_IP_HEADER 时专用头被忽略（伪造无效）');
+} finally { await s.stop(); }
+
 console.log(fails ? `服务端回归测试：${fails}/${total} 项失败` : `服务端回归测试：${total} 项全部通过`);
 process.exit(fails ? 1 : 0);
