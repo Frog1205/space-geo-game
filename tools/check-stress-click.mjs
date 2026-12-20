@@ -26,9 +26,13 @@ for (const mode of ['pc', 'mobile']) {
       else if (r < 0.77) await p.evaluate((u) => { const g = window.__game; const items = g.earth.active ? [...g.earth.items.values()] : []; if (items.length) g.openCard(items[Math.floor(u * items.length)].item); }, rnd());
       else if (r < 0.9) await p.keyboard.press('Escape');
       else await p.evaluate(() => history.back());
-    } catch (e) { if (!/Execution context|navigation|Target closed/.test(String(e))) errs.push('驱动错误 ' + e.message); }
+    } catch (e) {
+      // Q87：history.back() 可能把页面退到应用之外（about:blank），此时 window.__game 为 undefined——是驱动导航所致，不是游戏崩溃；下面的"回到应用"逻辑会把页面拉回来
+      const left = !p.url().startsWith(url) || await p.evaluate(() => !window.__game).catch(() => true);
+      if (!/Execution context|navigation|Target closed/.test(String(e)) && !(left && /Cannot read properties of undefined/.test(String(e)))) errs.push('驱动错误 ' + e.message);
+    }
     acts++; await p.waitForTimeout(40 + Math.floor(rnd() * 120));
-    if (p.url() !== url && !p.url().startsWith(url)) { await p.goto(url); await p.waitForFunction(() => window.__game?.hub, null, { timeout: 60000 }); await p.click('#btn-start'); await p.waitForTimeout(500); }
+    if (!p.url().startsWith(url) || !(await p.evaluate(() => !!window.__game?.hub).catch(() => false))) { await p.goto(url); await p.waitForFunction(() => window.__game?.hub, null, { timeout: 60000 }); await p.click('#btn-start'); await p.waitForTimeout(500); }
   }
   // 收尾：清掉所有浮层，回到地球，开卡片
   for (let i = 0; i < 8; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
