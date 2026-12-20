@@ -7,7 +7,7 @@ const steps = [
   ['sw 缓存清单新鲜度', process.execPath, ['tools/check-sw-fresh.mjs']],
   ['首屏体积预算', process.execPath, ['tools/check-budget.mjs']],
   ['静态包生成（dist/）', process.execPath, ['tools/build-static.mjs']],
-  ['静态包与源码一致', process.execPath, ['tools/check-dist.mjs']],
+  ['静态包与源码一致', process.execPath, ['tools/verify-dist.mjs']],
   ['静态包冒烟（PC + iPhone 13）', process.execPath, ['tests/smoke.mjs', '--base=dist']],
 ];
 const rows = [];

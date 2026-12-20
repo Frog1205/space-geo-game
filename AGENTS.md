@@ -28,7 +28,7 @@
 | 规划 / 审查 | **Claude（Opus）** | 每晚审查当天合入 dev 的全部改动（不分作者），整理看板优先级，给下一步任务写清楚验收标准 |
 
 ## 4. 完成任务
-1. 自测：`npm test`（仓库根目录；如果还没有该脚本，至少运行 `node tools/eval-retrieval.mjs`，并用 Playwright 在 PC 1400×860 与手机 iPhone 13 两种尺寸下检查控制台无报错）
+1. 自测：`npm test`（仓库根目录；改了前端 / 样式时再跑 `npm run check:fast`——按改动文件自动挑相关检查，仅改 css/ 约 9 分钟，`--thorough` 加跑慢脚本，`--dry` 只列出将运行的脚本；全量 `npm run check:all` 约 70 分钟留给发布前；如果还没有该脚本，至少运行 `node tools/eval-retrieval.mjs`，并用 Playwright 在 PC 1400×860 与手机 iPhone 13 两种尺寸下检查控制台无报错）
 2. `git pull --rebase origin dev`，解决冲突后再次自测
 3. 更新看板：把任务行改成 `- [x]`，写上结果数据，移到"已完成"
 4. 在 `docs/接力日志.md` **末尾追加**一条（格式见该文件开头）
