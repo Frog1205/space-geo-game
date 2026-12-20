@@ -18,6 +18,7 @@ const scan = ([coverOk, invOk]) => {
   const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
   const inList = (el, list) => Object.keys(list).some(sel => el.closest(sel));
   const covered = [], inv = [];
+  const animEls = new Set(document.getAnimations().map(a => a.effect?.target).filter(Boolean));
   // 有模态弹窗打开时，弹窗外的按钮被合理盖住，只测弹窗内
   const OPEN = '.modal:not(.hidden), #chat:not(.hidden), #card:not(.hidden), #quest:not(.hidden), #title:not(.hidden)';
   for (const el of document.querySelectorAll('*')) {
@@ -26,7 +27,9 @@ const scan = ([coverOk, invOk]) => {
     // 隐形可点击层：自身或祖先有效不透明度 <0.05 或 visibility:hidden，却能接收点击
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
     // 正在淡入 / 淡出（过渡中，例如地球标签随转动显隐）的元素属瞬态，跳过；稳定后会被下一次检查覆盖
-    if (el.getAnimations({ subtree: false }).length || (el.parentElement && el.parentElement.getAnimations().length)) continue;
+    // Q85：任意祖先在动画中也算（弹窗 .modal-box 的 pop 入场动画会让深层子元素短暂 opacity 0，之前只看自身与父级）
+    let animating = false; for (let e = el; e; e = e.parentElement) if (animEls.has(e)) { animating = true; break; }
+    if (animating) continue;
     const hiddenish = op < 0.05 || cs.visibility === 'hidden';
     if (hiddenish && cs.pointerEvents !== 'none' && r.width * r.height > 100 && !inList(el, invOk)) {
       // 只统计"自己是点击目标"的元素：祖先已经是 pointer-events:none 时它也点不到
