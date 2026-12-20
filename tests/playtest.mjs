@@ -37,7 +37,7 @@ for (const P of PERSONAS) {
     try { const note = await fn(); steps.push({ name, ok: true, ms: Date.now() - t, note: note || '' }); }
     catch (e) { steps.push({ name, ok: false, ms: Date.now() - t, note: String(e.message).split('\n')[0].slice(0, 120) }); anyFail = true; }
   };
-  const shot = async (label) => { if (shots.length >= 2) return; const f = `${date}-${P.key}-${label}.jpg`; await p.screenshot({ path: path.join(imgDir, f), type: 'jpeg', quality: 50 }).then(() => shots.push(f)).catch(() => {}); };
+  const shot = async (label) => { if (shots.length >= 2) return; const f = `${date}-${P.key}-${label}.jpg`; await p.screenshot({ path: path.join(imgDir, f), type: 'jpeg', quality: 35 }).then(() => shots.push(f)).catch(() => {}); };
 
   await step('打开游戏并进入地球', async () => { await p.goto(url); await enterEarth(p, { url }); await p.waitForTimeout(800); });
   await step('点击探索 3 个地点（打开信息卡片）', async () => {
