@@ -4,7 +4,9 @@ import { extname, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from './lib/pw.mjs';
 
-const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+// --base=<目录>：改为托管该目录（如 --base=dist 验证静态发布包），默认仓库根目录
+const baseArg = process.argv.find((a) => a.startsWith('--base='));
+const ROOT = baseArg ? resolve(baseArg.slice(7)) : resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
