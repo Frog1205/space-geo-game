@@ -89,5 +89,27 @@ for (const [w, h] of [[320, 568], [844, 390]]) {
   ok(hit.over.length === 0, `toast 不应遮挡任务条按钮：${hit.over.join('、')}`);
   await ctx.close();
 }
+// Q84 XP 合并边界：XP → 存档失败 → XP 交替（普通档与长辈档）
+for (const [label, st] of [['普通档', { age: 'adult' }], ['长辈档', { age: 'senior', depth: 'senior' }]]) {
+  const { ctx, p } = await page(st);
+  await p.evaluate(() => window.__game.progress.addXP(10, 't')); await p.waitForTimeout(100);
+  await fire(p); await p.waitForTimeout(100);
+  await p.evaluate(() => window.__game.progress.addXP(10, 't')); await p.waitForTimeout(200);
+  const r = await p.evaluate(() => { const ts = [...document.querySelectorAll('#toasts .toast')]; return { all: ts.map(e => ({ c: e.className, t: e.textContent })) }; });
+  const xps = r.all.filter(x => /\bxp\b/.test(x.c)), others = r.all.filter(x => !/\bxp\b/.test(x.c));
+  ok(others.length === 1 && /无法保存/.test(others[0].t), `${label}：XP→存档失败→XP 时错误提示不应被删除（${JSON.stringify(r.all.map(x => x.t))}）`);
+  ok(xps.length === 1 && xps[0].t === '+20 XP ×2', `${label}：XP 应合并为单条"+20 XP ×2"（实际 ${JSON.stringify(xps.map(x => x.t))}）`);
+  ok(!others.some(x => /XP/.test(x.t)), `${label}：XP 数字不应并入非 XP 提示`);
+  await ctx.close();
+}
+// Q84 1 秒外不合并：两次 XP 间隔 > 1 秒应为两条独立提示（先后各一条，第二条不带 ×）
+{
+  const { ctx, p } = await page({ age: 'adult' });
+  await p.evaluate(() => window.__game.progress.addXP(10, 't')); await p.waitForTimeout(1200);
+  await p.evaluate(() => window.__game.progress.addXP(15, 't')); await p.waitForTimeout(200);
+  const xp = await p.evaluate(() => [...document.querySelectorAll('#toasts .toast.xp')].map(e => e.textContent));
+  ok(xp.length === 2 && xp[0] === '+10 XP' && xp[1] === '+15 XP', `1 秒外的 XP 不应合并（实际 ${JSON.stringify(xp)}）`);
+  await ctx.close();
+}
 await b.close();
 console.log(bad ? `失败 ${bad} / ${n} 项` : `toast 检查通过（${n} 项）`); process.exit(bad ? 1 : 0);
