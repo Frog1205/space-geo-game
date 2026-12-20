@@ -10,7 +10,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const date = new Date().toISOString().slice(0, 10);
 const outDir = path.join(root, 'docs', '试玩报告');
-mkdirSync(outDir, { recursive: true });
+const imgDir = path.join(outDir, 'img');
+mkdirSync(imgDir, { recursive: true });
 
 const PERSONAS = [
   { name: '9 岁小朋友', key: 'kid9', settings: { age: 'kid' }, ctx: devices['iPhone 13'], questions: ['月球上有水吗？', '世界上最高的山是哪座？'] },
@@ -36,7 +37,7 @@ for (const P of PERSONAS) {
     try { const note = await fn(); steps.push({ name, ok: true, ms: Date.now() - t, note: note || '' }); }
     catch (e) { steps.push({ name, ok: false, ms: Date.now() - t, note: String(e.message).split('\n')[0].slice(0, 120) }); anyFail = true; }
   };
-  const shot = async (label) => { if (shots.length >= 2) return; const f = `${date}-${P.key}-${label}.png`; await p.screenshot({ path: path.join(outDir, f) }).then(() => shots.push(f)).catch(() => {}); };
+  const shot = async (label) => { if (shots.length >= 2) return; const f = `${date}-${P.key}-${label}.jpg`; await p.screenshot({ path: path.join(imgDir, f), type: 'jpeg', quality: 50 }).then(() => shots.push(f)).catch(() => {}); };
 
   await step('打开游戏并进入地球', async () => { await p.goto(url); await enterEarth(p, { url }); await p.waitForTimeout(800); });
   await step('点击探索 3 个地点（打开信息卡片）', async () => {
@@ -88,7 +89,7 @@ for (const P of PERSONAS) {
   report.push(`## ${P.name}（${P.settings.age}${P.settings.depth ? ' / 长辈深度' : ''}，${P.ctx.viewport ? `${P.ctx.viewport.width}×${P.ctx.viewport.height}` : 'iPhone 13'}）`, '', `总耗时 ${total} 秒，控制台错误 ${errs.length} 条。`, '', '| 步骤 | 结果 | 耗时 | 备注 |', '|---|---|---|---|');
   steps.forEach(s => report.push(`| ${s.name} | ${s.ok ? '✅' : '❌'} | ${(s.ms / 1000).toFixed(1)}s | ${s.note.replace(/\|/g, '/')} |`));
   if (errs.length) report.push('', '控制台错误：', ...errs.slice(0, 5).map(e => `- ${e.slice(0, 200)}`));
-  if (shots.length) report.push('', ...shots.map(f => `![${f}](${f})`));
+  if (shots.length) report.push('', ...shots.map(f => `![${f}](img/${f})`));
   report.push('');
   if (errs.length) anyFail = true;
 }

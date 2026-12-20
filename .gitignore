@@ -6,3 +6,4 @@ node_modules/
 logs/
 tools/factcheck/.cache/
 !eval/locked-runs.log
+docs/试玩报告/img/
