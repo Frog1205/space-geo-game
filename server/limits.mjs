@@ -36,10 +36,11 @@ export function capHistory(history) {
   return out;
 }
 
-// 客户端 IP：仅当 TRUST_PROXY=1（部署在可信反向代理后）时取 X-Forwarded-For 最左侧；否则忽略该头，防止伪造绕过限流
+// 客户端 IP：仅当 TRUST_PROXY=1（部署在一层可信反向代理后）时取 X-Forwarded-For **最右侧**——那一项是可信代理追加的真实对端地址；
+// 最左侧由客户端自己填写，取它会让玩家每次换一个伪造值就绕过限流（2026-12-19 Opus 审查修复）。未设置时忽略该头。
 export function clientIp(req, env = process.env) {
   if (env.TRUST_PROXY === '1') {
-    const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean).at(-1);
     if (xff) return xff.slice(0, 64);
   }
   return req.socket.remoteAddress || '?';

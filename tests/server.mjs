@@ -71,7 +71,7 @@ try {
   ok(!pv.body.includes('sk-fake'), 'providers 接口不得泄露 Key');
 } finally { await s.stop(); }
 
-// ④ /api/health 与 TRUST_PROXY：未设置时忽略 X-Forwarded-For；设置后按最左侧 IP 计数（分钟限流与每日上限共用）
+// ④ /api/health 与 TRUST_PROXY：未设置时忽略 X-Forwarded-For；设置后按最右侧（可信代理追加的）IP 计数（分钟限流与每日上限共用）
 s = await start({ RATE_LIMIT: '2', DAILY_LIMIT_PER_IP: '3' });
 try {
   const h = await raw(s.port, 'GET', '/api/health');
@@ -86,8 +86,9 @@ try {
   const h = await raw(s.port, 'GET', '/api/health');
   ok(h.status === 200 && h.body.includes('deepseek') && !h.body.includes('sk-secret-xyz'), '/api/health 列出已配置供应商且不泄露 Key');
   const a = [];
-  for (let i = 0; i < 3; i++) a.push(await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': '1.1.1.1, 10.0.0.1' }));
-  ok(/"provider":"limit"/.test(a[2].body), 'TRUST_PROXY=1：同一最左侧 IP 第 3 次触发分钟限流');
+  // 客户端伪造的左侧值每次不同、代理追加的右侧真实 IP 相同 → 仍应被限流
+  for (let i = 0; i < 3; i++) a.push(await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': `6.6.6.${i}, 1.1.1.1` }));
+  ok(/"provider":"limit"/.test(a[2].body), 'TRUST_PROXY=1：伪造左侧 X-Forwarded-For 不能绕过限流（按最右侧真实 IP 计数）');
   const b = await ask(s.port, { question: '月球有多大？' }, { 'X-Forwarded-For': '2.2.2.2' });
   ok(!/"provider":"limit"/.test(b.body), 'TRUST_PROXY=1：不同 IP 各自计数');
 } finally { await s.stop(); }
