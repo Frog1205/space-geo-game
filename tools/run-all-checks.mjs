@@ -8,8 +8,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => process.argv.find(a => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const filter = arg('filter', ''), timeout = Number(arg('timeout', 300)) * 1000;
 // 需要额外参数 / 环境才有意义的脚本（不在 check:all 里跑）：check-perf 需要降速，check-sw-fresh 等已在 npm test
-const SKIP = new Set(['check-perf.mjs', 'check-budget.mjs'].filter(() => false));
-const files = readdirSync(dir).filter(f => /^check-.*\.mjs$/.test(f) && f.includes(filter) && !SKIP.has(f)).sort();
+const files = readdirSync(dir).filter(f => /^check-.*\.mjs$/.test(f) && f.includes(filter)).sort();
 const results = [];
 for (const f of files) {
   let ok = false, tries = 0, t0 = Date.now(), tail = '';

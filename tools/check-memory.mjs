@@ -1,9 +1,11 @@
 // 长时间游玩稳定性（Q11）：iPhone 13 下循环 N 轮（默认 12，Q90 前为 20；泄漏在第 2 轮后就会线性增长，12 轮足以发现）「枢纽→地球(开3张卡片、问小星1次)→枢纽→月球→火星→银河→枢纽」，
-// 比较第 2 轮与最后一轮的 geometries / textures / programs / DOM 节点 / JS 堆。先起静态服务器（8000）。
-// 用法：node tools/check-memory.mjs [url] [轮数=12]    不纳入 npm test；Q90 提速：固定等待改为按条件等待，默认轮数 20→12（断言不变，见看板 Q90）
+// 对第 2..N 轮的 geometries / textures / programs / DOM 节点 / JS 堆做线性回归，断言每轮增长斜率（Q90 降轮数后"首尾之差 ≤ 2"会漏掉慢泄漏）。先起静态服务器（8000）。
+// 阈值（每轮）：geometries / textures / programs ≤ 0.1、DOM ≤ 0.5%、JS 堆 ≤ 0.8MB（见下方 SLOPE_MAX，按 3 次实测基线定）。
+// 用法：node tools/check-memory.mjs [url] [轮数=12] [--inject-leak]（自检：每轮往枢纽场景多建 1 个不释放的 geometry，必须报失败）    不纳入 npm test；Q90 提速：固定等待改为按条件等待，默认轮数 20→12（断言不变，见看板 Q90）
 import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
+const INJECT = process.argv.includes('--inject-leak');
 const ROUNDS = +(process.argv.find(a => /^\d+$/.test(a)) || 12);
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
@@ -38,17 +40,20 @@ for (let i = 1; i <= ROUNDS; i++) {
   await p.evaluate(() => document.querySelector('[data-chat-close]')?.click());
   await home();
   for (const k of ['enterMoon', 'enterMars', 'enterGalaxy']) { await p.evaluate((k) => window.__game[k](), k); await inScene(); await p.waitForTimeout(150); await home(); }
+  if (INJECT) await p.evaluate(async () => { const T = await import('three'); const g = window.__game.hub; g.scene.add(new T.Mesh(new T.BoxGeometry(1 + Math.random(), 1, 1), new T.MeshBasicMaterial())); });
   rows.push({ round: i, ...(await snap()) });
 }
-const a = rows[1], z = rows[rows.length - 1];
-console.table(rows.filter((_, i) => i < 3 || i === rows.length - 1 || i % 5 === 4));
+const z = rows[rows.length - 1];
+// 最小二乘斜率（第 2..N 轮；第 1 轮含一次性的预热分配，不计入）
+const slope = (key) => { const r = rows.slice(1), n = r.length, xm = r.reduce((t, w) => t + w.round, 0) / n, ym = r.reduce((t, w) => t + w[key], 0) / n; return r.reduce((t, w) => t + (w.round - xm) * (w[key] - ym), 0) / r.reduce((t, w) => t + (w.round - xm) ** 2, 0); };
+const SLOPE_MAX = { geometries: 0.1, textures: 0.1, programs: 0.1, heapMB: 0.8 };
+const sl = Object.fromEntries(['geometries', 'textures', 'programs', 'dom', 'heapMB'].map(k => [k, slope(k)]));
+console.log('每轮斜率：', Object.entries(sl).map(([k, v]) => `${k} ${v.toFixed(3)}`).join('  '));
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
-ok(z.geometries - a.geometries <= 2, `geometries 增长 ${a.geometries}→${z.geometries}`);
-ok(z.textures - a.textures <= 2, `textures 增长 ${a.textures}→${z.textures}`);
-ok(z.programs - a.programs <= 2, `programs 增长 ${a.programs}→${z.programs}`);
+for (const k of ['geometries', 'textures', 'programs']) ok(sl[k] <= SLOPE_MAX[k], `${k} 每轮增长 ${sl[k].toFixed(3)} > ${SLOPE_MAX[k]}`);
+ok(sl.dom <= rows[1].dom * 0.005, `DOM 节点每轮增长 ${sl.dom.toFixed(1)} > ${(rows[1].dom * 0.005).toFixed(1)}（0.5%）`);
+ok(sl.heapMB <= SLOPE_MAX.heapMB, `JS 堆每轮增长 ${sl.heapMB.toFixed(2)}MB > ${SLOPE_MAX.heapMB}MB`);
 ok(z.chatMsgs <= 60, `聊天记录 ${z.chatMsgs} 条超过 60 条上限`);
-ok(z.dom < a.dom * 1.05, `DOM 节点增长 ${a.dom}→${z.dom}`);
-ok(z.heapMB - a.heapMB < 15, `JS 堆增长 ${a.heapMB}→${z.heapMB}MB`);
 ok(errs.length === 0, `控制台错误：${errs[0]}`);
 console.log(bad ? `❌ 稳定性检查 ${bad} 项未通过` : '稳定性检查通过');
 await b.close(); process.exit(bad ? 1 : 0);
