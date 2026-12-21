@@ -10,7 +10,7 @@ export function initSettings(ctx) {
   const { $, show, toast, openCard, updateDailyBadge } = ctx;
   function applyContrast() { document.body.classList.toggle('hc', !!progress.setting('contrast')); }
   applyContrast();
-  function applyAge() { document.body.classList.toggle('age-senior', progress.ageType() === 'senior'); }
+  function applyAge() { document.body.classList.toggle('age-senior', progress.ageType() === 'senior'); document.body.classList.toggle('age-kid', progress.ageType() === 'kid'); }
   applyAge();
   const ttsOn = () => { const v = progress.setting('tts'); return v === undefined ? progress.setting('sound') : !!v; };   // 旧存档没有 tts 字段时沿用音效开关
   function renderSettings() {

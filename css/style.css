@@ -287,6 +287,10 @@ body.age-senior .card-body .lead { font-size: 20px; }
 body.age-senior .card h2 { font-size: 26px; }
 body.age-senior .card-en { font-size: 16px; }
 body.age-senior .msg, body.age-senior .msg .src, body.age-senior .chat-form input, body.age-senior .qchip, body.age-senior .src-chip { font-size: 18px; }
+/* Q96：儿童档回答字号 ≥16px，并隐藏对孩子是噪音的离线标记（成人 / 长辈保留作透明度说明） */
+body.age-kid .msg, body.age-kid .chat-form input { font-size: 16px; }
+body.age-kid .msg .src { font-size: 14px; }
+body.age-kid .msg .offline-note { display: none; }
 body.age-senior .msg { max-width: 92%; line-height: 1.6; }
 body.age-senior .btn, body.age-senior .btn-small, body.age-senior .qchip, body.age-senior .chat-form button, body.age-senior .card-close, body.age-senior .tts-btn, body.age-senior .seg button, body.age-senior .tabs button { min-height: 44px; min-width: 44px; font-size: 18px; }
 body.age-senior .chat-form input { min-height: 44px; }

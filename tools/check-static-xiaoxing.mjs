@@ -24,6 +24,11 @@ for (const [dev, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], [
       const t = await ask(async () => { await (await p.$$('.chat-presets .qchip'))[i].click(); });
       ok(/知识来源/.test(t) && t.length > 15, `${tag} 预设问题 ${i + 1} 应有回答与"知识来源"（实际 ${JSON.stringify(t.slice(0, 40))}）`);
     }
+    // Q96：儿童档回答 ≥16px 且隐藏离线标记；长辈档 18px 且保留离线标记；手机无横向溢出
+    const fs = await p.evaluate(() => { const m = [...document.querySelectorAll('.chat-log .msg.bot')].at(-1); const n = m.querySelector('.offline-note'); return { size: parseFloat(getComputedStyle(m).fontSize), note: n ? getComputedStyle(n).display : 'none-el', ovf: document.documentElement.scrollWidth > innerWidth + 1 }; });
+    if (age === '儿童') { ok(fs.size >= 16, `${tag} 儿童档回答字号应 ≥16px（实际 ${fs.size}）`); ok(fs.note === 'none', `${tag} 儿童档应隐藏离线标记（${fs.note}）`); }
+    else { ok(fs.size >= 18, `${tag} 长辈档回答字号应 ≥18px（实际 ${fs.size}）`); ok(fs.note !== 'none', `${tag} 长辈档应保留离线标记（${fs.note}）`); }
+    ok(!fs.ovf, `${tag} 不应横向溢出`);
     const out = await ask(async () => { await p.fill('.chat-form input', '明天北京会下雨吗？'); await p.click('.chat-form button'); });
     ok(out.length > 0 && !/error|失败|undefined|NaN|\[object/i.test(out), `${tag} 库外问题不应出现报错字样（实际 ${JSON.stringify(out.slice(0, 60))}）`);
     ok(/不能|不知道|还不|没有|无法|资料/.test(out), `${tag} 库外问题应有友好的"不知道/不能回答"措辞（实际 ${JSON.stringify(out.slice(0, 60))}）`);

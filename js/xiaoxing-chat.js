@@ -134,7 +134,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
     // labels：[{ l, e }]；旧存档里是字符串数组（没有实体编号，显示为不可点击的灰色标签）
     const srcs = labels.map(x => typeof x === 'string' ? { l: x, e: '' } : x);
     const src = srcs.length ? `<div class="src">📚 知识来源：${srcChips(srcs)}</div>` : '';
-    const mode = provider === 'offline' || provider === 'mock' ? '<div class="src">（离线模式：直接引用星图资料库）</div>' : '';
+    const mode = provider === 'offline' || provider === 'mock' ? '<div class="src offline-note">（离线模式：直接引用星图资料库）</div>' : '';
     bubble.dataset.say = body;
     bubble.innerHTML = esc(body).replace(/\n/g, '<br>') + src + mode + '<button type="button" class="tts-btn" aria-label="朗读" title="朗读">🔊</button>';
   }
