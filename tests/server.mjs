@@ -120,5 +120,14 @@ try {
   ok(/"provider":"limit"/.test(a[2].body), '未设置 CLIENT_IP_HEADER 时专用头被忽略（伪造无效）');
 } finally { await s.stop(); }
 
+// Q94：离线 / 模拟模式对常见问句（有几颗、流经哪些、有水吗）也要带知识来源作答
+s = await start({});
+try {
+  for (const q of ['月球上有水吗？', '太阳系有几颗行星？', '尼罗河流经哪些地方？']) {
+    const r = await ask(s.port, { question: q });
+    ok(hasDone(r) && /f\d{4}/.test(r.body) && !/还不知道/.test(r.body), `模拟模式应带来源作答：${q}`);
+  }
+} finally { await s.stop(); }
+
 console.log(fails ? `服务端回归测试：${fails}/${total} 项失败` : `服务端回归测试：${total} 项全部通过`);
 process.exit(fails ? 1 : 0);
