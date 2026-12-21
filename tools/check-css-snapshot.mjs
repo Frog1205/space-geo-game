@@ -56,6 +56,8 @@ const runGroup = async ({ senior, w, h }) => {
     await p.waitForTimeout(150);
     try { await cfg.open(p); } catch (e) { fitProblems.push(`${key} ${name} 打不开：${String(e).slice(0, 80)}`); continue; }
     await p.waitForTimeout(500);
+    // 软件渲染负载高时入场动画（scale）可能还没播完，测到 36×36 之类的缩放中尺寸（12-21 Q93）：等有限次动画结束再量
+    await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 3000))]));
     out['p-' + name] = await grab(p);
     const r = await p.evaluate(([box, close]) => {
       const e = document.querySelector(box); const b = e.getBoundingClientRect(); const o = { vis: e.offsetParent !== null || getComputedStyle(e).position === 'fixed', t: b.top, l: b.left, b: b.bottom, r: b.right, vw: innerWidth, vh: innerHeight };
