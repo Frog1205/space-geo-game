@@ -5,9 +5,29 @@ import { launchBrowser, devices, enterEarth } from './lib/browser.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createServer } from 'node:http';
+import { createReadStream, statSync } from 'node:fs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
+// Q92：--base=dist 在内置静态服务器上托管该目录（GET/HEAD 之外一律 405，模拟 GitHub Pages），验证静态发布包；报告文件名加 -static
+const baseArg = process.argv.find(a => a.startsWith('--base='));
+const STATIC = !!baseArg;
+let staticServer = null;
+let url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
+if (STATIC) {
+  const base = path.resolve(baseArg.slice(7));
+  const MIME = { '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+  staticServer = createServer((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
+    let rel; try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end(); }
+    const f = path.resolve(base, rel === '/' ? 'index.html' : rel.slice(1));
+    let st; try { if (!f.startsWith(base + path.sep)) throw 0; st = statSync(f); if (!st.isFile()) throw 0; } catch { res.writeHead(404); return res.end('Not found'); }
+    res.writeHead(200, { 'Content-Length': st.size, 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    req.method === 'HEAD' ? res.end() : createReadStream(f).pipe(res);
+  });
+  await new Promise(r => staticServer.listen(0, '127.0.0.1', r));
+  url = `http://127.0.0.1:${staticServer.address().port}/`;
+}
 const date = new Date().toISOString().slice(0, 10);
 const outDir = path.join(root, 'docs', '试玩报告');
 const imgDir = path.join(outDir, 'img');
@@ -20,6 +40,7 @@ const PERSONAS = [
 ];
 
 const b = await launchBrowser();
+const answers = [];   // 每个问题的完整回答与观察数据（报告末尾的人工观察用）
 const t00 = Date.now();
 const report = [`# 试玩报告 ${date}`, '', `> 由 \`tests/playtest.mjs\`（AI 试玩员 v0）生成。服务地址：${url}。AI 试玩员只能发现流程性问题，不能替代真人试玩。`, ''];
 let anyFail = false;
@@ -75,9 +96,11 @@ for (const P of PERSONAS) {
       const before = await p.evaluate(() => document.querySelectorAll('#chat .msg').length);
       await p.fill('#chat input', q); await p.press('#chat input', 'Enter');
       await p.waitForFunction((n) => { const m = document.querySelectorAll('#chat .msg'); return m.length >= n + 2 && !document.querySelector('#chat .dots'); }, before, { timeout: 25000 });
-      const ans = await p.evaluate(() => [...document.querySelectorAll('#chat .msg:not(.user)')].pop()?.textContent.trim().replace(/\s+/g, ' ').slice(0, 60));
-      if (!ans) throw new Error('没有收到回答');
-      return `回答：${ans}…`;
+      const full = await p.evaluate(() => { const m = [...document.querySelectorAll('#chat .msg:not(.user)')].pop(); return m ? { text: m.textContent.trim().replace(/\s+/g, ' '), font: getComputedStyle(m).fontSize } : null; });
+      if (!full?.text) throw new Error('没有收到回答');
+      answers.push({ who: P.name, q, text: full.text, font: full.font, source: /知识来源/.test(full.text) });
+      if (STATIC && !/知识来源/.test(full.text)) throw new Error('静态包回答缺少"知识来源"');
+      return `回答：${full.text.slice(0, 60)}…`;
     });
   }
   await shot('chat');
@@ -96,7 +119,12 @@ for (const P of PERSONAS) {
 await b.close();
 const sec = Math.round((Date.now() - t00) / 1000);
 report.push(`---`, `三个人设合计 ${sec} 秒${sec > 180 ? '（⚠️ 超过 3 分钟目标）' : ''}。`);
-const file = path.join(outDir, `${date}.md`);
+if (answers.length) {
+  report.push('', '## 回答原文（供人工读措辞）', '', '| 人设 | 问题 | 字数 | 字号 | 带来源 | 回答 |', '|---|---|---|---|---|---|');
+  answers.forEach(a => report.push(`| ${a.who} | ${a.q} | ${a.text.length} | ${a.font} | ${a.source ? '✅' : '❌'} | ${a.text.replace(/\|/g, '/')} |`));
+}
+const file = path.join(outDir, `${date}${STATIC ? '-static' : ''}.md`);
 writeFileSync(file, report.join('\n') + '\n');
 console.log(`试玩报告：${path.relative(root, file)}（${sec} 秒，${anyFail ? '有失败 / 错误' : '全部通过'}）`);
+staticServer?.close();
 process.exit(anyFail ? 1 : 0);
