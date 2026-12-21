@@ -28,6 +28,16 @@ const srcChips = (srcs) => srcs.map(s => s.e
   ? `<button type="button" class="src-chip" data-ent="${esc(s.e)}" title="去看看：${esc(s.l)}">${esc(s.l)}</button>`
   : `<span class="src-chip off" aria-disabled="true">${esc(s.l)}</span>`).join('');
 
+// Q95："不知道"兜底话术里的推荐地点「X」→ 可点击标签（按名称找知识库里的实体；找不到就不显示）
+async function tipLabel(body) {
+  const name = /去看看「([^」]{1,20})」/.exec(body)?.[1];
+  if (!name) return [];
+  try {
+    const f = (await loadKnowledge()).facts.find(x => x.name === name && x.entity);
+    return f ? [{ l: name, e: f.entity, tip: true }] : [];
+  } catch { return []; }
+}
+
 export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   const panel = document.getElementById('chat');
   const log = panel.querySelector('.chat-log');
@@ -132,8 +142,9 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
 
   function renderBot(bubble, body, labels, provider) {
     // labels：[{ l, e }]；旧存档里是字符串数组（没有实体编号，显示为不可点击的灰色标签）
-    const srcs = labels.map(x => typeof x === 'string' ? { l: x, e: '' } : x);
-    const src = srcs.length ? `<div class="src">📚 知识来源：${srcChips(srcs)}</div>` : '';
+    const all = labels.map(x => typeof x === 'string' ? { l: x, e: '' } : x);
+    const srcs = all.filter(x => !x.tip), tips = all.filter(x => x.tip);
+    const src = (srcs.length ? `<div class="src">📚 知识来源：${srcChips(srcs)}</div>` : '') + (tips.length ? `<div class="src">🧭 去看看：${srcChips(tips)}</div>` : '');
     const mode = provider === 'offline' || provider === 'mock' ? '<div class="src offline-note">（离线模式：直接引用星图资料库）</div>' : '';
     bubble.dataset.say = body;
     bubble.innerHTML = esc(body).replace(/\n/g, '<br>') + src + mode + '<button type="button" class="tts-btn" aria-label="朗读" title="朗读">🔊</button>';
@@ -180,7 +191,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
       });
       if (r.reason === 'daily') lockToday(r.scope);
       history.push({ role: 'user', content: q }, { role: 'assistant', content: r.body });
-      const labels = await sourceLabels(r.sources);
+      const labels = r.sources.length ? await sourceLabels(r.sources) : await tipLabel(r.body);
       renderBot(bubble, r.body, labels, r.provider);
       if (!mascot) saveTurn({ q, body: r.body, labels, provider: r.provider });
     } catch (err) {

@@ -65,6 +65,19 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
     ok(await p.evaluate(() => !document.querySelector('#know').classList.contains('hidden') && document.querySelector('#know-body').textContent.length > 20), `${name} 点击知识点来源应弹出知识点`);
     ok(await p.evaluate(() => !document.querySelector('#know-body').innerHTML.includes('<script')), `${name} 知识点内容应转义`);
   } else ok(false, `${name} 「为什么会有四季」应出现通用知识点来源`);
+  // Q95："不知道"时推荐的地点是可点击按钮（点击后走与来源标签相同的跳转）；库里找不到该名称时不出现按钮
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.evaluate(() => { document.querySelector('#know')?.classList.add('hidden'); document.querySelector('#chat').classList.remove('hidden'); });
+  await p.fill('.chat-form input', '月球上有外星人吗？'); await p.click('.chat-form button');
+  await p.waitForFunction(() => document.querySelectorAll('.chat-log .msg.bot').length >= 3 && !document.querySelector('.chat-log .dots'), null, { timeout: 20000 });
+  const tip = await p.evaluate(() => { const m = [...document.querySelectorAll('.chat-log .msg.bot')].at(-1); const c = m.querySelector('.src-chip[data-ent]'); return { has: !!c, tag: c?.tagName, ent: c?.dataset.ent, txt: c?.textContent, body: m.textContent.slice(0, 40) }; });
+  ok(tip.has && tip.tag === 'BUTTON' && tip.txt === '月球', `${name} 兜底话术里的推荐地点应是按钮：${JSON.stringify(tip)}`);
+  if (tip.has) {
+    await p.evaluate(() => [...document.querySelectorAll('.chat-log .msg.bot')].at(-1).querySelector('.src-chip[data-ent]').click());
+    await p.waitForFunction(() => !document.querySelector('#btn-home').classList.contains('hidden') || !document.querySelector('#card').classList.contains('hidden'), null, { timeout: 30000 }).catch(() => {});
+    ok(await p.evaluate(() => !document.querySelector('#btn-home').classList.contains('hidden') || !document.querySelector('#card').classList.contains('hidden')), `${name} 点击推荐地点后应进入该星球或打开卡片`);
+    await p.evaluate(() => document.querySelector('#btn-home')?.click()); await p.waitForTimeout(800);
+    await p.evaluate(() => { document.querySelector('#chat').classList.remove('hidden'); });
+  }
   await p.evaluate(() => localStorage.setItem('xingtu-chat-v1', JSON.stringify([{ q: '旧问题', body: '旧回答', labels: ['某地 · 旧主题'], provider: 'offline' }])));
   await p.reload(); await enter(p);
   await p.evaluate(() => document.querySelector('#guide-chat').click()); await p.waitForTimeout(400);
