@@ -58,7 +58,12 @@ async function* streamCompat(cfg, system, messages, signal) {
 const CLAUDE_MODEL = () => env.CLAUDE_MODEL || 'claude-haiku-5-5';
 let anthropic = null;
 async function* streamClaude(system, messages, signal) {
-  anthropic ||= new (await import('@anthropic-ai/sdk')).default(); // 惰性加载：未使用 Claude 时无需安装 SDK； 从 ANTHROPIC_API_KEY 读取凭据
+  if (!anthropic) {
+    let mod;
+    try { mod = await import('@anthropic-ai/sdk'); } catch { throw new Error('未安装 @anthropic-ai/sdk（可选依赖），Claude 供应商不可用，自动切换下一家'); }
+    anthropic = new mod.default();
+  }
+  // 惰性加载：未使用 Claude 时无需安装 SDK；从 ANTHROPIC_API_KEY 读取凭据
   const model = CLAUDE_MODEL();
   const params = {
     model,

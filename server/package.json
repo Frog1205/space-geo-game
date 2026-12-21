@@ -9,7 +9,7 @@
   "engines": {
     "node": ">=20"
   },
-  "dependencies": {
+  "optionalDependencies": {
     "@anthropic-ai/sdk": "^1.16.0"
   }
 }

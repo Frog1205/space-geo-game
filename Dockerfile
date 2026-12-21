@@ -2,8 +2,8 @@
 FROM node:20-slim
 WORKDIR /app
 COPY . .
-# Claude 供应商需要 SDK；其余供应商不需要，安装失败也不影响启动
-RUN cd server && npm ci --omit=dev || true
+# Claude SDK 在 server/package.json 里是 optionalDependencies：可选包装不上时 npm 自己跳过，其余错误（锁文件损坏、网络失败）会让构建失败；没有 SDK 时只是 Claude 供应商不可用
+RUN cd server && npm ci --omit=dev
 ENV PORT=8787 NODE_ENV=production
 # 部署在反向代理（Nginx / 云平台入口）后请设置 TRUST_PROXY=1；API Key 一律通过运行时环境变量传入，不要写进镜像
 EXPOSE 8787
