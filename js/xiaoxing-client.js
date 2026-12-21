@@ -4,6 +4,10 @@ import { checkInput, mockAnswer, splitSources, searchQuery, cleanHistory } from 
 
 const API = (typeof window !== 'undefined' && window.XIAOXING_API) || 'api/xiaoxing';
 let offlineKb = null;
+// Q91：本次页面会话内记住"服务端不存在"（404 / 405 / 501，纯静态托管），之后直接离线作答，不再发 POST。
+// 网络错误 / 429 / 其他 5xx 不记，仍按原逻辑重试
+let serverGone = false;
+const GONE = [404, 405, 501];
 let kbData = null;
 
 // 知识库 JSON 只下载一次（约 200KB），离线作答和来源显示共用；失败时允许重试
@@ -39,12 +43,14 @@ async function offline(question, profile, history = []) {
 export async function askXiaoxing({ question, history = [], profile = {}, provider, onToken, signal, offlineOnly = false } = {}) {
   let text = '', usedProvider = 'offline', reason = null, scope = null;
   try {
+    if (serverGone) throw new Error('server-gone');
     if (offlineOnly) throw new Error('offline-only');   // 今日额度用完：不请求服务端，直接用本地资料库作答
     const res = await fetch(`${API}/chat`, {
       method: 'POST', signal,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, history, profile, provider }),
     });
+    if (GONE.includes(res.status)) serverGone = true;
     if (!res.ok || !res.body || !(res.headers.get('content-type') || '').includes('event-stream')) throw new Error('no-server');
     usedProvider = 'server'; // 已连上服务端；收到 done 事件后改为实际供应商，避免中途断流被误标为离线
     const reader = res.body.getReader(), decoder = new TextDecoder();
@@ -72,5 +78,10 @@ export async function askXiaoxing({ question, history = [], profile = {}, provid
 }
 
 export async function xiaoxingProviders() {
-  try { return await (await fetch(`${API}/providers`)).json(); } catch { return { providers: [], chain: [], offline: true }; }
+  if (serverGone) return { providers: [], chain: [], offline: true };
+  try {
+    const res = await fetch(`${API}/providers`);
+    if (GONE.includes(res.status)) { serverGone = true; return { providers: [], chain: [], offline: true }; }
+    return await res.json();
+  } catch { return { providers: [], chain: [], offline: true }; }
 }

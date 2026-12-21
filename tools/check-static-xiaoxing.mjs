@@ -12,6 +12,8 @@ for (const [dev, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], [
     const p = await ctx.newPage(); const errs = [], apiStatus = [];
     p.on('pageerror', e => errs.push(String(e)));
     p.on('console', m => m.type() === 'error' && !/status of (404|405|501)|Failed to load resource/.test(m.text()) && errs.push(m.text()));
+    let posts = 0;
+    p.on('request', r => { if (r.method() === 'POST' && r.url().includes('/api/')) posts++; });
     p.on('response', r => { if (r.url().includes('/api/')) apiStatus.push(r.status()); });
     await p.goto(url); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 }); await p.click('#btn-start');
     await p.waitForFunction(() => document.querySelector('#title').classList.contains('hidden'), null, { timeout: 60000 }); await p.waitForTimeout(500);
@@ -31,6 +33,7 @@ for (const [dev, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], [
     ok(st.errs.length === 0, `${tag} window.__game.errors 应为空（${JSON.stringify(st.errs)}）`);
     ok(errs.length === 0, `${tag} 控制台无未处理错误（${errs[0]}）`);
     ok(apiStatus.every(s => [404, 405, 501].includes(s)) && apiStatus.length > 0, `${tag} /api/ 请求应得到 404/405/501（${JSON.stringify(apiStatus)}）`);
+    ok(posts <= 1, `${tag} 静态托管下 POST /api/ 应 ≤ 1 次（Q91，实际 ${posts}）`);
     await ctx.close();
   }
 }
