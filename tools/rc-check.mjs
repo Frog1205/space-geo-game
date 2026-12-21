@@ -9,6 +9,7 @@ const steps = [
   ['静态包生成（dist/）', process.execPath, ['tools/build-static.mjs']],
   ['静态包与源码一致', process.execPath, ['tools/verify-dist.mjs']],
   ['静态包冒烟（PC + iPhone 13）', process.execPath, ['tests/smoke.mjs', '--base=dist']],
+  ['静态包子路径冒烟（/space-geo-game/，SW 离线）', process.execPath, ['tests/smoke.mjs', '--base=dist', '--prefix=/space-geo-game/']],
 ];
 const rows = [];
 for (const [name, cmd, args] of steps) {

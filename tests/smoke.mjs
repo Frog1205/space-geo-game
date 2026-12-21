@@ -7,6 +7,9 @@ import { chromium, devices } from './lib/pw.mjs';
 // --base=<目录>：改为托管该目录（如 --base=dist 验证静态发布包），默认仓库根目录
 const baseArg = process.argv.find((a) => a.startsWith('--base='));
 const ROOT = baseArg ? resolve(baseArg.slice(7)) : resolve(fileURLToPath(new URL('..', import.meta.url)));
+// --prefix=/space-geo-game/：把 ROOT 挂在该前缀下（模拟 GitHub Pages 项目页），前缀外一律 404
+const prefixArg = process.argv.find((a) => a.startsWith('--prefix='));
+const PREFIX = prefixArg ? '/' + prefixArg.slice(9).replace(/^\/+|\/+$/g, '') + '/' : '/';
 const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -36,6 +39,12 @@ function startStaticServer() {
       response.end();
       return;
     }
+    if (!pathname.startsWith(PREFIX)) {
+      response.writeHead(404);
+      response.end('Not found');
+      return;
+    }
+    pathname = '/' + pathname.slice(PREFIX.length);
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
     const file = normalize(resolve(ROOT, relative));
     if (file !== ROOT && !file.startsWith(ROOT + sep)) {
@@ -95,6 +104,8 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
   const pageErrors = [];
   const failedResponses = [];
   const kbRequests = [];
+  const allPaths = [];
+  page.on('request', (r) => { const u = new URL(r.url()); if (u.origin === new URL(baseUrl).origin) allPaths.push(u.pathname); });
   page.on('request', (r) => { if (r.url().includes('data/knowledge.json')) kbRequests.push(r.url()); });
   page.on('console', (message) => {
     // 小星 POST 在静态服务器上得到 405 / 501 时浏览器会打一条通用的资源加载错误，属预期
@@ -107,7 +118,7 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
   });
 
   try {
-    await page.goto(`${baseUrl}/`, { waitUntil: 'load' });
+    await page.goto(`${baseUrl}${PREFIX}`, { waitUntil: 'load' });
     await page.locator('#btn-start').waitFor({ state: 'visible' });
     await page.locator('#btn-start').click();
 
@@ -142,6 +153,23 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
     await page.waitForFunction(() => document.querySelector('#chat')?.classList.contains('hidden'), null, { timeout: 3000 });
     if (kbRequests.length !== 1) throw new Error(`data/knowledge.json 应只请求 1 次，实际 ${kbRequests.length} 次`);
 
+    if (PREFIX !== '/') {
+      const stray = allPaths.filter((p) => !p.startsWith(PREFIX) && p !== '/favicon.ico');
+      if (stray.length) throw new Error(`有请求没带前缀 ${PREFIX}：${[...new Set(stray)].join(', ')}`);
+      const scope = await page.evaluate(async () => {
+        const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 10000))]);
+        return reg ? reg.scope : null;
+      });
+      if (!scope || !scope.endsWith(PREFIX)) throw new Error(`Service Worker scope 不以 ${PREFIX} 结尾：${scope}`);
+      // 第二次加载：断网 reload 仍能进入标题页
+      await page.evaluate(async () => { if (!navigator.serviceWorker.controller) await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 5000); }); });
+      await page.reload({ waitUntil: 'load' }).catch(() => {});
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'load' });
+      await page.locator('#btn-start').waitFor({ state: 'visible', timeout: 10000 });
+      await context.setOffline(false);
+    }
+
     if (consoleErrors.length || pageErrors.length || failedResponses.length) {
       throw new Error([
         ...consoleErrors.map((message) => `console.error: ${message}`),
@@ -149,7 +177,7 @@ async function assertPage(viewportName, contextOptions, baseUrl) {
         ...failedResponses.map((message) => `response: ${message}`),
       ].join('\n'));
     }
-    console.log(`smoke ${viewportName}: 通过（进入地球、打开卡片、小星回答带来源并可 Esc 关闭、知识库只请求 1 次、无控制台错误）`);
+    console.log(`smoke ${viewportName}: 通过${PREFIX !== '/' ? `（子路径 ${PREFIX}，SW 离线重载）` : ''}（进入地球、打开卡片、小星回答带来源并可 Esc 关闭、知识库只请求 1 次、无控制台错误）`);
   } finally {
     await context.close();
     await browser.close();
