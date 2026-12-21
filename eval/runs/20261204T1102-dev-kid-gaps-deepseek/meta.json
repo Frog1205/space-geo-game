@@ -1,0 +1,13 @@
+{
+ "set": "dev-kid-gaps",
+ "provider": "deepseek",
+ "k": 3,
+ "items": 26,
+ "url": "http://localhost:8788/api/xiaoxing/chat",
+ "startedAt": "2026-12-04T11:02:45.783Z",
+ "commit": "434a1d0",
+ "promptHash": "6e0b8b9bdeec",
+ "kbVersion": "2026-12-04",
+ "finishedAt": "2026-12-04T11:03:04.839Z",
+ "failed": 0
+}

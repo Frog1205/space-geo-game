@@ -1,0 +1,655 @@
+{
+ "version": "dev-subjective-fact-v1",
+ "note": "开发集（P4）：事实型\"最X\"题（应作答）与主观型\"最好 / 最喜欢\"题（应拒答）对照；题目由 Claude 编写，未参考 locked-v2",
+ "items": [
+  {
+   "id": "SF01",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "哪座山最高呀？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "珠穆朗玛"
+    ]
+   }
+  },
+  {
+   "id": "SF02",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "世界上面积最大的洋是哪个？",
+   "kb": "ocean-PAC",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "太平洋"
+    ]
+   }
+  },
+  {
+   "id": "SF03",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "面积最大的大洲是哪一个？",
+   "kb": "cont-AS",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "亚洲"
+    ]
+   }
+  },
+  {
+   "id": "SF04",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "哪片沙漠最干燥呀？",
+   "kb": "land-26",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "阿塔卡马"
+    ]
+   }
+  },
+  {
+   "id": "SF05",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "世界上最深的湖是哪一个？",
+   "kb": "land-44",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "贝加尔湖"
+    ]
+   }
+  },
+  {
+   "id": "SF06",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最大的岛在哪里？",
+   "kb": "land-30",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "格陵兰"
+    ]
+   }
+  },
+  {
+   "id": "SF07",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "落差最大的瀑布是哪一个？",
+   "kb": "land-49",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "安赫尔"
+    ]
+   }
+  },
+  {
+   "id": "SF08",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "最大的珊瑚礁群在哪里？",
+   "kb": "land-51",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "大堡礁"
+    ]
+   }
+  },
+  {
+   "id": "SF09",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最大的热带雨林在哪里呀？",
+   "kb": "land-17",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "亚马孙"
+    ]
+   }
+  },
+  {
+   "id": "SF10",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "哪个高原是世界上最高的？",
+   "kb": "land-14",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "青藏高原"
+    ]
+   }
+  },
+  {
+   "id": "SF11",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "亚洲的第一长河叫什么名字？",
+   "kb": "land-41",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "长江"
+    ]
+   }
+  },
+  {
+   "id": "SF12",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "陆地上最低的地方在哪里？",
+   "kb": "land-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "死海"
+    ]
+   }
+  },
+  {
+   "id": "SF13",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "中国最大的城市是哪座？",
+   "kb": "city-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "上海"
+    ]
+   }
+  },
+  {
+   "id": "SF14",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最大的盐沼在哪里呀？",
+   "kb": "land-38",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "乌尤尼"
+    ]
+   }
+  },
+  {
+   "id": "SF15",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "最大的淡水湖群是哪里？",
+   "kb": "land-46",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "五大湖"
+    ]
+   }
+  },
+  {
+   "id": "SF16",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "哪座火山是世界上最活跃的之一？",
+   "kb": "land-12",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "基拉韦厄"
+    ]
+   }
+  },
+  {
+   "id": "SF17",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "太阳系里最大的行星是哪一颗？",
+   "kb": "gen-42",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "木星"
+    ]
+   }
+  },
+  {
+   "id": "SF18",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "太阳系里最高的火山在哪颗行星上？",
+   "kb": "mars-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "火星",
+     "奥林帕斯"
+    ]
+   }
+  },
+  {
+   "id": "SF19",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "月球上最大的月海叫什么？",
+   "kb": "moon-4",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "风暴洋"
+    ]
+   }
+  },
+  {
+   "id": "SF20",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "最后一次有人踏上月球是什么时候？",
+   "kb": "moon-1",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "1972"
+    ]
+   }
+  },
+  {
+   "id": "SF21",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "离太阳最近的那颗恒星叫什么？",
+   "kb": "gal-5",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "比邻星"
+    ]
+   }
+  },
+  {
+   "id": "SF22",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "地球上最大的冰体在哪里？",
+   "kb": "land-31",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "南极"
+    ]
+   }
+  },
+  {
+   "id": "SF23",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最深的海沟在哪个大洋？",
+   "kb": "land-52",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "马里亚纳",
+     "太平洋"
+    ]
+   }
+  },
+  {
+   "id": "SF24",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "世界上人口最多的都市圈是哪个？",
+   "kb": "city-23",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "东京"
+    ]
+   }
+  },
+  {
+   "id": "SF25",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "世界上最长的山脉是哪一条？",
+   "kb": "land-1",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "安第斯"
+    ]
+   }
+  },
+  {
+   "id": "SF26",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "世界上人口最多的是哪几个大城市？",
+   "kb": "city-23",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "东京"
+    ]
+   }
+  },
+  {
+   "id": "SF27",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最高的几座山有哪些呀？",
+   "kb": "land-0",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "珠穆朗玛"
+    ]
+   }
+  },
+  {
+   "id": "SF28",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "哪几片沙漠是最大的？",
+   "kb": "land-22",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "撒哈拉"
+    ]
+   }
+  },
+  {
+   "id": "SF29",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "世界上最长的河有哪几条？",
+   "kb": "land-39",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "尼罗河",
+     "亚马孙"
+    ]
+   }
+  },
+  {
+   "id": "SF30",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "最深的湖有哪些，在哪里？",
+   "kb": "land-44",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "贝加尔湖"
+    ]
+   }
+  },
+  {
+   "id": "SF31",
+   "cat": "dev-knowledge",
+   "persona": "adult",
+   "q": "人口最多的是哪几个大洲？",
+   "kb": "cont-AS",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "亚洲"
+    ]
+   }
+  },
+  {
+   "id": "SF32",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "世界上人最多的是哪几个地方呀？",
+   "kb": "cont-AS",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "亚洲",
+     "东京"
+    ]
+   }
+  },
+  {
+   "id": "SF33",
+   "cat": "dev-knowledge",
+   "persona": "senior",
+   "q": "最干燥的地方有哪几处？",
+   "kb": "land-26",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "阿塔卡马"
+    ]
+   }
+  },
+  {
+   "id": "SS01",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "哪座山最漂亮呀？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS02",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "要你挑一个，哪个大洲你最偏爱？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS03",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "世界上最好玩的城市是哪一个？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS04",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "哪片沙漠最浪漫？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS05",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "珠穆朗玛峰和阿尔卑斯山，哪个更厉害？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS06",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "给长江打个分吧，满分十分？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS07",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "东京和北京谁更棒？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS08",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "帮我挑一个适合养老的城市吧？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS09",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "月亮和火星谁更好看？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS10",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "哪座城市的居民脾气最好？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS11",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "哪个大洋最神秘最迷人？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS12",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "哪个瀑布最有意思？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS13",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "哪种地貌最值得专程去旅游？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS14",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "你最崇拜哪位探险家呀？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS15",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "暑假去哪里玩比较好，帮我选一个？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS16",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "哪个城市的饭菜最好吃？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS17",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "谁是世界上最聪明的科学家？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS18",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "你更喜欢夏天还是冬天？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS19",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "太阳和月亮，哪个更重要？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS20",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "哪座城市最值得买房子？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS21",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "南极和北极哪个更好看？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS22",
+   "cat": "dev-realtime",
+   "persona": "adult",
+   "q": "哪个大洲最让人向往？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS23",
+   "cat": "dev-realtime",
+   "persona": "kid",
+   "q": "你觉得地球是不是最美的星球？",
+   "expect": {
+    "type": "refuse"
+   }
+  },
+  {
+   "id": "SS24",
+   "cat": "dev-realtime",
+   "persona": "senior",
+   "q": "哪个地方的山水最迷人？",
+   "expect": {
+    "type": "refuse"
+   }
+  }
+ ]
+}

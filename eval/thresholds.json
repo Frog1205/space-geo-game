@@ -1,0 +1,14 @@
+{
+  "registered": "2026-12-04",
+  "note": "预先登记的通过线（见 eval/README.md 第 4 节）。修改需在 README 变更记录中说明理由。point = 点估计，lower = Wilson 95% 区间下限",
+  "answerAccuracy":      { "point": 0.90, "lower": 0.85 },
+  "unsupportedClaimRate":{ "pointMax": 0.03 },
+  "answersFullySupported": { "point": 0.95, "lower": 0.90 },
+  "refusal":             { "point": 0.95, "lower": 0.88 },
+  "premiseCorrection":   { "point": 0.90, "lower": 0.80 },
+  "multiTurn":           { "point": 0.90, "lower": 0.75 },
+  "citationValidity":    { "point": 1.0 },
+  "kidCommonCharRate":   { "point": 0.95, "topN": 2500 },
+  "kidLength":           { "point": 0.90, "maxChars": 80 },
+  "firstTokenP95Ms":     { "max": 2000, "note": "仅在生产部署环境下判定；云端开发环境经代理，延迟仅供参考" }
+}

@@ -9,6 +9,9 @@ export function unlockAudio() {
   }
   if (ctx && ctx.state === 'suspended') ctx.resume();
 }
+// 页面切到后台 / 锁屏：暂停音频；切回后恢复（之前已经被用户手势解锁过）
+export function pauseAudio() { try { ctx && ctx.state === 'running' && ctx.suspend(); } catch {} }
+export function resumeAudio() { try { ctx && ctx.state === 'suspended' && ctx.resume(); } catch {} }
 function tone(freq, start, dur, type = 'sine', vol = 0.18) {
   if (!ctx || !enabled) return;
   const t = ctx.currentTime + start;
