@@ -1,6 +1,6 @@
 // 长时间游玩稳定性（Q11）：iPhone 13 下循环 N 轮（默认 12，Q90 前为 20；泄漏在第 2 轮后就会线性增长，12 轮足以发现）「枢纽→地球(开3张卡片、问小星1次)→枢纽→月球→火星→银河→枢纽」，
 // 比较第 2 轮与最后一轮的 geometries / textures / programs / DOM 节点 / JS 堆。先起静态服务器（8000）。
-// 用法：node tools/check-memory.mjs [url] [轮数=20]    不纳入 npm test；Q90 提速：固定等待改为按条件等待，20 轮从 291 秒降到见看板（断言不变）
+// 用法：node tools/check-memory.mjs [url] [轮数=12]    不纳入 npm test；Q90 提速：固定等待改为按条件等待，默认轮数 20→12（断言不变，见看板 Q90）
 import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
