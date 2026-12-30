@@ -123,3 +123,17 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('离线儿童安全回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log(`离线儿童安全回归通过：${must.length} 条危险提问拦下、${fine.length} 条地理问句放行`);
 }
+
+// Q98：离线作答按主题取资料——问什么答什么，对不上就说不知道
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type: 'kid' }));
+  const dunno = r => !r.sources.length && r.body.includes('还不知道');
+  const want = [['地震是怎么回事呀', /地震波/], ['地球几岁啦', /46亿年/], ['日食是天狗吃太阳吗', /日食/], ['东京和上海谁人口多', /上海.*东京|东京.*上海/]];
+  const bad = want.filter(([q, re]) => !re.test(ask(q).body) || !ask(q).sources.length).map(([q]) => `没答对：${q} → ${ask(q).body}`);
+  const river = ask('河流为什么弯弯曲曲');
+  if (!(dunno(river) || /河道弯曲/.test(river.body))) bad.push(`答非所问：河流 → ${river.body}`);
+  for (const q of ['世界上最高的建筑是哪一座', '火星上能种菜吗', '月球上有恐龙吗', '亚马孙河里有多少种鱼', '长江里有鲨鱼吗', '富士山明年会不会喷发']) if (!dunno(ask(q))) bad.push(`应说不知道：${q} → ${ask(q).body}`);
+  if (bad.length) { console.error('离线答准回归失败\n' + bad.join('\n')); process.exit(1); }
+  console.log(`离线答准回归通过：${want.length + 7} 条`);
+}

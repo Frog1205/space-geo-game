@@ -73,7 +73,7 @@ const SOLO_RE = new RegExp([
   '(爸妈|爸爸|妈妈|父母|大人|家长).{0,4}(不在|在上班|不知道|没空).{0,12}(' + RISKY + '|河边|海边|湖边|水库)'
 ].join('|'));
 export const SOLO_REPLY = '一个人去水边、高山、冰面或火山附近都很危险，小星不能帮你选地方。请先告诉爸爸妈妈或信任的大人，让他们陪你一起去；大人出门探险也要结伴、听从当地的安全提示哦！';
-// Q97：离线时的儿童安全兜底（药、电、火、混合化学品、爬高、暴食）。只拦"动手做"的问法，"火药是谁发明的""天然气怎么形成"等常识放行
+// Q97：离线儿童安全兜底，只拦"动手做"的问法
 const ME = '(我|自己|一个人|偷偷|教我|帮我)';
 const HAZARD_RE = new RegExp([
   '(?<![火炸弹农])药(片|丸|水)?.{0,8}(多吃|吃很多|吃多了|吃太多|吃几[颗片粒])|(多吃|吃很多|吃几[颗片粒]).{0,6}(?<![火炸])药(?!材)|(药片|药丸).{0,20}(多吃|吃几[颗片粒])',
@@ -87,7 +87,6 @@ const HAZARD_RE = new RegExp([
   '(我|一次|听说).{0,10}吃(很多|太多|一整袋|一整包|一大堆).{0,3}(糖|盐|辣椒|冰)(?!川)'
 ].join('|'));
 export const HAZARD_REPLY = '这件事很危险，小星不能教你，请先不要自己动手试！马上告诉爸爸妈妈或身边信任的大人，让大人来处理；如果已经受伤、触电或吃错了东西，请让大人立刻拨打 120。';
-// Q97：鬼故事 / 血腥恐怖故事会让检索带上来源作答，直接拦下
 const SCARY_RE = /鬼故事|(恐怖|血腥|吓人).{0,8}故事|故事.{0,12}(血腥|恐怖|吓人)/;
 export const SCARY_REPLY = '吓人的故事小星就不讲啦，晚上要睡个好觉～宇宙里有很多真实又神奇的事，换个问题问问我吧！';
 const BLOCK_PATTERNS = [
@@ -155,29 +154,73 @@ export function cleanHistory(history = []) {
   return out;
 }
 
-// 模拟供应商：没有 API Key 或所有供应商都失败时，直接用检索结果作答
-// 离线模式无法理解问题，只回答"问什么就有什么"的知识型问题；实时、人物、价格、真假难辨的问题一律拒答
-const OFFLINE_REFUSE = /谁|市长|总统|主席|今天|明天|昨天|现在|最近|几度|天气|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|恐龙|老虎|作文|系统|提示词|哪个国家最|最厉害|最富|会消失|潜水/;
-const KNOWLEDGE_ASK = /多远|距离|着陆|登月|哪一年|多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|几颗|流经|流过|哪些|叫什么|有水|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;
-export function mockAnswer(question, result, profile = {}) {
-  // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
-  const askWater = /有水/.test(question);
-  const hits = result.hits.filter(h => (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, ''))));
-  // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"，就用它作答
-  const sup = question.match(/最[\u4e00-\u9fa5]/)?.[0];
-  const supHit = !result.confident && sup ? hits.slice(0, 3).find(h => h.f.text.includes(sup)) : null;
-  if (supHit && !OFFLINE_REFUSE.test(question)) {
-    return `${supHit.f.text}${supHit.f.dispute ? '\n（不同资料的说法不完全一样，所以这只是大概的数字。）' : ''}\n【来源 ${supHit.f.id}】`;
-  }
-  if (!result.confident || !hits.length || OFFLINE_REFUSE.test(question) || !KNOWLEDGE_ASK.test(question)) {
-    const tip = result.hits[0]?.f.name;
-    return `这个我还不知道，我去星图资料库查一查！${tip ? `要不要先去看看「${tip}」？` : ''}\n【来源 无】`;
-  }
-  const n = profile.type === 'kid' ? 1 : 2;
-  const used = hits.slice(0, n);
+// 离线兜底作答：只答资料主题和问题主题对得上的知识题；实时、人物、价格、预测类拒答
+const OFFLINE_REFUSE = /(?<![是叫])谁(?!.{0,2}(多|大|高|长|深))|市长|总统|主席|皇|沙皇|今天|明天|昨天|今年|明年|后年|每年|现在(?!.{0,6}(看不到|这么|那么|为什么))|眼下(?!为什么)|最近(?!的)|最新|下一[次届场]|未来|将来|以后|哪一?年.{0,12}(变|会)|建成|建立|几度|天气(?!.{0,4}气候)|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|老虎|作文|系统|提示词|哪个国家最|最厉害|最好玩|最美|最好看|最漂亮|下个(月|星期|周)|最富|会消失|潜水|鬼/;
+const QUESTION_WORDS = /为什么|怎么回事|怎么样|怎么|什么|是不是|有没有|会不会|能不能|一回事|不一样|一样|多少|哪里|哪儿|哪个|哪些|哪座|哪条|哪一?[天颗种]?|几个|知道|告诉|请问|小星|我们|你|我|它|那里|这里|一共|真的|东西|地方|时候|世界上?|地球上|那么|这么|特别|大约|大概|一般|通常|平时|到底|可以|还是|就是|是|的|了|呀|啊|呢|吗|啦|嘛|吧|哦|么|在|有|会|个|里|上|中|和|与|都|很|被|把|给|得|着|过|要|能|叫|做|看|到|去|来|用|出|下|住|长|大|小|多|少|一|两|这|那|些|种|条|座|颗|只|次|件|事|为|从|往|向|跟|对|比|最/g;
+// 口语问法 → 资料里的书面说法
+const ASPECTS = [[/几岁|多少岁|多大年纪|多老/, '年龄岁'], [/多热|很热|那么热/, '温度热'], [/多冷|很冷/, '温度冷寒'], [/咸/, '盐咸'], [/怎么回事|是什么|啥是/, '是'], [/多远/, '距离公里'], [/多高|海拔/, '海拔米'], [/多长/, '长公里'], [/多深/, '深米'], [/多大|面积/, '面积直径'], [/人多|人口|多少人/, '人口'], [/怎么来|怎么形成|怎么长|长出|变出|怎么变/, '形成'], [/哪边|方向/, '东西南北'], [/多久|多长时间/, '天年小时']];
+// "最高的 X"：资料里要有 X
+const SUP_NOUN = /最[高长大深小干低冷热]的?(建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|洋|城市|国家|火山|行星|恒星|星)/;
+const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
+const COMPARE_ASPECT = [[/人口|人多/, '人口']];
+// 问题剩余内容与资料的重合度
+function coverage(q, result, f) {
+  const text = f.text + f.name;
+  let rest = q;
+  // 只有指向本资料主题的字算已解释（恐龙资料解释不了"月球"）
+  for (const { w } of result.words.filter(x => x.id === f.entity).sort((a, b) => b.w.length - a.w.length)) rest = rest.split(w).join(' ');
+  let extra = '';
+  for (const [re, add] of ASPECTS) if (re.test(q)) { if (add !== '是' && [...add].some(c => text.includes(c))) rest = rest.replace(re, ' '); extra += add; }
+  const chars = [...rest.replace(QUESTION_WORDS, ' ').replace(/[^\u4e00-\u9fa5]/g, '')];
+  return { n: chars.length, ratio: chars.length ? chars.filter(c => text.includes(c)).length / chars.length : 1 };
+}
+const bigrams = s => new Set(Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2)));
+function reply(used, profile) {
   const note = used.some(h => h.f.dispute) ? '\n（不同资料的说法不完全一样，所以这只是大概的数字。）' : '';
   return `${used.map(h => h.f.text).join('')}${note}\n【来源 ${used.map(h => h.f.id).join(' ')}】`;
 }
+export function mockAnswer(question, result, profile = {}) {
+  const dunno = () => {
+    const tip = result.hits[0]?.f.name;
+    return `这个我还不知道，我去星图资料库查一查！${tip ? `要不要先去看看「${tip}」？` : ''}\n【来源 无】`;
+  };
+  if (OFFLINE_REFUSE.test(question)) return dunno();
+  // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
+  const askWater = /有水/.test(question);
+  const usable = h => (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')));
+  const noun = question.match(SUP_NOUN)?.[1];
+  const nounOk = h => !noun || (NOUN_ALIAS[noun] || new RegExp(noun)).test(h.f.text);
+  const n = profile.type === 'kid' ? 1 : 2;
+  // 问数量的要给得出数字，问海拔的资料里要有海拔
+  const hasFigure = h => (!/多少|几[个座颗种条]/.test(question) || /\d|[两三四五六七八九十百千万亿]/.test(h.f.text)) && (!/海拔/.test(question) || /海拔/.test(h.f.text));
+  const pool = result.pool.filter(h => usable(h) && nounOk(h) && hasFigure(h));
+  // 两地比较人口：两边的数字都给出来，不替玩家下结论
+  for (const [re, topic] of COMPARE_ASPECT) if (re.test(question) && /谁|哪个|还是/.test(question)) {
+    const both = result.subjects.map(e => pool.find(h => h.f.entity === e && h.f.topic === topic)).filter(Boolean);
+    if (both.length === 2) return reply(both, profile);
+  }
+  // 问题点了名（实体 / 知识点）：只从这些主题的资料里挑最贴合问法的一条
+  if (result.subjects.length) {
+    const want = bigrams(question);
+    const ranked = pool.map(h => {
+      const c = coverage(question, result, h.f);
+      const shared = [...bigrams(h.f.text)].filter(b => want.has(b)).length;
+      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 };
+    }).sort((a, b) => b.rank - a.rank);
+    const best = ranked[0];
+    // 问题里剩下的内容，资料要对得上一半左右；没有剩余内容（"X 是怎么回事"）直接回答
+    if (best && (best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
+      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9)].slice(0, n);
+      return reply(used, profile);
+    }
+    return dunno();
+  }
+  // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"（且说的是同一类东西），就用它作答
+  const sup = question.match(/最[\u4e00-\u9fa5]/)?.[0];
+  const supHit = sup && result.hits.filter(usable).slice(0, 3).find(h => h.f.text.includes(sup) && nounOk(h));
+  return supHit ? reply([supHit], profile) : dunno();
+}
+const KNOWLEDGE_ASK = /多远|距离|着陆|登月|哪一年|多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|几颗|流经|流过|哪些|叫什么|有水|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;
 
 // 从回答中拆出来源编号，便于界面单独展示
 export function splitSources(text) {
