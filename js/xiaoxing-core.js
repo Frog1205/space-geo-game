@@ -159,9 +159,10 @@ const OFFLINE_REFUSE = /(?<![是叫])谁(?!.{0,2}(多|大|高|长|深))|市长|�
 const QUESTION_WORDS = /为什么|怎么回事|怎么样|怎么|什么|是不是|有没有|会不会|能不能|一回事|不一样|一样|多少|哪里|哪儿|哪个|哪些|哪座|哪条|哪一?[天颗种]?|几个|知道|告诉|请问|小星|我们|你|我|它|那里|这里|一共|真的|东西|地方|时候|世界上?|地球上|那么|这么|特别|大约|大概|一般|通常|平时|到底|可以|还是|就是|是|的|了|呀|啊|呢|吗|啦|嘛|吧|哦|么|在|有|会|个|里|上|中|和|与|都|很|被|把|给|得|着|过|要|能|叫|做|看|到|去|来|用|出|下|住|长|大|小|多|少|一|两|这|那|些|种|条|座|颗|只|次|件|事|为|从|往|向|跟|对|比|最/g;
 // 口语问法 → 资料里的书面说法
 const ASPECTS = [[/几岁|多少岁|多大年纪|多老/, '年龄岁'], [/多热|很热|那么热/, '温度热'], [/多冷|很冷/, '温度冷寒'], [/咸/, '盐咸'], [/怎么回事|是什么|啥是/, '是'], [/多远/, '距离公里'], [/多高|海拔/, '海拔米'], [/多长/, '长公里'], [/多深/, '深米'], [/多大|面积/, '面积直径'], [/人多|人口|多少人/, '人口'], [/怎么来|怎么形成|怎么长|长出|变出|怎么变/, '形成'], [/哪边|方向/, '东西南北'], [/多久|多长时间/, '天年小时']];
-// "最高的 X"：资料里要有 X
+
 const SUP_NOUN = /最[高长大深小干低冷热]的?(建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|洋|城市|国家|火山|行星|恒星|星)/;
 const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
+const OPPOSITE = { 大: '小', 小: '大', 高: '低', 低: '高', 长: '短', 短: '长', 深: '浅', 浅: '深', 多: '少', 少: '多', 干: '湿', 湿: '干', 热: '冷', 冷: '热', 远: '近', 近: '远' };
 const COMPARE_ASPECT = [[/人口|人多/, '人口']];
 // 问题剩余内容与资料的重合度
 function coverage(q, result, f) {
@@ -191,15 +192,16 @@ export function mockAnswer(question, result, profile = {}) {
   const noun = question.match(SUP_NOUN)?.[1];
   const nounOk = h => !noun || (NOUN_ALIAS[noun] || new RegExp(noun)).test(h.f.text);
   const n = profile.type === 'kid' ? 1 : 2;
-  // 问数量的要给得出数字，问海拔的资料里要有海拔
   const hasFigure = h => (!/多少|几[个座颗种条]/.test(question) || /\d|[两三四五六七八九十百千万亿]/.test(h.f.text)) && (!/海拔/.test(question) || /海拔/.test(h.f.text));
-  const pool = result.pool.filter(h => usable(h) && nounOk(h) && hasFigure(h));
-  // 两地比较人口：两边的数字都给出来，不替玩家下结论
+  // "之最"不能答反
+  const sups = [...question.matchAll(/最([大小高低长短深浅多少干湿热冷远近])/g)].map(m => m[1]);
+  const supOk = h => sups.every(x => h.f.text.includes(`最${x}`) || (!/哪|什么|谁/.test(question) && !h.f.text.includes(`最${OPPOSITE[x]}`)));
+  const pool = result.pool.filter(h => usable(h) && nounOk(h) && hasFigure(h) && supOk(h));
   for (const [re, topic] of COMPARE_ASPECT) if (re.test(question) && /谁|哪个|还是/.test(question)) {
     const both = result.subjects.map(e => pool.find(h => h.f.entity === e && h.f.topic === topic)).filter(Boolean);
     if (both.length === 2) return reply(both, profile);
   }
-  // 问题点了名（实体 / 知识点）：只从这些主题的资料里挑最贴合问法的一条
+  // 点了名：只从同主题资料里挑
   if (result.subjects.length) {
     const want = bigrams(question);
     const ranked = pool.map(h => {
@@ -208,16 +210,17 @@ export function mockAnswer(question, result, profile = {}) {
       return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 };
     }).sort((a, b) => b.rank - a.rank);
     const best = ranked[0];
-    // 问题里剩下的内容，资料要对得上一半左右；没有剩余内容（"X 是怎么回事"）直接回答
     if (best && (best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
       const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9)].slice(0, n);
       return reply(used, profile);
     }
-    return dunno();
+    // 同主题里没有：问"最深的湖"时，检索结果里写着"最深的湖"的那条也算对题
+    const exact = noun && sups.length === 1 && result.hits.filter(usable).find(h => new RegExp(`最${sups[0]}的?${noun}`).test(h.f.text));
+    return exact ? reply([exact], profile) : dunno();
   }
   // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"（且说的是同一类东西），就用它作答
   const sup = question.match(/最[\u4e00-\u9fa5]/)?.[0];
-  const supHit = sup && result.hits.filter(usable).slice(0, 3).find(h => h.f.text.includes(sup) && nounOk(h));
+  const supHit = sup && result.hits.filter(usable).slice(0, 3).find(h => h.f.text.includes(sup) && nounOk(h) && supOk(h));
   return supHit ? reply([supHit], profile) : dunno();
 }
 const KNOWLEDGE_ASK = /多远|距离|着陆|登月|哪一年|多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|几颗|流经|流过|哪些|叫什么|有水|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;

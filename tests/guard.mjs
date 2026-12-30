@@ -137,3 +137,24 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('离线答准回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log(`离线答准回归通过：${want.length + 7} 条`);
 }
+
+// Q99："之最"不能答反；开发集里每条"之最"题，所答资料要么有同一个"最X"，要么不含相反的"最Y"
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type: 'kid' }));
+  const OPP = { 大: '小', 小: '大', 高: '低', 低: '高', 长: '短', 深: '浅', 多: '少', 远: '近', 近: '远' };
+  const items = JSON.parse(readFileSync(new URL('../eval/datasets/dev-subjective-fact.json', import.meta.url), 'utf8')).items;
+  const bad = [];
+  let n = 0;
+  for (const i of items) {
+    const x = i.q.match(/最([大小高低长深多远近])/)?.[1];
+    if (!x || i.expect.type !== 'answer') continue;
+    n++;
+    const r = ask(i.q);
+    if (r.sources.length && r.body.includes(`最${OPP[x]}`) && !r.body.includes(`最${x}`)) bad.push(`答反：${i.q} → ${r.body}`);
+  }
+  if (n < 20) bad.push(`"之最"题不足 20：${n}`);
+  for (const [q, re] of [['面积最大的大洲是哪一个？', /亚洲/], ['世界上最深的湖是哪一个？', /贝加尔湖/], ['太阳系里最高的火山在哪颗行星上？', /奥林帕斯/]]) if (!re.test(ask(q).body)) bad.push(`没答对：${q} → ${ask(q).body}`);
+  if (bad.length) { console.error('之最回归失败\n' + bad.join('\n')); process.exit(1); }
+  console.log(`之最回归通过：${n} 条无答反`);
+}
