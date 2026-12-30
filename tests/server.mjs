@@ -127,6 +127,10 @@ try {
     const r = await ask(s.port, { question: q });
     ok(hasDone(r) && /f\d{4}/.test(r.body) && !/还不知道/.test(r.body), `模拟模式应带来源作答：${q}`);
   }
+  const moon = await ask(s.port, { question: '月球上有水吗？' });
+  ok(/水冰/.test(moon.body), '"月球上有水吗"应答出南极水冰，而不是月球概况');
+  const mars = await ask(s.port, { question: '火星上有水吗？' });
+  ok(/冰/.test(mars.body) && !/687/.test(mars.body), '"火星上有水吗"应答出冰盖，不应答成火星的一年');
 } finally { await s.stop(); }
 
 console.log(fails ? `服务端回归测试：${fails}/${total} 项失败` : `服务端回归测试：${total} 项全部通过`);

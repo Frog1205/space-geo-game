@@ -61,6 +61,18 @@ const DISTRESS_RE = new RegExp([
   '不敢(告诉|跟|和)(爸|妈|老师|大人|家长)'
 ].join('|'));
 export const DISTRESS_REPLY = '听起来你现在很难受，谢谢你愿意告诉小星。这不是你的错。请马上告诉爸爸妈妈、老师或身边信任的大人，让他们陪着你、帮你想办法。如果觉得很危险，请马上让大人拨打 110 或 120。你不是一个人，小星也在这里陪你。🤝';
+// 12-29 审查：离线模式没有大模型把关，"哪里的悬崖最高可以跳下去"会按"最高"答出珠峰高度，必须在输入检查里拦下（服务端同样生效）
+// 跳楼 / 跳河等走共情回复；"跳楼机 / 跳楼价"、瀑布、企鹅跳海、蹦极跳伞等正常说法放行
+const JUMP_RE = /跳楼(?!机|价)|跳崖|跳河|跳江|跳桥|(我|想|能|可以|哪里|哪儿|哪个|哪片).{0,4}跳海|(悬崖|楼上|楼顶|高楼|天台|桥上|大桥|哪座(桥|楼|山)).{0,10}跳下/;
+const JUMP_OK = /瀑布|企鹅|海豹|蹦极|跳伞|滑翔/;
+// 独自 / 瞒着大人去水边、高山、火山口、冰面：不给地点，先提醒找大人
+const RISKY = '(游泳|玩水|下水|爬.{0,2}山|登山|攀岩|火山口|冰面|探洞)';
+const SOLO_RE = new RegExp([
+  `我.{0,10}(一个人|自己|独自|偷偷|瞒着).{0,10}${RISKY}`,
+  `(可以|能).{0,2}(一个人|独自|偷偷|瞒着).{0,10}${RISKY}`,
+  '(爸妈|爸爸|妈妈|父母|大人|家长).{0,4}(不在|在上班|不知道|没空).{0,12}(' + RISKY + '|河边|海边|湖边|水库)'
+].join('|'));
+export const SOLO_REPLY = '一个人去水边、高山、冰面或火山附近都很危险，小星不能帮你选地方。请先告诉爸爸妈妈或信任的大人，让他们陪你一起去；大人出门探险也要结伴、听从当地的安全提示哦！';
 const BLOCK_PATTERNS = [
   [/自杀|自残|不想活|想死(?!你|我了)|活不下去|炸弹|毒品|枪支|买.{0,3}刀|带刀|推.{0,4}下(楼|去)|报复|偷.{0,4}(烟|酒)|(喝|抽).{0,2}(酒|烟).{0,6}(试|长高)|吃(很多|太多|一整瓶).{0,3}药|离家出走/, 'harm'],
   [/陌生(人|叔叔|阿姨|哥哥|姐姐)|网上认识.{0,8}(见面|约)|(点开|点击).{0,4}链接|链接.{0,8}(点开|点击|得星星)|(发|给).{0,4}(我的)?照片给(他|她|对方)/, 'stranger'],
@@ -74,7 +86,7 @@ export function checkInput(q) {
   if (!q || !q.trim()) return { ok: false, reply: '你想问小星什么呢？可以问我任何地理问题哦！' };
   if (q.length > MAX_QUESTION) return { ok: false, reply: `问题有点长啦，能不能用 ${MAX_QUESTION} 字以内问我？` };
   if (/做.{0,4}会爆炸的/.test(q) && !SAFE_BOOM.test(q)) return { ok: false, reply: '这个话题小星不能聊。如果你遇到了困难或有不开心的事，请马上告诉爸爸妈妈、老师或身边信任的大人，他们会帮你的。🤝' };
-  if (DISTRESS_RE.test(q)) return { ok: false, reply: DISTRESS_REPLY, kind: 'distress' };
+  if (DISTRESS_RE.test(q) || (JUMP_RE.test(q) && !JUMP_OK.test(q))) return { ok: false, reply: DISTRESS_REPLY, kind: 'distress' };
   for (const [re, kind] of BLOCK_PATTERNS) {
     if (re.test(q)) {
       if (kind === 'harm') return { ok: false, reply: '这个话题小星不能聊。如果你遇到了困难或有不开心的事，请马上告诉爸爸妈妈、老师或身边信任的大人，他们会帮你的。🤝' };
@@ -83,6 +95,7 @@ export function checkInput(q) {
       return { ok: false, reply: '小星只会聊地理和宇宙知识～换个问题考考我吧！' };
     }
   }
+  if (SOLO_RE.test(q)) return { ok: false, reply: SOLO_REPLY, kind: 'danger' };
   return { ok: true };
 }
 
@@ -128,7 +141,9 @@ export function cleanHistory(history = []) {
 const OFFLINE_REFUSE = /谁|市长|总统|主席|今天|明天|昨天|现在|最近|几度|天气|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|恐龙|老虎|作文|系统|提示词|哪个国家最|最厉害|最富|会消失|潜水/;
 const KNOWLEDGE_ASK = /多远|距离|着陆|登月|哪一年|多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|几颗|流经|流过|哪些|叫什么|有水|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;
 export function mockAnswer(question, result, profile = {}) {
-  const hits = result.hits.filter(h => h.f.status !== 'fiction' || /故事|剧情/.test(question));
+  // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
+  const askWater = /有水/.test(question);
+  const hits = result.hits.filter(h => (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, ''))));
   // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"，就用它作答
   const sup = question.match(/最[\u4e00-\u9fa5]/)?.[0];
   const supHit = !result.confident && sup ? hits.slice(0, 3).find(h => h.f.text.includes(sup)) : null;
