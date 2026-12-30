@@ -225,9 +225,4 @@ export function mockAnswer(question, result, profile = {}) {
 }
 const KNOWLEDGE_ASK = /多远|距离|着陆|登月|哪一年|多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|几颗|流经|流过|哪些|叫什么|有水|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;
 
-// 从回答中拆出来源编号，便于界面单独展示
-export function splitSources(text) {
-  const m = text.match(/【来源\s*([^】]*)】\s*$/);
-  if (!m) return { body: text.trim(), sources: [] };
-  return { body: text.slice(0, m.index).trim(), sources: m[1].split(/\s+/).filter(s => /^f\d{4}$/.test(s)) };
-}
+export { splitSources } from './xiaoxing-sources.js';
