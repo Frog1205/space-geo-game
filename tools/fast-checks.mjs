@@ -1,8 +1,9 @@
-// Q89 快速检查：按改动文件映射到相关 check 脚本（见 tools/lib/check-map.mjs）。需先在 8000 端口起静态服务器。
-// 用法：node tools/fast-checks.mjs [--base=origin/dev] [--dry] [--thorough] | --verify（只断言映射覆盖所有 check 脚本，已在 npm test 里）
+// Q89 快速检查：按改动文件映射到相关 check 脚本（见 tools/lib/check-map.mjs）。8000 端口没有服务时自动起一个。
+// 用法：node tools/fast-checks.mjs [--base=origin/dev] [--dry] [--thorough] [--jobs=N，默认 CPU 数一半] | --verify（只断言映射覆盖所有 check 脚本，已在 npm test 里）
 // 实测耗时（云端软件渲染，12-20）：仅改 css/ 时约 9 分钟（CORE ≈ 6.5 分钟 + 快速 CSS 脚本 ≈ 2.5 分钟，按 check:all 单项耗时累加）（见看板 Q89）；无映射命中时只跑 CORE 9 个（约 6–7 分钟）。--thorough 加跑慢脚本。
 import { readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { runChecks, parseJobs } from './lib/run-checks.mjs';
 import { CORE, MAP, FULL_ONLY } from './lib/check-map.mjs';
 const all = readdirSync(new URL('.', import.meta.url)).filter(f => /^check-.*\.mjs$/.test(f)).map(f => f.replace(/\.mjs$/, ''));
 const mapped = new Set([...CORE, ...FULL_ONLY, ...MAP.flatMap(m => [...m[1], ...(m[2] || [])])]);
@@ -23,10 +24,11 @@ for (const f of changed) {
 const run = [...pick].filter(s => all.includes(s) && existsSync(new URL(`${s}.mjs`, import.meta.url))).sort();
 console.log(`改动 ${changed.length} 个文件 → 运行 ${run.length} 个检查：${run.join(' ')}`);
 if (process.argv.includes('--dry')) process.exit(0);
-const fails = [];
-for (const s of run) {
-  const t0 = Date.now(); let ok = false;
-  for (let i = 0; i < 2 && !ok; i++) ok = spawnSync(process.execPath, [new URL(`${s}.mjs`, import.meta.url).pathname], { encoding: 'utf8', timeout: 300000 }).status === 0;
-  console.log(`${ok ? '✓' : '✗'} ${s} ${Math.round((Date.now() - t0) / 1000)}s`); if (!ok) fails.push(s);
-}
+const t0 = Date.now(), jobs = parseJobs(process.argv);
+console.log(`并行数 ${jobs}`);
+const results = await runChecks(run, { jobs, onResult: r => console.log(`… ${r.name} ${r.ok ? '完成' : '失败'} ${r.sec}s`) });
+console.log('\n汇总：');
+for (const r of results) { console.log(`${r.ok ? '✓' : '✗'} ${r.name} ${r.sec}s${r.ok && r.tries > 1 ? '（重试后通过）' : ''}`); if (!r.ok) console.log(r.tail.split('\n').map(l => '    ' + l).join('\n')); }
+const fails = results.filter(r => !r.ok).map(r => r.name);
+console.log(`用时 ${Math.round((Date.now() - t0) / 1000)}s`);
 console.log(fails.length ? `失败：${fails.join(' ')}` : '快速检查全部通过'); process.exit(fails.length ? 1 : 0);
