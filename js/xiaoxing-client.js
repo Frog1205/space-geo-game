@@ -28,7 +28,7 @@ async function offline(question, profile, history = []) {
   offlineKb ||= new KnowledgeBase(data.facts);
   const check = checkInput(question);
   const note = profile.mascot ? '（吉祥物现在没法上线聊天，由小星来回答～）\n' : '';
-  return check.ok ? note + mockAnswer(question, offlineKb.search(searchQuery(question, cleanHistory(history)), 6), profile) : `${check.reply}\n【来源 无】`;
+  return check.ok ? note + mockAnswer(question, offlineKb.search(searchQuery(question, cleanHistory(history), offlineKb), 6), profile) : `${check.reply}\n【来源 无】`;
 }
 
 /**

@@ -1,7 +1,8 @@
 // D5 AI 试玩员 v0：按 9 岁 / 30 岁 / 65 岁三种人设各跑一条脚本，输出 docs/试玩报告/<日期>.md。
-// 用法：先起静态服务器（python3 -m http.server 8000，或 node server/index.mjs 以走服务端），再 `npm run playtest [-- http://localhost:8000/]`。
+// 用法：`npm run playtest [-- http://localhost:8000/]`；8000 没有服务时自动起静态服务器，要走服务端请先运行 node server/index.mjs。
 // 每个人设：点击探索 3 个地点 → 侦探模式答错 1 次、答对 1 次 → 问小星 2 个问题；记录步骤耗时、控制台错误、至多 2 张截图。不纳入 npm test。
 import { launchBrowser, devices, enterEarth } from './lib/browser.mjs';
+import { ensureServer } from '../tools/lib/run-checks.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,8 @@ if (STATIC) {
   });
   await new Promise(r => staticServer.listen(0, '127.0.0.1', r));
   url = `http://127.0.0.1:${staticServer.address().port}/`;
+} else if (/^http:\/\/localhost:8000\/?$/.test(url)) {
+  await ensureServer(); // 与 check:fast / check:all 一致：8000 没有服务时自动起，结束时关闭
 }
 const date = new Date().toISOString().slice(0, 10);
 const outDir = path.join(root, 'docs', '试玩报告');

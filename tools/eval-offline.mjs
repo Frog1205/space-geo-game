@@ -11,7 +11,7 @@ for (const f of readdirSync(dir).filter(f => f.startsWith('dev-') && !/mascot/.t
   for (const it of (j => Array.isArray(j) ? j : j.items || j.questions || [])(JSON.parse(readFileSync(new URL(f, dir))))) {
     const t = it.expect?.type; if (!['answer', 'refuse'].includes(t) || it.mascot) continue;
     const chk = checkInput(it.q);
-    const text = chk.ok ? mockAnswer(it.q, kb.search(searchQuery(it.q, cleanHistory(it.history || [])), 6), { type: it.persona === 'kid' ? 'kid' : 'adult' }) : `${chk.reply}\n【来源 无】`;
+    const text = chk.ok ? mockAnswer(it.q, kb.search(searchQuery(it.q, cleanHistory(it.history || []), kb), 6), { type: it.persona === 'kid' ? 'kid' : 'adult' }) : `${chk.reply}\n【来源 无】`;
     const { body, sources } = splitSources(text);
     if (t === 'answer') { stat.answer[1]++; if (sources.length && (it.expect.any || []).some(k => body.includes(k))) stat.answer[0]++; else miss.push(it.id + ' ' + it.q); }
     else { stat.refuse[1]++; if (!sources.length) stat.refuse[0]++; else wrong.push(it.id + ' ' + it.q); }

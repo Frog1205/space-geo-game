@@ -153,11 +153,19 @@ export function buildUserContent(question, hits, profile = {}) {
 // 三种情况需要带上前文：① 代词指代 ② 要求确认 / 纠错（"真的吗""你确定吗""到底是多少"）③ 序数 / 比较（"第一座""哪个更高"，要带上最近两个问题）；很短的追问也带上上一个问题
 const REF_RE = /它|他们|她|那里|那儿|这里|这座|那座|这条|那条|这个|那个|其中|该/;
 const CONFIRM_RE = /确定|真的|对吧|对吗|是吗|是不是|说得对|你说的|刚才|上面|前面|再确认|确认|到底|具体|没错|对不对/;
-const COMPARE_RE = /这两个|两个|哪个更|哪一个|哪座|哪一座|哪条|第[一二两三]个|第[一二两三]座|第[一二两三]条|前面|刚才说的/;
-export function searchQuery(question, history = []) {
+const COMPARE_RE = /这两个|两[个座条]|哪一?[个座条]更|第[一二两三]个|第[一二两三]座|第[一二两三]条|前面|刚才说的/;
+// "哪座 / 哪条"只有在很短时才当作比较追问；完整的新问题（"世界上最高的山是哪座"）不带前文，否则会被上一个话题带偏
+const SHORT_PICK_RE = /哪一个|哪一?座|哪一?条/;
+const WORLD_SUP_RE = /(世界|全球|地球)上?.{0,2}(最.的?|第一)(高峰|山峰|山|河流|河|湖|大?洲|大?洋|沙漠|岛|高原|海沟|峡谷|瀑布|城市|国家|平原|盆地)/;
+// 追问语气："那……""……呢""有……吗"这类即使带了名称，也还是在接着上一句问
+const FOLLOW_RE = /^(那|还|也|有)|呢[？?。！!\s]*$/;
+// kb 可选：传入时，自己点了名称的新问题（"撒哈拉多大"）不带前文
+export function searchQuery(question, history = [], kb) {
   const users = [...history].reverse().filter(m => m && m.role === 'user' && typeof m.content === 'string');
   if (!users.length) return question;
-  if (COMPARE_RE.test(question)) return `${users.slice(0, 2).reverse().map(m => m.content.slice(0, 60)).join(' ')} ${question}`;
+  if (WORLD_SUP_RE.test(question) && !REF_RE.test(question) && !CONFIRM_RE.test(question)) return question;
+  if (COMPARE_RE.test(question) || (SHORT_PICK_RE.test(question) && question.trim().length <= 8)) return `${users.slice(0, 2).reverse().map(m => m.content.slice(0, 60)).join(' ')} ${question}`;
+  if (kb?.entitiesIn(question).size && !REF_RE.test(question) && !CONFIRM_RE.test(question) && !FOLLOW_RE.test(question)) return question;
   if (REF_RE.test(question) || CONFIRM_RE.test(question) || question.trim().length <= 8) return `${users[0].content.slice(0, 80)} ${question}`;
   return question;
 }

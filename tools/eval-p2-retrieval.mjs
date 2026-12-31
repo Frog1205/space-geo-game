@@ -7,7 +7,7 @@ for (const name of ['dev-falsepremise', 'dev-multiturn2']) {
   const items = JSON.parse(readFileSync(new URL(`../eval/datasets/${name}.json`, import.meta.url))).items;
   let hit = 0; const fails = [];
   for (const it of items) {
-    const r = kb.search(searchQuery(it.q, it.history || []), 6);
+    const r = kb.search(searchQuery(it.q, it.history || [], kb), 6);
     if (r.hits.some(h => h.f.entity === it.kb)) hit++; else fails.push(`${it.id} ${it.q}（应为 ${it.kb}）→ ${r.hits.slice(0, 2).map(h => h.f.name).join(' / ')}`);
   }
   console.log(`${name} ${items.length} 题：Top6 命中 ${(hit / items.length * 100).toFixed(1)}%`);

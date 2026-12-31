@@ -77,7 +77,7 @@ async function chat(req, res) {
   if (quota !== 'ok') return finish(quota === 'ip' ? '今天问太多啦，小星要休息了，明天再来找我玩吧！\n【来源 无】' : '今天来找小星的小伙伴太多啦，小星累坏了，明天再来吧！\n【来源 无】', 'limit', { reason: 'daily', scope: quota === 'ip' ? 'ip' : 'total' });
 
   const history = capHistory(cleanHistory(Array.isArray(body.history) ? body.history : []));
-  const result = kb.search(searchQuery(question, history), 6);
+  const result = kb.search(searchQuery(question, history, kb), 6);
   send('meta', { facts: result.hits.map(h => ({ id: h.f.id, name: h.f.name, entity: h.f.entity, status: h.f.status })) });
   const messages = [...history, { role: 'user', content: buildUserContent(question, result.hits, profile) }];
 
