@@ -236,6 +236,12 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   // 一边没数据 / 面积对直径 / 海拔对相对高度 / 名称认错 / 三个地点
   const none = ['里海和贝加尔湖哪个大', '撒哈拉和月球哪个大', '火星和地球哪个大？', '乌鲁鲁和珠峰哪个高', '亚马孙河和撒哈拉哪个大', '亚洲、非洲和欧洲哪个大'];
   bad.push(...none.filter(q => ask(q).sources.length).map(q => `应说不知道：${q} → ${ask(q).body}`));
+  // Q103："A 比 B 大吗"走同一套规则；问别的量的句子仍按原资料作答
+  const yesno = [['亚洲比非洲大吗', /4400 万.*3020 万/], ['长江比黄河长吗？', /6300.*5464/], ['太平洋比大西洋深吗', /4000.*3600/], ['珠峰比乞力马扎罗山高吗', /8848.*5895/], ['大洋洲比南极洲小吗', /897 万.*1400 万/]];
+  for (const [q, re] of yesno) { const r = ask(q); if (!re.test(r.body) || r.sources.length !== 2) bad.push(`没给出两边：${q} → ${r.body} ${r.sources}`); }
+  const yesnoNone = ['地球比火星大吗', '火星比地球大吗', '月球比地球大吗', '太阳比地球大吗', '北京比上海大吗', '南极比北极冷吗', '月球比太阳近吗'];
+  bad.push(...yesnoNone.filter(q => ask(q).sources.length).map(q => `应说不知道：${q} → ${ask(q).body}`));
+  if (!/六分之一|1\/6/.test(ask('月球的引力比地球小吗').body)) bad.push(`问别的量受影响：${ask('月球的引力比地球小吗').body}`);
   if (bad.length) { console.error('两地比较回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log(`两地比较回归通过：${pairs.length} 条给两边数据、${none.length} 条说不知道`);
 }

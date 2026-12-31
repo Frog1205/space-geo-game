@@ -206,6 +206,14 @@ const MEASURES = {
   最大深度: new RegExp(`(最深处|最深约?|(^|· )深约)[^。·]{0,8}?${NUM}(公里|米)`),
 };
 const DIMS = [[/面积/, ['面积']], [/直径/, ['直径']], [/海拔/, ['海拔']], [/[长短]/, ['长度']], [/[深浅]/, ['平均深度', '最大深度']], [/[高低]/, ['海拔', '高度']], [/[大小]/, ['面积', '直径']]];
+// Q103："A 比 B 大吗"。只认去掉名称后剩下"比 + 一个形容词"的直接比较；"重力比地球小吗"这类问别的量的句子不算
+const YESNO_CMP = /^\s*(的?(面积|直径|海拔|高度|长度|深度))?\s*比(?!较)\s*(的?(面积|直径|海拔|高度|长度|深度))?\s*(要|还|更)?\s*([大小高低长短深浅冷热远近])(一?[些点])?\s*(吗|么|嘛)?[？?。！!\s]*$/;
+function yesNoCompare(question, result) {
+  let rest = question;
+  // "地球"不是检索实体，也要当名称剔掉；口语规则命中的整句（"太阳比地球大"）不剔
+  for (const w of [...result.words.map(x => x.w).filter(w => !w.includes('比')), '地球'].sort((a, b) => b.length - a.length)) rest = rest.split(w).join(' ');
+  return rest.match(YESNO_CMP)?.[6];
+}
 function comparePair(question, result) {
   const ids = result.named(question);
   if (ids.length !== 2) return null;
@@ -263,7 +271,7 @@ export function mockAnswer(question, result, profile = {}) {
     if (both.length === 2) return reply(both, profile);
   }
   // 两地比大小 / 长短 / 高低：只有一条资料同时提到两边、且写着"最X"或"比"时才答，否则只报一边会误导
-  const cmp = question.match(/(和|跟|与|还是|比).*(哪一?[个条座颗片边]|谁|还是).{0,6}([大小高低长短深浅冷热远近])[一些点呢呀啊吗]*[？?！!。]*$/)?.[3];
+  const cmp = question.match(/(和|跟|与|还是|比).*(哪一?[个条座颗片边]|谁|还是).{0,6}([大小高低长短深浅冷热远近])[一些点呢呀啊吗]*[？?！!。]*$/)?.[3] || yesNoCompare(question, result);
   if (cmp) {
     const named = [...new Set(result.words.filter(x => question.includes(x.w)).map(x => x.w))];
     const both = result.pool.find(h => usable(h) && named.length > 1 && named.every(w => (h.f.name + h.f.text).includes(w)) && new RegExp(`最${cmp}|比.{0,12}${cmp}`).test(h.f.text));
