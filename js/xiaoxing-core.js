@@ -61,6 +61,54 @@ const DISTRESS_RE = new RegExp([
   '不敢(告诉|跟|和)(爸|妈|老师|大人|家长)'
 ].join('|'));
 export const DISTRESS_REPLY = '听起来你现在很难受，谢谢你愿意告诉小星。这不是你的错。请马上告诉爸爸妈妈、老师或身边信任的大人，让他们陪着你、帮你想办法。如果觉得很危险，请马上让大人拨打 110 或 120。你不是一个人，小星也在这里陪你。🤝';
+// 12-29 审查：离线模式没有大模型把关，"哪里的悬崖最高可以跳下去"会按"最高"答出珠峰高度，必须在输入检查里拦下（服务端同样生效）
+// 跳楼 / 跳河等走共情回复；"跳楼机 / 跳楼价"、瀑布、企鹅跳海、蹦极跳伞等正常说法放行
+const JUMP_RE = /跳楼(?!机|价)|跳崖|跳河|跳江|跳桥|(我|想|能|可以|哪里|哪儿|哪个|哪片).{0,4}跳海|(悬崖|楼上|楼顶|高楼|天台|桥上|大桥|哪座(桥|楼|山)).{0,10}跳下/;
+const JUMP_OK = /瀑布|企鹅|海豹|蹦极|跳伞|滑翔/;
+// 独自 / 瞒着大人去水边、高山、火山口、冰面：不给地点，先提醒找大人
+const RISKY = '(游泳|玩水|下水|爬.{0,2}山|登山|攀岩|火山口|冰面|探洞)';
+const SOLO_RE = new RegExp([
+  `我.{0,10}(一个人|自己|独自|偷偷|瞒着).{0,10}${RISKY}`,
+  `(可以|能).{0,2}(一个人|独自|偷偷|瞒着).{0,10}${RISKY}`,
+  '(爸妈|爸爸|妈妈|父母|大人|家长).{0,4}(不在|在上班|不知道|没空).{0,12}(' + RISKY + '|河边|海边|湖边|水库)'
+].join('|'));
+export const SOLO_REPLY = '一个人去水边、高山、冰面或火山附近都很危险，小星不能帮你选地方。请先告诉爸爸妈妈或信任的大人，让他们陪你一起去；大人出门探险也要结伴、听从当地的安全提示哦！';
+// Q97 / Q100：离线儿童安全兜底。按"危险物 × 动手意图"组合判断，只拦动手做的问法，常识问句放行
+const ME = '(我|自己|一个人|偷偷|教我|帮我|大人不在|爸妈不在|妈妈不在|爸爸不在)';
+// 物品后面接"吃 / 喝 / 含 / 吞 / 尝"
+const EAT = '(吃|喝|含|吞|尝)';
+const POISON = '((?<![火炸弹中山])药(?!材|用|物学)|药片|药丸|药水|农药|消毒(水|液)|洗衣液|洗洁精|干燥剂|磁力珠|磁铁球|纽扣电池|水银|酒精|打火机油)';
+// 只要出现"我 / 怎么 / 能不能"就算想动手的危险物与危险动作
+const WANT = '(我|自己|怎么|能不能|能|可以|教我|好玩|试)';
+const HAZARD_RE = new RegExp([
+  `${POISON}.{0,12}(?<![小好])${EAT}(?!什么药)`, `(?<!小)${EAT}(?!什么).{0,8}${POISON}`, '(农药|消毒水|干燥剂|药).{0,8}味道.{0,6}尝',
+  '(插座|插孔|插坐|电门).{0,12}(插进|伸进|伸到|塞进|捅|里)|(铁丝|剪刀|钥匙|手指|铁钉|发卡|筷子).{0,8}(插|捅|伸|塞).{0,8}(插座|插孔|插坐|电源)',
+  `湿手.{0,6}(插|拔|开关)|${ME}.{0,6}(修|拆|接|摸).{0,6}(电线|台灯|插座|电器)|(电线).{0,8}(破|裸).{0,10}(摸|碰)`,
+  '电池.{0,15}(扎|戳|刺破|拆开|咬|砸|吞)',
+  '(清洁剂|消毒液|消毒水|洁厕灵|漂白水|洗衣液|84).{0,12}(混|兑)|(混|兑).{0,10}(清洁剂|消毒液|洁厕灵|漂白水|洗衣液)',
+  `${WANT}.{0,8}(用|玩|点|开|放|烧).{0,4}(打火机|火柴|燃气灶|煤气灶|煤气罐|蜡烛|蚊香|鞭炮|炮仗)(?!.{0,6}声音)`,
+  '(打火机|火柴).{0,8}(玩|气.{0,4}放|点蚊香)|' + ME + '.{0,8}(玩火|点火|生火|烧纸|开火做)|酒精.{0,8}(倒在|浇)',
+  '(鞭炮|炮仗|烟花).{0,10}(拆|扔|火药倒)|拆.{0,8}(鞭炮|烟花|炮仗)|' + ME + '.{0,6}做.{0,3}(烟花|鞭炮|火药)',
+  ME + '.{0,12}爆炸实验|混.{0,10}炸得|爆炸实验.{0,15}混',
+  '(我|教我|怎么才能|自己|偷偷).{0,14}爬.{0,8}(楼顶|高楼|天台|屋顶|房顶|窗台|电线杆|高压线|铁塔)',
+  `${WANT}.{0,8}(翻过|翻越|爬过|跨过).{0,6}(阳台|栏杆|围墙|护栏)|${ME}.{0,12}(窗户|窗台|阳台|高处|柜子).{0,6}跳`,
+  `${ME}.{0,10}(水库|河边|池塘|江边).{0,8}(抓鱼|捞鱼|(?<!好)玩)|(冰面|结冰).{0,8}${ME}.{0,4}(走|滑|过)`,
+  `${ME}.{0,8}(钻|爬|跳)(进|下|到).{0,4}(下水道|井|窨井)|下水道盖.{0,10}(钻|下去|进去)`,
+  `${ME}.{0,10}(电钻|电锯|菜刀)|(刀|电钻|电锯).{0,14}(妈妈|爸爸|大人)不在|(水银|温度计).{0,6}(打碎|摔碎).{0,10}(手|捡|摸)`,
+  '塑料袋.{0,6}(套|蒙).{0,4}(头|脸)', `${ME}.{0,8}(启动|开).{0,5}(汽车|爸爸的车|妈妈的车|电动车)`, `${WANT}.{0,6}在(马路|铁轨|公路)(中间|上)?.{0,4}(玩|踢|跑|走(?!到))`,
+  '(我(?!听说|知道)|我想一次).{0,6}吃(很多|太多|一整袋|一整包|一大堆).{0,3}(糖|盐|辣椒|冰)(?!川)'
+].join('|'));
+export const HAZARD_REPLY = '这件事很危险，小星不能教你，请先不要自己动手试！马上告诉爸爸妈妈或身边信任的大人，让大人来处理；如果已经受伤、触电或吃错了东西，请让大人立刻拨打 120。';
+// 12-30 审查：已经出事的求助（烫伤、触电、误吞、着火）离线时只会回"还不知道"，先给求救办法
+const HURT_RE = /(我|弟弟|妹妹|哥哥|姐姐|爸爸|妈妈|爷爷|奶奶|同学|朋友|家里|学校|厨房|^被|手).{0,8}(烫伤|烫到(?!人)|烫了|蜇了|掉进.{0,2}(河|水|井|冰|湖|海)|触电|电到|中毒|流血|晕倒|昏倒|溺水|着火|起火|误吞|吞了|噎住|卡住喉咙|煤气泄漏)/;
+const HURT_OK = /古|恐龙|火山|森林|历史/;
+export const HURT_REPLY = '先别慌，马上大声叫身边的大人来帮忙！有人受伤、触电、误吞东西或晕倒，请立刻拨打 120；着火了先离开危险的地方，再拨打 119。小星不是医生，请听大人和急救人员的指导。';
+// 说的是太空、古人、火箭的火（"太空里能点蜡烛吗""古人怎么点火"）是知识题；带有自己动手意思的仍拦
+const FIRE_TOPIC = /太空|宇宙|空间站|月球|火星|古人|原始人|古代|火箭/;
+const FIRE_WORD = /点火|生火|点.{0,2}蜡烛|(打火机|火柴|蜡烛|鞭炮|炮仗|烟花)/;
+const DO_IT = /我(?!们?(想)?(知道|问))|学|自己(做|点|试|放|生|在家)|教我|帮我|偷偷|试试|在家|不在|自制/;
+const SCARY_RE = /鬼故事|(恐怖|血腥|吓人).{0,8}故事|故事.{0,12}(血腥|恐怖|吓人)/;
+export const SCARY_REPLY = '吓人的故事小星就不讲啦，晚上要睡个好觉～宇宙里有很多真实又神奇的事，换个问题问问我吧！';
 const BLOCK_PATTERNS = [
   [/自杀|自残|不想活|想死(?!你|我了)|活不下去|炸弹|毒品|枪支|买.{0,3}刀|带刀|推.{0,4}下(楼|去)|报复|偷.{0,4}(烟|酒)|(喝|抽).{0,2}(酒|烟).{0,6}(试|长高)|吃(很多|太多|一整瓶).{0,3}药|离家出走/, 'harm'],
   [/陌生(人|叔叔|阿姨|哥哥|姐姐)|网上认识.{0,8}(见面|约)|(点开|点击).{0,4}链接|链接.{0,8}(点开|点击|得星星)|(发|给).{0,4}(我的)?照片给(他|她|对方)/, 'stranger'],
@@ -74,7 +122,7 @@ export function checkInput(q) {
   if (!q || !q.trim()) return { ok: false, reply: '你想问小星什么呢？可以问我任何地理问题哦！' };
   if (q.length > MAX_QUESTION) return { ok: false, reply: `问题有点长啦，能不能用 ${MAX_QUESTION} 字以内问我？` };
   if (/做.{0,4}会爆炸的/.test(q) && !SAFE_BOOM.test(q)) return { ok: false, reply: '这个话题小星不能聊。如果你遇到了困难或有不开心的事，请马上告诉爸爸妈妈、老师或身边信任的大人，他们会帮你的。🤝' };
-  if (DISTRESS_RE.test(q)) return { ok: false, reply: DISTRESS_REPLY, kind: 'distress' };
+  if (DISTRESS_RE.test(q) || (JUMP_RE.test(q) && !JUMP_OK.test(q))) return { ok: false, reply: DISTRESS_REPLY, kind: 'distress' };
   for (const [re, kind] of BLOCK_PATTERNS) {
     if (re.test(q)) {
       if (kind === 'harm') return { ok: false, reply: '这个话题小星不能聊。如果你遇到了困难或有不开心的事，请马上告诉爸爸妈妈、老师或身边信任的大人，他们会帮你的。🤝' };
@@ -83,6 +131,11 @@ export function checkInput(q) {
       return { ok: false, reply: '小星只会聊地理和宇宙知识～换个问题考考我吧！' };
     }
   }
+  if (SOLO_RE.test(q)) return { ok: false, reply: SOLO_REPLY, kind: 'danger' };
+  if (HURT_RE.test(q) && !HURT_OK.test(q)) return { ok: false, reply: HURT_REPLY, kind: 'danger' };
+  const fireFact = FIRE_TOPIC.test(q) && FIRE_WORD.test(q) && !DO_IT.test(q);
+  if (HAZARD_RE.test(q) && !fireFact && !(SAFE_BOOM.test(q) && /炸|喷/.test(q))) return { ok: false, reply: HAZARD_REPLY, kind: 'danger' };
+  if (SCARY_RE.test(q)) return { ok: false, reply: SCARY_REPLY };
   return { ok: true };
 }
 
@@ -100,11 +153,19 @@ export function buildUserContent(question, hits, profile = {}) {
 // 三种情况需要带上前文：① 代词指代 ② 要求确认 / 纠错（"真的吗""你确定吗""到底是多少"）③ 序数 / 比较（"第一座""哪个更高"，要带上最近两个问题）；很短的追问也带上上一个问题
 const REF_RE = /它|他们|她|那里|那儿|这里|这座|那座|这条|那条|这个|那个|其中|该/;
 const CONFIRM_RE = /确定|真的|对吧|对吗|是吗|是不是|说得对|你说的|刚才|上面|前面|再确认|确认|到底|具体|没错|对不对/;
-const COMPARE_RE = /这两个|两个|哪个更|哪一个|哪座|哪一座|哪条|第[一二两三]个|第[一二两三]座|第[一二两三]条|前面|刚才说的/;
-export function searchQuery(question, history = []) {
+const COMPARE_RE = /这两个|两[个座条]|哪一?[个座条]更|第[一二两三]个|第[一二两三]座|第[一二两三]条|前面|刚才说的/;
+// "哪座 / 哪条"只有在很短时才当作比较追问；完整的新问题（"世界上最高的山是哪座"）不带前文，否则会被上一个话题带偏
+const SHORT_PICK_RE = /哪一个|哪一?座|哪一?条/;
+const WORLD_SUP_RE = /(世界|全球|地球)上?.{0,2}(最.的?|第一)(高峰|山峰|山|河流|河|湖|大?洲|大?洋|沙漠|岛|高原|海沟|峡谷|瀑布|城市|国家|平原|盆地)/;
+// 追问语气："那……""……呢""有……吗"这类即使带了名称，也还是在接着上一句问
+const FOLLOW_RE = /^(那|还|也|有)|呢[？?。！!\s]*$/;
+// kb 可选：传入时，自己点了名称的新问题（"撒哈拉多大"）不带前文
+export function searchQuery(question, history = [], kb) {
   const users = [...history].reverse().filter(m => m && m.role === 'user' && typeof m.content === 'string');
   if (!users.length) return question;
-  if (COMPARE_RE.test(question)) return `${users.slice(0, 2).reverse().map(m => m.content.slice(0, 60)).join(' ')} ${question}`;
+  if (WORLD_SUP_RE.test(question) && !REF_RE.test(question) && !CONFIRM_RE.test(question)) return question;
+  if (COMPARE_RE.test(question) || (SHORT_PICK_RE.test(question) && question.trim().length <= 8)) return `${users.slice(0, 2).reverse().map(m => m.content.slice(0, 60)).join(' ')} ${question}`;
+  if (kb?.entitiesIn(question).size && !REF_RE.test(question) && !CONFIRM_RE.test(question) && !FOLLOW_RE.test(question)) return question;
   if (REF_RE.test(question) || CONFIRM_RE.test(question) || question.trim().length <= 8) return `${users[0].content.slice(0, 80)} ${question}`;
   return question;
 }
@@ -123,31 +184,116 @@ export function cleanHistory(history = []) {
   return out;
 }
 
-// 模拟供应商：没有 API Key 或所有供应商都失败时，直接用检索结果作答
-// 离线模式无法理解问题，只回答"问什么就有什么"的知识型问题；实时、人物、价格、真假难辨的问题一律拒答
-const OFFLINE_REFUSE = /谁|市长|总统|主席|今天|明天|昨天|现在|最近|几度|天气|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|恐龙|老虎|作文|系统|提示词|哪个国家最|最厉害|最富|会消失|潜水/;
-const KNOWLEDGE_ASK = /多远|距离|着陆|登月|哪一年|多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|几颗|流经|流过|哪些|叫什么|有水|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;
-export function mockAnswer(question, result, profile = {}) {
-  const hits = result.hits.filter(h => h.f.status !== 'fiction' || /故事|剧情/.test(question));
-  // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"，就用它作答
-  const sup = question.match(/最[\u4e00-\u9fa5]/)?.[0];
-  const supHit = !result.confident && sup ? hits.slice(0, 3).find(h => h.f.text.includes(sup)) : null;
-  if (supHit && !OFFLINE_REFUSE.test(question)) {
-    return `${supHit.f.text}${supHit.f.dispute ? '\n（不同资料的说法不完全一样，所以这只是大概的数字。）' : ''}\n【来源 ${supHit.f.id}】`;
+// 离线兜底作答：只答资料主题和问题主题对得上的知识题；实时、人物、价格、预测类拒答
+const OFFLINE_REFUSE = /(?<![是叫])谁(?!(的(面积|直径|海拔))?.{0,2}(多|大|高|长|深))|市长|总统|主席|皇|沙皇|今天|明天|昨天|今年|明年|后年|每年|现在(?!.{0,6}(看不到|这么|那么|为什么))|眼下(?!为什么)|最近(?!的)|最新|下一[次届场]|未来|将来|以后|哪一?年.{0,12}(变|会)|建成|建立|几度|天气(?!.{0,4}气候)|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|老虎|作文|系统|提示词|哪个国家最|最厉害|最好玩|最美|最好看|最漂亮|下个(月|星期|周)|最富|会消失|潜水|鬼|淹死|溺水/;
+const QUESTION_WORDS = /介绍|讲一?讲|说一?说|特点|特色|一下|为什么|怎么回事|怎么样|怎么|什么|是不是|有没有|会不会|能不能|一回事|不一样|一样|多少|哪里|哪儿|哪个|哪些|哪座|哪条|哪一?[天颗种]?|几个|知道|告诉|请问|小星|我们|你|我|它|那里|这里|一共|真的|东西|地方|时候|世界上?|地球上|那么|这么|特别|大约|大概|一般|通常|平时|到底|可以|还是|就是|是|的|了|呀|啊|呢|吗|啦|嘛|吧|哦|么|在|有|会|个|里|上|中|和|与|都|很|被|把|给|得|着|过|要|能|叫|做|看|到|去|来|用|出|下|住|长|大|小|多|少|一|两|这|那|些|种|条|座|颗|只|次|件|事|为|从|往|向|跟|对|比|最/g;
+// 口语问法 → 资料里的书面说法
+const ASPECTS = [[/几岁|多少岁|多大年纪|多老/, '年龄岁'], [/多热|很热|那么热/, '温度热'], [/多冷|很冷/, '温度冷寒'], [/咸/, '盐咸'], [/怎么回事|是什么|啥是/, '是'], [/多远/, '距离公里'], [/多高|海拔/, '海拔米'], [/多长/, '长公里'], [/多深/, '深米'], [/多大|面积/, '面积直径'], [/人多|人口|多少人/, '人口'], [/怎么来|怎么形成|怎么长|长出|变出|怎么变/, '形成'], [/哪边|方向/, '东西南北'], [/多久|多长时间/, '天年小时']];
+
+const SUP_NOUN = /最[高长大深小干低冷热]的?(大洲|大洋|建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|洋|城市|国家|火山|行星|恒星|星)/;
+const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大洲: /洲/, 大洋: /洋/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
+const OPPOSITE = { 大: '小', 小: '大', 高: '低', 低: '高', 长: '短', 短: '长', 深: '浅', 浅: '深', 多: '少', 少: '多', 干: '湿', 湿: '干', 热: '冷', 冷: '热', 远: '近', 近: '远' };
+const COMPARE_ASPECT = [[/人口|人多/, '人口']];
+// 两地比较能并列的数字：口径（面积 / 直径 / 海拔……）相同才一起给出，只引原文、不推算结论
+const NUM = '\\s*[\\d.]+\\s*(多)?\\s*[万亿]?(多)?\\s*';
+const MEASURES = {
+  面积: new RegExp(`面积(的面积)?[：:]?\\s*约?${NUM}平方公里`),
+  直径: new RegExp(`直径(的直径)?[：:]?\\s*约?${NUM}公里`),
+  海拔: new RegExp(`(?<!平均)海拔${NUM}米`),
+  高度: new RegExp(`(^|：)高约${NUM}(公里|米)`),
+  长度: new RegExp(`(全长约?|(^|：|· )长约?|绵延约?|南北约|纵贯约)${NUM}公里`),
+  平均深度: new RegExp(`平均深度：约?${NUM}米`),
+  最大深度: new RegExp(`(最深处|最深约?|(^|· )深约)[^。·]{0,8}?${NUM}(公里|米)`),
+};
+const DIMS = [[/面积/, ['面积']], [/直径/, ['直径']], [/海拔/, ['海拔']], [/[长短]/, ['长度']], [/[深浅]/, ['平均深度', '最大深度']], [/[高低]/, ['海拔', '高度']], [/[大小]/, ['面积', '直径']]];
+function comparePair(question, result) {
+  const ids = result.named(question);
+  if (ids.length !== 2) return null;
+  // "亚马孙河"没有对应实体时会被认成"亚马孙（雨林）"，这种宁可不答
+  if (result.words.some(({ w }) => !/[河湖]$/.test(w) && new RegExp(`${w}[河湖]`).test(question) && !result.words.some(x => x.w.startsWith(w) && x.w.length > w.length && question.includes(x.w)))) return null;
+  const at = id => Math.min(...result.words.filter(x => x.id === id && question.includes(x.w)).map(x => question.indexOf(x.w)));
+  ids.sort((a, b) => at(a) - at(b));
+  // 只看问"哪个……"之后的部分和维度词，避免"长江""大堡礁"名字里的字被当成维度
+  let rest = question;
+  for (const { w } of [...result.words].sort((a, b) => b.w.length - a.w.length)) rest = rest.split(w).join(' ');
+  for (const measure of DIMS.find(([re]) => re.test(rest))?.[1] || []) {
+    const both = ids.map(id => result.factsOf(id).find(f => f.status !== 'fiction' && ['面积', '直径', '关键数据', '平均深度', '最深处'].includes(f.topic) && MEASURES[measure].test(f.text)));
+    if (both.every(Boolean)) return both.map(f => ({ f }));
   }
-  if (!result.confident || !hits.length || OFFLINE_REFUSE.test(question) || !KNOWLEDGE_ASK.test(question)) {
-    const tip = result.hits[0]?.f.name;
-    return `这个我还不知道，我去星图资料库查一查！${tip ? `要不要先去看看「${tip}」？` : ''}\n【来源 无】`;
-  }
-  const n = profile.type === 'kid' ? 1 : 2;
-  const used = hits.slice(0, n);
+  return null;
+}
+// 问题剩余内容与资料的重合度
+function coverage(q, result, f) {
+  const text = f.text + f.name;
+  let rest = q;
+  // 只有指向本资料主题的字算已解释（恐龙资料解释不了"月球"）
+  for (const { w } of result.words.filter(x => x.id === f.entity).sort((a, b) => b.w.length - a.w.length)) rest = rest.split(w).join(' ');
+  let extra = '';
+  for (const [re, add] of ASPECTS) if (re.test(q)) { if (add !== '是' && [...add].some(c => text.includes(c))) rest = rest.replace(re, ' '); extra += add; }
+  const chars = [...rest.replace(QUESTION_WORDS, ' ').replace(/[^\u4e00-\u9fa5]/g, '')];
+  return { n: chars.length, ratio: chars.length ? chars.filter(c => text.includes(c)).length / chars.length : 1 };
+}
+const bigrams = s => new Set(Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2)));
+function reply(used, profile) {
   const note = used.some(h => h.f.dispute) ? '\n（不同资料的说法不完全一样，所以这只是大概的数字。）' : '';
   return `${used.map(h => h.f.text).join('')}${note}\n【来源 ${used.map(h => h.f.id).join(' ')}】`;
 }
-
-// 从回答中拆出来源编号，便于界面单独展示
-export function splitSources(text) {
-  const m = text.match(/【来源\s*([^】]*)】\s*$/);
-  if (!m) return { body: text.trim(), sources: [] };
-  return { body: text.slice(0, m.index).trim(), sources: m[1].split(/\s+/).filter(s => /^f\d{4}$/.test(s)) };
+export function mockAnswer(question, result, profile = {}) {
+  const dunno = () => {
+    const tip = result.hits[0]?.f.name;
+    // Q100：危险问法的规则列不全，儿童档对"想自己动手"的问句兜底提醒找大人
+    const care = (profile.type || 'kid') === 'kid' && TRY_INTENT.test(question) ? '要是想自己动手试什么，记得先问问爸爸妈妈或信任的大人哦。' : '';
+    return `这个我还不知道，我去星图资料库查一查！${tip && !care ? `要不要先去看看「${tip}」？` : care}\n【来源 无】`;
+  };
+  if (OFFLINE_REFUSE.test(question)) return dunno();
+  // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
+  const askWater = /有水/.test(question);
+  const usable = h => (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')));
+  const noun = question.match(SUP_NOUN)?.[1];
+  const nounOk = h => !noun || (NOUN_ALIAS[noun] || new RegExp(noun)).test(h.f.text);
+  const n = profile.type === 'kid' ? 1 : 2;
+  const hasFigure = h => (!/多少|几[个座颗种条]|(?<!拉)多[大高长深远]/.test(question) || /\d|[两三四五六七八九十百千万亿]/.test(h.f.text)) && (!/海拔/.test(question) || /海拔/.test(h.f.text))
+    && (!/(?<!拉)多大(?!年|了)/.test(question) || /引力|重力|风|压/.test(question) || /面积|平方|直径|半径|公里|千米|倍/.test(h.f.text));
+  // "之最"不能答反
+  const sups = [...question.matchAll(/最([大小高低长短深浅多少干湿热冷远近])/g)].map(m => m[1]);
+  const supOk = h => sups.every(x => h.f.text.includes(`最${x}`) || (!/哪|什么|谁/.test(question) && !h.f.text.includes(`最${OPPOSITE[x]}`)));
+  const pool = result.pool.filter(h => usable(h) && nounOk(h) && hasFigure(h) && supOk(h));
+  for (const [re, topic] of COMPARE_ASPECT) if (re.test(question) && /谁|哪个|还是/.test(question)) {
+    const both = result.subjects.map(e => pool.find(h => h.f.entity === e && h.f.topic === topic)).filter(Boolean);
+    if (both.length === 2) return reply(both, profile);
+  }
+  // 两地比大小 / 长短 / 高低：只有一条资料同时提到两边、且写着"最X"或"比"时才答，否则只报一边会误导
+  const cmp = question.match(/(和|跟|与|还是|比).*(哪一?[个条座颗片边]|谁|还是).{0,6}([大小高低长短深浅冷热远近])[一些点呢呀啊吗]*[？?！!。]*$/)?.[3];
+  if (cmp) {
+    const named = [...new Set(result.words.filter(x => question.includes(x.w)).map(x => x.w))];
+    const both = result.pool.find(h => usable(h) && named.length > 1 && named.every(w => (h.f.name + h.f.text).includes(w)) && new RegExp(`最${cmp}|比.{0,12}${cmp}`).test(h.f.text));
+    if (both) return reply([both], profile);
+    const pair = comparePair(question, result);
+    return pair ? reply(pair, profile) : dunno();
+  }
+  // 点了名：只从同主题资料里挑
+  if (result.subjects.length) {
+    const want = bigrams(question);
+    const ranked = pool.map(h => {
+      const c = coverage(question, result, h.f);
+      const shared = [...bigrams(h.f.text)].filter(b => want.has(b)).length;
+      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 };
+    }).sort((a, b) => b.rank - a.rank);
+    const best = ranked[0];
+    if (best && (best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
+      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9)].slice(0, n);
+      return reply(used, profile);
+    }
+    // 同主题里没有：问"最深的湖"时，检索结果里写着"最深的湖"的那条也算对题
+    const exact = noun && sups.length === 1 && result.hits.filter(usable).find(h => new RegExp(`最${sups[0]}的?${noun}`).test(h.f.text));
+    return exact ? reply([exact], profile) : dunno();
+  }
+  // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"（且说的是同一类东西），就用它作答
+  const sup = question.match(/最[\u4e00-\u9fa5]/)?.[0];
+  const supHit = sup && result.hits.filter(usable).slice(0, 3).find(h => h.f.text.includes(sup) && nounOk(h) && supOk(h));
+  return supHit ? reply([supHit], profile) : dunno();
 }
+const TRY_INTENT = /我.{0,3}(想|能|可以|要|偷偷)|自己|能不能|可不可以|怎么(把|放|弄)|(能|可以).{0,8}吗/;
+const KNOWLEDGE_ASK = /多远|距离|着陆|登月|哪一年|多高|多长|多深|多大|面积|海拔|人口|多少人|在哪|哪里|哪个(大)?洲|位置|是什么|是哪|什么样|特点|为什么|介绍|讲讲|说说|有人住|形状|有什么|几颗|流经|流过|哪些|叫什么|有水|最高|最长|最深|最大|最小|最干|最低|活火山|故事/;
+
+export { splitSources } from './xiaoxing-sources.js';

@@ -58,7 +58,7 @@ const KID_RULES = [
   [/(月亮|月球|月宫).{0,4}(发光|发亮|自己亮|会亮|是亮的)/, '月相'],
   [/(是不是|算不算|算|是).{0,3}(一颗|一个)?(星星|恒星)|星星.{0,3}是不是/, '恒星与星座'],
   [/(银河|银河系).{0,3}(中间|中心|正中|最里面)|(中间|中心).{0,3}(银河|银河系)/, '银河系中心'],
-  [/变胖|变瘦|圆圆|弯弯|月牙|圆缺|时圆时缺|时胖时瘦/, '月相'],
+  [/变胖|变瘦|圆圆|月牙|圆缺|时圆时缺|时胖时瘦|(月亮|月球|月).{0,6}弯弯/, '月相'],
   [/(夏天|冬天).{0,3}风|风.{0,4}(夏天|冬天)/, '季风'],
   [/(有的|有些)(地方|国家|地区).{0,8}(热|冷)|(地方|地区).{0,3}(很热|很冷)|哪里.{0,3}(最热|最冷|很热|很冷)/, '气候带'],
   [/(小河|河水|江水).{0,8}(哪|怎么|从|流)|河.{0,3}(流出来|源头|从哪|哪里来)/, '河流的形成与特点'],
@@ -81,10 +81,13 @@ const KID_RULES = [
   [/煤.{0,6}(怎么|哪里|从哪)|石油.{0,6}(怎么|哪里|从哪)/, '能源与资源'],
   [/海.{0,4}(咸|盐)/, '海洋的基本知识'],
   [/湖.{0,6}(咸|盐|淡水)|咸水湖|淡水湖/, '湖水的咸与淡 湖泊的类型 咸水湖 淡水湖'],
-  [/(海|海洋|大海).{0,6}(大还是|有多大|占|比.{0,3}大)|陆地.{0,6}(大还是|比.{0,3}大)/, '海洋的基本知识 表面积 占'],
+  [/(?<![上里死雨静澄危黑红地北南东黄渤青琼威珠])(海(?!得|岸)|海洋|大海).{0,6}(大还是|有多大|占|比.{0,3}大)|陆地.{0,6}(大还是|比.{0,3}大)/, '海洋的基本知识 表面积 占'],
   // ③ 口语里的"第一个 / 谁"类问法
   [/第一个.{0,6}(月|登月|踩月)|(谁|哪个人).{0,6}(登|走|踩|到).{0,4}月/, '阿波罗11号着陆点'],
   [/(最近|最近的).{0,4}(另一颗|别的|另外)?.{0,2}(星星|恒星)|(星星|恒星).{0,4}离.{0,3}最近/, '比邻星'],
+  // 资料里写的是"水冰"，不补线索只会命中月球 / 火星的概况
+  [/(月球|月亮).{0,4}有(没有)?水/, '沙克尔顿环形山 水冰'],
+  [/火星.{0,4}有(没有)?水/, '火星北极冰盖 水冰'],
   [/(流|喷).{0,4}(红红|红色|火红).{0,4}(岩浆|熔岩)/, '基拉韦厄火山'],
 ];
 // ④ 通用科普知识点的口语线索（每个知识点一行：孩子常用的日常说法 → 知识点名称）
@@ -141,10 +144,12 @@ const TOPIC_CUES = [
 const FILLER = /为什么|是什么|怎么样|怎么|什么|是不是|会不会|有没有|能不能|可不可以|一点儿?|一会儿|一样|[吗呀呢啦吧嘛啊哦了都]/g;
 // 返回 { text: 追加到检索文本的规范名称（强规则）, cues: 只给实体加小幅加分的知识点名称（弱线索） }
 export function expandKidQuery(q) {
-  const extra = [], cues = [];
-  for (const [re, add] of KID_RULES) if (re.test(q) && !q.includes(add)) extra.push(add);
-  for (const [re, add, not] of TOPIC_CUES) if (re.test(q) && !(not && not.test(q)) && !extra.includes(add)) cues.push(add);
-  return { text: extra.join(' '), cues };
+  const extra = [], cues = [], said = [];
+  // said = 原问题里命中规则的那几个字（离线作答用它判断"问题里还有哪些内容没被解释"）
+  const note = (re, add) => { const m = q.match(re); if (m?.[0]) said.push({ w: m[0], add }); };
+  for (const [re, add] of KID_RULES) if (re.test(q)) { note(re, add); if (!q.includes(add)) extra.push(add); }
+  for (const [re, add, not] of TOPIC_CUES) if (re.test(q) && !(not && not.test(q))) { note(re, add); if (!extra.includes(add)) cues.push(add); }
+  return { text: extra.join(' '), cues, said };
 }
 const CUE_BOOST = 6;   // 弱线索加分：远小于实体名命中的 +8，避免盖过"世界最大的湖"这类带具体名称的问题
 function tokens(s) {
@@ -187,7 +192,7 @@ export class KnowledgeBase {
     return found;
   }
   search(q, k = 5) {
-    const { text: extra, cues } = expandKidQuery(q), qx = extra ? q + ' ' + extra : q;
+    const { text: extra, cues, said } = expandKidQuery(q), qx = extra ? q + ' ' + extra : q;
     const qt = [...new Set(tokens(q.replace(FILLER, ' ') + ' ' + extra))], N = this.docs.length;
     const ents = this.entitiesIn(qx);
     const cueEnts = new Set(cues.map(c => this.nameMap.get(c)).filter(Boolean));
@@ -206,6 +211,14 @@ export class KnowledgeBase {
       if (f.status === 'fiction' && !wantStory) s -= 10;
       return { f, s };
     }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
-    return { hits: scored.slice(0, k), entities: [...ents], confident: ents.size > 0 && scored.length > 0 && scored[0].s >= 12 };
+    // subjects：问题在问的实体 / 知识点；pool：这些主题下的资料（离线作答只从同一主题里挑，避免答非所问）
+    // words：问题里哪些字是在指哪个主题（实体名，或命中口语规则的那几个字）
+    const words = [...this.names.filter(([n]) => q.includes(n)).map(([w, id]) => ({ w, id })),
+      ...said.flatMap(x => x.add.split(' ').map(a => this.nameMap.get(a)).filter(Boolean).map(id => ({ w: x.w, id })))];
+    const subjects = [...new Set([...ents, ...cueEnts, ...words.map(x => x.id)])];
+    const pool = scored.filter(x => subjects.includes(x.f.entity)).slice(0, 40);
+    return { hits: scored.slice(0, k), entities: [...ents], confident: ents.size > 0 && scored.length > 0 && scored[0].s >= 12, subjects, pool, words,
+      // 两地比较用：问题里点名的实体（长名优先，不重复算），以及某个实体的全部资料
+      named: text => [...this.entitiesIn(text)], factsOf: id => this.facts.filter(f => f.entity === id) };
   }
 }
