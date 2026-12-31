@@ -42,6 +42,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140c3a; fon
 .title-card { text-align: center; color: #fff; padding: 24px; }
 .title-card h1 { font-size: clamp(44px, 10vw, 84px); margin: 6px 0; letter-spacing: 6px; color: var(--sun); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink), 0 0 40px rgba(255,203,71,.5); }
 .title-card .sub { font-size: clamp(15px, 3.6vw, 20px); margin: 0 0 28px; opacity: .95; }
+.title-beta { width: fit-content; margin: -12px auto 20px; padding: 5px 14px; border: 2px solid var(--sun); border-radius: 999px; background: rgba(20,16,50,.75); color: var(--sun); font-size: 14px; font-weight: 800; }
 .title-card .hint { margin-top: 22px; font-size: 13px; opacity: .7; }
 .logo-orbit { width: 120px; height: 120px; margin: 0 auto; display: grid; place-items: center; border: 3px dashed rgba(255,255,255,.4); border-radius: 50%; animation: spin 14s linear infinite; }
 .logo-orbit span { font-size: 64px; animation: spin 14s linear infinite reverse; }
@@ -460,6 +461,7 @@ body.age-senior .craft-book small { font-size: 16px; }
   .logo-orbit span { font-size: 30px; }
   .title-card h1 { font-size: 36px; margin: 2px 0; }
   .title-card .sub { margin: 0 0 8px; }
+  .title-beta { margin: 0 auto 8px; padding: 2px 12px; }
   .title-card .hint { margin-top: 8px; }
   #btn-about { margin-top: 4px; }
 }
