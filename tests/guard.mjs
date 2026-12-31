@@ -194,7 +194,7 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
     if (hit < names.size * 0.98) bad.push(`"${t}"只答对 ${hit}/${names.size} 个主题`);
   }
   // 两地比较：资料不能同时说明两边时要说不知道，不能只报其中一边
-  for (const q of ['亚洲和非洲哪个面积大', '珠峰和乞力马扎罗山哪个高', '火星和地球哪个大？', '死海能淹死人吗', '上海有多大']) if (ask(q).sources.length) bad.push(`应说不知道：${q} → ${ask(q).body}`);
+  for (const q of ['火星和地球哪个大？', '死海能淹死人吗', '上海有多大']) if (ask(q).sources.length) bad.push(`应说不知道：${q} → ${ask(q).body}`);
   for (const [q, re] of [['尼罗河和亚马孙河哪条更长', /尼罗河/], ['最冷的大洲是哪个', /南极洲/], ['里海有多大', /37 万/], ['科罗拉多大峡谷当年是怎么被切出来的？', /科罗拉多河|切/]]) if (!re.test(ask(q).body)) bad.push(`没答对：${q} → ${ask(q).body}`);
   if (bad.length) { console.error('介绍与比较回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log(`介绍与比较回归通过：4 种问法 × ${names.size} 个主题`);
@@ -222,4 +222,20 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   bad.push(...keep.map(q => `追问丢了前文：${q}`));
   if (bad.length) { console.error('离线多轮回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log(`离线多轮回归通过：${fresh.length} 条新问题不受前文影响、7 条追问保留前文`);
+}
+
+// Q102：两地比较两边有同一口径的数字时一起给出（两个来源、不推算结论），缺一边或口径不同时说不知道
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type: 'kid' }));
+  const pairs = [['亚洲和非洲哪个面积大', /4400 万.*3020 万/], ['亚洲和非洲哪个大', /4400 万.*3020 万/], ['珠峰和乞力马扎罗山哪个高', /8848.*5895/], ['珠穆朗玛峰和富士山谁的海拔高', /8848.*3776/],
+    ['月球和火星哪个直径大', /3474.*6779/], ['火星和月球哪个大？', /6779.*3474/], ['长江和黄河哪条更长', /6300.*5464/], ['长江和尼罗河哪个长一些', /6300.*6670/], ['太平洋和大西洋哪个深', /4000.*3600/],
+    ['太平洋和大西洋哪个大', /1\.8 亿.*9300 万/], ['北美洲跟南美洲哪个面积小', /2422.*1797/], ['贝加尔湖和马里亚纳海沟哪个深', /1642.*11000/]];
+  const bad = [];
+  for (const [q, re] of pairs) { const r = ask(q); if (!re.test(r.body) || r.sources.length !== 2) bad.push(`没给出两边：${q} → ${r.body} ${r.sources}`); }
+  // 一边没数据 / 面积对直径 / 海拔对相对高度 / 名称认错 / 三个地点
+  const none = ['里海和贝加尔湖哪个大', '撒哈拉和月球哪个大', '火星和地球哪个大？', '乌鲁鲁和珠峰哪个高', '亚马孙河和撒哈拉哪个大', '亚洲、非洲和欧洲哪个大'];
+  bad.push(...none.filter(q => ask(q).sources.length).map(q => `应说不知道：${q} → ${ask(q).body}`));
+  if (bad.length) { console.error('两地比较回归失败\n' + bad.join('\n')); process.exit(1); }
+  console.log(`两地比较回归通过：${pairs.length} 条给两边数据、${none.length} 条说不知道`);
 }

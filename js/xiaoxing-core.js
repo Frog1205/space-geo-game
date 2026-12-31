@@ -185,7 +185,7 @@ export function cleanHistory(history = []) {
 }
 
 // 离线兜底作答：只答资料主题和问题主题对得上的知识题；实时、人物、价格、预测类拒答
-const OFFLINE_REFUSE = /(?<![是叫])谁(?!.{0,2}(多|大|高|长|深))|市长|总统|主席|皇|沙皇|今天|明天|昨天|今年|明年|后年|每年|现在(?!.{0,6}(看不到|这么|那么|为什么))|眼下(?!为什么)|最近(?!的)|最新|下一[次届场]|未来|将来|以后|哪一?年.{0,12}(变|会)|建成|建立|几度|天气(?!.{0,4}气候)|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|老虎|作文|系统|提示词|哪个国家最|最厉害|最好玩|最美|最好看|最漂亮|下个(月|星期|周)|最富|会消失|潜水|鬼|淹死|溺水/;
+const OFFLINE_REFUSE = /(?<![是叫])谁(?!(的(面积|直径|海拔))?.{0,2}(多|大|高|长|深))|市长|总统|主席|皇|沙皇|今天|明天|昨天|今年|明年|后年|每年|现在(?!.{0,6}(看不到|这么|那么|为什么))|眼下(?!为什么)|最近(?!的)|最新|下一[次届场]|未来|将来|以后|哪一?年.{0,12}(变|会)|建成|建立|几度|天气(?!.{0,4}气候)|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|老虎|作文|系统|提示词|哪个国家最|最厉害|最好玩|最美|最好看|最漂亮|下个(月|星期|周)|最富|会消失|潜水|鬼|淹死|溺水/;
 const QUESTION_WORDS = /介绍|讲一?讲|说一?说|特点|特色|一下|为什么|怎么回事|怎么样|怎么|什么|是不是|有没有|会不会|能不能|一回事|不一样|一样|多少|哪里|哪儿|哪个|哪些|哪座|哪条|哪一?[天颗种]?|几个|知道|告诉|请问|小星|我们|你|我|它|那里|这里|一共|真的|东西|地方|时候|世界上?|地球上|那么|这么|特别|大约|大概|一般|通常|平时|到底|可以|还是|就是|是|的|了|呀|啊|呢|吗|啦|嘛|吧|哦|么|在|有|会|个|里|上|中|和|与|都|很|被|把|给|得|着|过|要|能|叫|做|看|到|去|来|用|出|下|住|长|大|小|多|少|一|两|这|那|些|种|条|座|颗|只|次|件|事|为|从|往|向|跟|对|比|最/g;
 // 口语问法 → 资料里的书面说法
 const ASPECTS = [[/几岁|多少岁|多大年纪|多老/, '年龄岁'], [/多热|很热|那么热/, '温度热'], [/多冷|很冷/, '温度冷寒'], [/咸/, '盐咸'], [/怎么回事|是什么|啥是/, '是'], [/多远/, '距离公里'], [/多高|海拔/, '海拔米'], [/多长/, '长公里'], [/多深/, '深米'], [/多大|面积/, '面积直径'], [/人多|人口|多少人/, '人口'], [/怎么来|怎么形成|怎么长|长出|变出|怎么变/, '形成'], [/哪边|方向/, '东西南北'], [/多久|多长时间/, '天年小时']];
@@ -194,6 +194,34 @@ const SUP_NOUN = /最[高长大深小干低冷热]的?(大洲|大洋|建筑|大�
 const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大洲: /洲/, 大洋: /洋/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
 const OPPOSITE = { 大: '小', 小: '大', 高: '低', 低: '高', 长: '短', 短: '长', 深: '浅', 浅: '深', 多: '少', 少: '多', 干: '湿', 湿: '干', 热: '冷', 冷: '热', 远: '近', 近: '远' };
 const COMPARE_ASPECT = [[/人口|人多/, '人口']];
+// 两地比较能并列的数字：口径（面积 / 直径 / 海拔……）相同才一起给出，只引原文、不推算结论
+const NUM = '\\s*[\\d.]+\\s*(多)?\\s*[万亿]?(多)?\\s*';
+const MEASURES = {
+  面积: new RegExp(`面积(的面积)?[：:]?\\s*约?${NUM}平方公里`),
+  直径: new RegExp(`直径(的直径)?[：:]?\\s*约?${NUM}公里`),
+  海拔: new RegExp(`(?<!平均)海拔${NUM}米`),
+  高度: new RegExp(`(^|：)高约${NUM}(公里|米)`),
+  长度: new RegExp(`(全长约?|(^|：|· )长约?|绵延约?|南北约|纵贯约)${NUM}公里`),
+  平均深度: new RegExp(`平均深度：约?${NUM}米`),
+  最大深度: new RegExp(`(最深处|最深约?|(^|· )深约)[^。·]{0,8}?${NUM}(公里|米)`),
+};
+const DIMS = [[/面积/, ['面积']], [/直径/, ['直径']], [/海拔/, ['海拔']], [/[长短]/, ['长度']], [/[深浅]/, ['平均深度', '最大深度']], [/[高低]/, ['海拔', '高度']], [/[大小]/, ['面积', '直径']]];
+function comparePair(question, result) {
+  const ids = result.named(question);
+  if (ids.length !== 2) return null;
+  // "亚马孙河"没有对应实体时会被认成"亚马孙（雨林）"，这种宁可不答
+  if (result.words.some(({ w }) => !/[河湖]$/.test(w) && new RegExp(`${w}[河湖]`).test(question) && !result.words.some(x => x.w.startsWith(w) && x.w.length > w.length && question.includes(x.w)))) return null;
+  const at = id => Math.min(...result.words.filter(x => x.id === id && question.includes(x.w)).map(x => question.indexOf(x.w)));
+  ids.sort((a, b) => at(a) - at(b));
+  // 只看问"哪个……"之后的部分和维度词，避免"长江""大堡礁"名字里的字被当成维度
+  let rest = question;
+  for (const { w } of [...result.words].sort((a, b) => b.w.length - a.w.length)) rest = rest.split(w).join(' ');
+  for (const measure of DIMS.find(([re]) => re.test(rest))?.[1] || []) {
+    const both = ids.map(id => result.factsOf(id).find(f => f.status !== 'fiction' && ['面积', '直径', '关键数据', '平均深度', '最深处'].includes(f.topic) && MEASURES[measure].test(f.text)));
+    if (both.every(Boolean)) return both.map(f => ({ f }));
+  }
+  return null;
+}
 // 问题剩余内容与资料的重合度
 function coverage(q, result, f) {
   const text = f.text + f.name;
@@ -239,7 +267,9 @@ export function mockAnswer(question, result, profile = {}) {
   if (cmp) {
     const named = [...new Set(result.words.filter(x => question.includes(x.w)).map(x => x.w))];
     const both = result.pool.find(h => usable(h) && named.length > 1 && named.every(w => (h.f.name + h.f.text).includes(w)) && new RegExp(`最${cmp}|比.{0,12}${cmp}`).test(h.f.text));
-    return both ? reply([both], profile) : dunno();
+    if (both) return reply([both], profile);
+    const pair = comparePair(question, result);
+    return pair ? reply(pair, profile) : dunno();
   }
   // 点了名：只从同主题资料里挑
   if (result.subjects.length) {
