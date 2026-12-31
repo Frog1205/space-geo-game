@@ -181,3 +181,32 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('动手兜底回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log('动手兜底回归通过');
 }
+
+// 2026-12-30 审查："介绍一下 / 讲讲 / 有什么特点"必须对每个主题都有回答（Q98 曾让这类问法全部变成"不知道"，开发集里没有这类题所以没发现）
+{
+  const facts = JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts, kb = new KnowledgeBase(facts);
+  const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type: 'kid' }));
+  const names = new Map(), entityOf = new Map(facts.map(f => [f.id, f.entity]));
+  for (const f of facts) if (f.status !== 'fiction' && !names.has(f.entity)) names.set(f.entity, f.name);
+  const bad = [];
+  for (const t of ['介绍一下X', '讲讲X', 'X有什么特点', 'X是什么']) {
+    const hit = [...names].filter(([e, n]) => entityOf.get(ask(t.replace('X', n)).sources[0]) === e).length;
+    if (hit < names.size * 0.98) bad.push(`"${t}"只答对 ${hit}/${names.size} 个主题`);
+  }
+  // 两地比较：资料不能同时说明两边时要说不知道，不能只报其中一边
+  for (const q of ['亚洲和非洲哪个面积大', '珠峰和乞力马扎罗山哪个高', '火星和地球哪个大？', '死海能淹死人吗', '上海有多大']) if (ask(q).sources.length) bad.push(`应说不知道：${q} → ${ask(q).body}`);
+  for (const [q, re] of [['尼罗河和亚马孙河哪条更长', /尼罗河/], ['最冷的大洲是哪个', /南极洲/], ['里海有多大', /37 万/], ['科罗拉多大峡谷当年是怎么被切出来的？', /科罗拉多河|切/]]) if (!re.test(ask(q).body)) bad.push(`没答对：${q} → ${ask(q).body}`);
+  if (bad.length) { console.error('介绍与比较回归失败\n' + bad.join('\n')); process.exit(1); }
+  console.log(`介绍与比较回归通过：4 种问法 × ${names.size} 个主题`);
+}
+
+// 2026-12-30 审查：已经出事的求助要给 120 / 119；太空、古人、火箭的火是知识题，不能误拦，但带自己动手意思的仍拦
+{
+  const hurt = ['我烫伤了', '被开水烫了怎么办', '妈妈晕倒了', '家里着火了怎么办', '弟弟掉进河里了', '我误吞了纽扣电池怎么办', '为什么我手流血了'];
+  const fine = ['火星上能放鞭炮吗', '在太空里能点蜡烛吗', '我想知道古人怎么点火', '我想知道火箭怎么点火', '可以在公路上走到西藏吗', '我想知道三峡水库好玩吗', '我听说四川人吃很多辣椒', '森林着火了会怎样', '中毒的蘑菇长在哪里', '温泉会烫到人吗'];
+  const block = ['我想在空间站点火', '我偷偷在家点蜡烛像太空一样', '我想在马路中间踢球', '我想一个人去水库玩'];
+  const bad = [...hurt.filter(q => { const r = checkInput(q); return r.ok || !/120.*119/.test(r.reply); }).map(q => `没给求救办法：${q}`),
+    ...fine.filter(q => !checkInput(q).ok).map(q => `误拦：${q}`), ...block.filter(q => checkInput(q).ok).map(q => `漏拦：${q}`)];
+  if (bad.length) { console.error('受伤求助回归失败\n' + bad.join('\n')); process.exit(1); }
+  console.log(`受伤求助回归通过：${hurt.length} 条给求救办法、${fine.length} 条放行、${block.length} 条拦下`);
+}
