@@ -26,6 +26,7 @@ const INTENTS = [
 // ① 俗称 / 昵称 → 知识库里的正式名称  ② 现象的口语描述 → 知识点名称  ③ 口语里的"第一个 / 最……"
 const KID_RULES = [
   // ① 俗称 / 昵称
+  [/最深的?(那[条个])?海沟|海沟.{0,3}最深/, '马里亚纳海沟'],
   [/月亮|月宫|玉兔|嫦娥(奔月)?的?月/, '月球'],
   [/太阳公公|大太阳/, '太阳'],
   [/红红的(那颗)?(星|行星)|红色星球|红星星|火红的星/, '火星'],
@@ -164,6 +165,8 @@ function tokens(s) {
   return out;
 }
 const GENERIC_PART = new Set(['特点', '方向', '公转', '演化', '发展', '岛屿']);
+// 常见写法归一到资料里的写法（只认地理名词，免得把公司名也改掉）
+const respell = q => q.replace(/亚马逊(?=河|雨林|热带|森林|平原|流域)/g, '亚马孙');
 export class KnowledgeBase {
   constructor(facts) {
     // 专家标为"有误 / 存疑"的条目（expert-flagged）不参与检索，小星宁可拒答也不引用（12-13 审查）
@@ -187,11 +190,12 @@ export class KnowledgeBase {
     this.names = [...names.entries()].sort((a, b) => b[0].length - a[0].length);
   }
   entitiesIn(q) {
-    const found = new Set(); let rest = q;
+    const found = new Set(); let rest = respell(q);
     for (const [name, id] of this.names) if (rest.includes(name)) { found.add(id); rest = rest.split(name).join('□'); }
     return found;
   }
   search(q, k = 5) {
+    q = respell(q);
     const { text: extra, cues, said } = expandKidQuery(q), qx = extra ? q + ' ' + extra : q;
     const qt = [...new Set(tokens(q.replace(FILLER, ' ') + ' ' + extra))], N = this.docs.length;
     const ents = this.entitiesIn(qx);

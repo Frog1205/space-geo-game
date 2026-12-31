@@ -245,3 +245,16 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('两地比较回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log(`两地比较回归通过：${pairs.length} 条给两边数据、${none.length} 条说不知道`);
 }
+
+// Q104：常见写法、"多大"答直径面积、最深的海沟
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const cases = [['亚马逊雨林在哪里', /南美洲/], ['亚马逊雨林有多大', /550 万/], ['亚马逊河有多长', /6400/], ['太阳有多大', /直径约为140万/], ['太阳多大呀？', /直径约为140万/], ['世界上最深的海沟是哪里', /马里亚纳/], ['最深的海沟叫什么', /马里亚纳/]];
+  const bad = [];
+  for (const type of ['kid', 'adult']) for (const [q, re] of cases) {
+    const body = splitSources(mockAnswer(q, kb.search(q, 6), { type })).body;
+    if (!re.test(body) || (q.startsWith('太阳') && /天文单位/.test(body))) bad.push(`${type} ${q} → ${body}`);
+  }
+  if (bad.length) { console.error('常见问法回归失败\n' + bad.join('\n')); process.exit(1); }
+  console.log(`常见问法回归通过：${cases.length} 条 × 2 个档位`);
+}

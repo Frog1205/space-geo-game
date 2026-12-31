@@ -254,6 +254,7 @@ export function mockAnswer(question, result, profile = {}) {
     return `这个我还不知道，我去星图资料库查一查！${tip && !care ? `要不要先去看看「${tip}」？` : care}\n【来源 无】`;
   };
   if (OFFLINE_REFUSE.test(question)) return dunno();
+  question = question.replace(/亚马逊(?=河|雨林|热带|森林|平原|流域)/g, '亚马孙');   // 与 knowledge.js 的归一一致
   // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
   const askWater = /有水/.test(question);
   const usable = h => (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')));
@@ -282,14 +283,16 @@ export function mockAnswer(question, result, profile = {}) {
   // 点了名：只从同主题资料里挑
   if (result.subjects.length) {
     const want = bigrams(question);
+    // 问"多大"时优先给写着直径 / 面积的资料（"太阳有多大"不能答日地距离）
+    const askSize = /(?<!拉)多大(?!年|了)/.test(question), sized = h => /直径|面积/.test(h.f.text);
     const ranked = pool.map(h => {
       const c = coverage(question, result, h.f);
       const shared = [...bigrams(h.f.text)].filter(b => want.has(b)).length;
-      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 };
+      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 + (askSize && sized(h) ? 8 : 0) };
     }).sort((a, b) => b.rank - a.rank);
     const best = ranked[0];
     if (best && (best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
-      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9)].slice(0, n);
+      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9 && (!askSize || !sized(best) || sized(h)))].slice(0, n);
       return reply(used, profile);
     }
     // 同主题里没有：问"最深的湖"时，检索结果里写着"最深的湖"的那条也算对题
