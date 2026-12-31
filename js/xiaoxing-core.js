@@ -190,8 +190,8 @@ const QUESTION_WORDS = /介绍|讲一?讲|说一?说|特点|特色|一下|为什
 // 口语问法 → 资料里的书面说法
 const ASPECTS = [[/几岁|多少岁|多大年纪|多老/, '年龄岁'], [/多热|很热|那么热/, '温度热'], [/多冷|很冷/, '温度冷寒'], [/咸/, '盐咸'], [/怎么回事|是什么|啥是/, '是'], [/多远/, '距离公里'], [/多高|海拔/, '海拔米'], [/多长/, '长公里'], [/多深/, '深米'], [/多大|面积/, '面积直径'], [/人多|人口|多少人/, '人口'], [/怎么来|怎么形成|怎么长|长出|变出|怎么变/, '形成'], [/哪边|方向/, '东西南北'], [/多久|多长时间/, '天年小时']];
 
-const SUP_NOUN = /最[高长大深小干低冷热]的?(大洲|大洋|建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|洋|城市|国家|火山|行星|恒星|星)/;
-const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大洲: /洲/, 大洋: /洋/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
+const SUP_NOUN = /最[高长大深小干低冷热]的?(大洲|大洋|建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|海洋|洋|城市|国家|火山|行星|恒星|星)/;
+const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大洲: /洲/, 大洋: /洋/, 海洋: /洋/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
 const OPPOSITE = { 大: '小', 小: '大', 高: '低', 低: '高', 长: '短', 短: '长', 深: '浅', 浅: '深', 多: '少', 少: '多', 干: '湿', 湿: '干', 热: '冷', 冷: '热', 远: '近', 近: '远' };
 const COMPARE_ASPECT = [[/人口|人多/, '人口']];
 // 两地比较能并列的数字：口径（面积 / 直径 / 海拔……）相同才一起给出，只引原文、不推算结论
@@ -254,6 +254,8 @@ export function mockAnswer(question, result, profile = {}) {
     return `这个我还不知道，我去星图资料库查一查！${tip && !care ? `要不要先去看看「${tip}」？` : care}\n【来源 无】`;
   };
   if (OFFLINE_REFUSE.test(question)) return dunno();
+  // 资料里没有按国家分的冷热之最，不能拿全球的大洋 / 大洲顶替
+  if (/(中国|美国|俄罗斯|日本|国内|我们国家).{0,3}(最[冷热](的(地方|地区))|(哪里|哪儿|什么地方)最[冷热])/.test(question)) return dunno();
   question = question.replace(/亚马逊(?=河|雨林|热带|森林|平原|流域)/g, '亚马孙');   // 与 knowledge.js 的归一一致
   // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
   const askWater = /有水/.test(question);
@@ -285,14 +287,22 @@ export function mockAnswer(question, result, profile = {}) {
     const want = bigrams(question);
     // 问"多大"时优先给写着直径 / 面积的资料（"太阳有多大"不能答日地距离）
     const askSize = /(?<!拉)多大(?!年|了)/.test(question), sized = h => /直径|面积/.test(h.f.text);
+    // "最大的海洋"要给写着"最大……大洋"的那条，不能给"流量最大的洋流"（在南大洋资料里）
+    const kind = noun && (/^(大洋|海洋|洋)$/.test(noun) ? '(大洋|海洋)' : noun);
+    const supRe = kind && sups.length === 1 && new RegExp(`最${sups[0]}[^，。！]{0,6}${kind}(?!流)`);
+    // 短的成因问句（"地震是怎么发生的"）优先给知识点的定义句（每个知识点的第一条），不给避险、土壤之类的旁支
+    // 去掉主题词和问法后不能再剩别的字（"地震云是怎么形成的"不算问地震）
+    const cause = /为什么会(有|喷发)|怎么(形成|发生)的/.test(question) && ![...result.words].sort((a, b) => b.w.length - a.w.length)
+      .reduce((q, x) => q.split(x.w).join(''), question).replace(/为什么|怎么|形成|发生|喷发|白天|黑夜|[是会有的和呀呢啊？?。！!\s]/g, '');
+    const lead = h => h.f.entity.startsWith('gen-') && result.factsOf(h.f.entity)[0]?.id === h.f.id;
     const ranked = pool.map(h => {
       const c = coverage(question, result, h.f);
       const shared = [...bigrams(h.f.text)].filter(b => want.has(b)).length;
-      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 + (askSize && sized(h) ? 8 : 0) };
+      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 + (askSize && sized(h) ? 8 : 0) + (supRe && supRe.test(h.f.text) ? 20 : 0) + (cause && lead(h) ? 20 : 0) };
     }).sort((a, b) => b.rank - a.rank);
     const best = ranked[0];
-    if (best && (best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
-      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9 && (!askSize || !sized(best) || sized(h)))].slice(0, n);
+    if (best && ((cause && lead(best)) || best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
+      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9 && (!supRe || !supRe.test(best.f.text) || supRe.test(h.f.text)) && (!askSize || !sized(best) || sized(h)))].slice(0, n);
       return reply(used, profile);
     }
     // 同主题里没有：问"最深的湖"时，检索结果里写着"最深的湖"的那条也算对题

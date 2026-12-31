@@ -258,3 +258,17 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('常见问法回归失败\n' + bad.join('\n')); process.exit(1); }
   console.log(`常见问法回归通过：${cases.length} 条 × 2 个档位`);
 }
+
+// Q105：之最要对到同一类东西；短的成因问句答定义句
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const cases = [['最大的海洋是哪个', /太平洋/], ['最冷的地方是哪里', /南极洲/], ['世界上哪里最冷', /南极洲/], ['中国最冷的地方是哪里', /还不知道/],
+    ['为什么会有白天和黑夜', /自转/], ['月亮为什么会变形状', /月相/], ['地震是怎么发生的', /能量快速释放/], ['火山为什么会喷发', /岩浆/], ['潮汐是怎么形成的', /引力/]];
+  const bad = [];
+  for (const type of ['kid', 'adult']) for (const [q, re] of cases) {
+    const body = splitSources(mockAnswer(q, kb.search(q, 6), { type })).body;
+    if (!re.test(body)) bad.push(`${type} ${q} → ${body.slice(0, 40)}`);
+  }
+  if (bad.length) { console.error('Q105 回归失败：\n' + bad.join('\n')); process.exit(1); }
+  console.log(`常见问法回归通过：${cases.length} 条 × 儿童 / 成人`);
+}
