@@ -1,3 +1,4 @@
+import { initCover } from './cover.js';
 import * as THREE from 'three';
 import { HubScene } from './hub.js';
 import { EarthScene, lonLatToVec } from './earth.js';
@@ -79,12 +80,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { stopSpeech(); pauseAudio(); }
   else { resumeAudio(); clock.update(); clock.getDelta(); quality.samples.length = 0; }
 });
+let warm = 3;
 function loop(now = performance.now()) {
   adaptQuality(now);
   clock.update();
   const dt = Math.min(MAX_DT, clock.getDelta()); lastDt = dt;
-  current.update(dt);
-  current.render();
+  if (mode !== 'title' || warm > 0) { warm--; current.update(dt); current.render(); }   // 封面不透明：预热 3 帧后不再渲染看不见的 3D 场景
   requestAnimationFrame(loop);
 }
 loop();
@@ -266,17 +267,18 @@ detective = initDetective(ctx);
 $('#guide-chat').addEventListener('click', () => chat.toggle());
 
 // ---------- 开始 ----------
+const cover = initCover();
 // 首次启动选择年龄档：没有存档、没选过、没做过新手引导才问；自动化浏览器（navigator.webdriver）默认跳过，测试可加 ?agepick=1 强制显示
 const needAgePick = () => (new URLSearchParams(location.search).has('agepick') || !navigator.webdriver)
   && !progress.setting('age') && !progress.flag('onboarded') && !progress.flag('ageAsked');
 function beginGame() {
-  show($('#title'), false);
+  cover.leave();
   show($('#hud'));
   enterHub(true);
 }
 function renderTitleSave() {
   const n = Object.keys(progress.state.found || {}).length, has = progress.state.xp > 0 || n > 0;
-  $('#btn-start').textContent = has ? '🚀 继续探险' : '🚀 开始探索';
+  $('#btn-start').textContent = has ? '继续探险' : '开始探索';
   const t = $('#title-save'); t.classList.toggle('hidden', !has);
   if (has) t.textContent = `Lv.${progress.level} ${rankOf(progress.level).title} · 已发现 ${n} 处`;
 }

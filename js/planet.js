@@ -9,7 +9,7 @@ const R = 1;
 export function marker(types, type) {
   const g = new THREE.Group(), col = types[type].color;
   const mat = new THREE.MeshLambertMaterial({ color: col });
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 8), new THREE.MeshLambertMaterial({ color: 0x1b2552 })); pole.position.y = 0.7;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 8), new THREE.MeshLambertMaterial({ color: 0x14303f })); pole.position.y = 0.7;
   const top = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), mat); top.position.y = 1.55;
   if (types[type].flag) { const flag = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.05), mat); flag.position.set(0.42, 1.2, 0); g.add(pole, flag); }
   else g.add(pole, top);
@@ -40,7 +40,7 @@ export class PlanetScene {
     scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12 })));
     this.globe = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 72), new THREE.MeshLambertMaterial({ map: this.paint(this.small() ? 1024 : 2048) }));
     scene.add(this.globe);
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 64, 48), new THREE.MeshBasicMaterial({ color: 0x1b2552, side: THREE.BackSide })));
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 64, 48), new THREE.MeshBasicMaterial({ color: 0x14303f, side: THREE.BackSide })));
     const up = new THREE.Vector3(0, 1, 0);
     this.markerGroup = new THREE.Group(); scene.add(this.markerGroup);
     for (const m of this.data) {

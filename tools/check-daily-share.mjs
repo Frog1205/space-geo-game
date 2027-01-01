@@ -13,6 +13,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
     for (let i = 0; i < 3; i++) { await p.click('.daily-opt'); await p.waitForTimeout(150); if (i < 2) await p.click('#daily-next'); else await p.evaluate(() => document.querySelector('#daily-next')?.click()); await p.waitForTimeout(150); }
     await p.waitForSelector('#daily-share', { timeout: 5000 });
     const tag = `${name} ${perm ? '有权限' : '无权限'}`;
+    await p.evaluate(() => { const c = document.querySelector('#celebrate'); if (!c.classList.contains('hidden')) c.querySelector('button')?.click(); }); await p.waitForTimeout(200);   // 当天题目答对较多会升级，先关掉庆祝弹窗
     await p.click('#daily-share'); await p.waitForTimeout(300);
     const msg = await p.textContent('#daily-share-msg');
     if (perm && !opts.isMobile) {

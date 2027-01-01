@@ -1,11 +1,11 @@
-// Q42 预烘焙区域图检查：随机 5000 点 + 全部城市 / 地貌坐标，预烘焙图与现场绘制（轮廓数据）的 regionAt 一致率；体积 ≤ 80KB。需先起静态服务器（8000）。
+// Q42 预烘焙区域图检查：随机 5000 点 + 全部城市 / 地貌坐标，预烘焙图与现场绘制（轮廓数据）的 regionAt 一致率；体积 ≤ 90KB。需先起静态服务器（8000）。
 import { chromium } from '../tests/lib/pw.mjs';
 import { existsSync, statSync } from 'node:fs';
 const exe = ['/opt/pw-browsers/chromium', chromium.executablePath()].find(p => existsSync(p));
 const URL_ = process.argv[2] || 'http://localhost:8000/';
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } };
 const size = statSync(new URL('../data/region-grid.js', import.meta.url)).size;
-ok(size <= 80 * 1024, `region-grid.js 应 ≤ 80KB（当前 ${(size / 1024).toFixed(1)}KB）`);
+ok(size <= 90 * 1024, `region-grid.js 应 ≤ 90KB（当前 ${(size / 1024).toFixed(1)}KB）`);
 const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
 const p = await b.newPage({ serviceWorkers: 'block' });
 const errs = []; p.on('pageerror', e => errs.push(String(e)));

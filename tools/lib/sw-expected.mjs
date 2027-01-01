@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 const RUNTIME_UNUSED = new Set(['data/audit-new-facts.json', 'data/audit-quizbank.json', 'data/general-facts.json', 'data/sources.json', 'data/reviews.json']);
 const list = (d) => readdirSync(d).filter(f => statSync(`${d}/${f}`).isFile()).map(f => `${d}/${f}`);
 export function expectedSw() {
-  const files = ['index.html', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'css/style.css',
+  const files = ['index.html', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'css/style.css', ...list('assets').filter(f => f.includes('cover-')),
     ...list('js'), ...list('lib'), ...list('data').filter(f => (f.endsWith('.js') || f.endsWith('.json')) && !RUNTIME_UNUSED.has(f)), 'assets/earth-continent-2048.webp'];
   // 文本文件按 LF 计算哈希：Windows 上检出成 CRLF 时版本号与 Linux 一致（12-16 审查）
   const TEXT = /\.(js|mjs|json|html|css|svg|webmanifest)$/;

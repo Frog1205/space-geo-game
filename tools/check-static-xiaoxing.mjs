@@ -22,6 +22,7 @@ for (const [dev, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], [
     const chips = await p.$$('.chat-presets .qchip');
     for (let i = 0; i < Math.min(3, chips.length); i++) {
       const t = await ask(async () => { await (await p.$$('.chat-presets .qchip'))[i].click(); });
+      const mw = await p.evaluate(() => [...document.querySelectorAll('.chat-log .msg.bot')].at(-1).offsetWidth); ok(mw > 180, `${tag} 小星回答气泡过窄（${mw}px，曾与头像 .bot 样式冲突）`);
       ok(/知识来源/.test(t) && t.length > 15, `${tag} 预设问题 ${i + 1} 应有回答与"知识来源"（实际 ${JSON.stringify(t.slice(0, 40))}）`);
     }
     // Q96：儿童档回答 ≥16px 且隐藏离线标记；长辈档 18px 且保留离线标记；手机无横向溢出

@@ -85,7 +85,7 @@ export function initChat({ progress, onOpen = () => {}, onSource = () => {} }) {
   const head = panel.querySelector('.chat-head b');
   function setMascot(m) {
     mascot = m; history.length = 0; log.innerHTML = '';
-    head.textContent = m ? `${m.emoji} ${m.name}` : '🤖 小星';
+    head.textContent = m ? `${m.emoji} ${m.name}` : '小星';
     // 吉祥物模式：预设问题换成这座城市的（都能在知识库里找到答案）
     const qs = m ? [`${m.cityName}在哪个大洲？`, `${m.cityName}的地理位置有什么特点？`, `${m.cityName}大概有多少人？`] : PRESETS;
     presets.innerHTML = qs.map(q => `<button type="button" class="qchip">${esc(q)}</button>`).join('');

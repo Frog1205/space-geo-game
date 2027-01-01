@@ -12,7 +12,12 @@ ok(keys.length >= 6 && keys.length <= 8, `轮廓分组应为大洲级（6–8 �
 ok(keys.every(k => /^[A-Z]{2}$/.test(k) || k === 'ICE'), `分组名应为大洲代码（ICE=格陵兰冰盖）：${keys}`);
 const { CONTINENTS } = await import('../data/world.js');
 ok(keys.every(k => k === 'ICE' || CONTINENTS[k]), '轮廓分组应与 data/world.js 的大洲一致');
-const DRAW = ['js/texture.js', 'js/earth.js', 'js/moon.js', 'js/mars.js', 'js/planet.js', 'js/postcard.js', 'tools/bake-textures.cjs'];
+// 地图完整性：没有横穿地图的错误直边；西伯利亚北部、南极大陆存在；欧洲不越过大西洋
+const inside = (k, x, y) => S[k].some(poly => poly.reduce((c, r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }, false));
+for (const k of keys) ok(!S[k].flat().some(r => r.some((q, i) => i && Math.abs(q[0] - r[i - 1][0]) > 20 && q[1] > -89)), `${k} 轮廓有跨越 20° 以上经度的错误直边（180° 经线处理）`);
+for (const [k, x, y, name] of [['AS', 125, 67, '雅库特北部'], ['AS', -173, 66.5, '楚科奇东端'], ['AS', 90, 67, '西伯利亚'], ['AN', 90, -80, '东南极'], ['AN', -110, -80, '西南极'], ['EU', 25, 66.8, '拉普兰']]) ok(inside(k, x, y), `${name}应属于 ${k}`);
+for (const [x, y, name] of [[-40, 66, '北大西洋'], [-100, 66, '加拿大北部']]) ok(!inside('EU', x, y), `${name}不应属于欧洲`);
+const DRAW = ['tools/build-cover.mjs', 'js/texture.js', 'js/earth.js', 'js/moon.js', 'js/mars.js', 'js/planet.js', 'js/postcard.js', 'tools/bake-textures.cjs'];
 for (const f of DRAW) { let t = ''; try { t = rd(f); } catch { continue; } ok(!/countries|admin[-_ ]?[01]|geojson|boundary_lines|国界线|行政边界/i.test(t.replace(/不表示国界/g, '')), `${f} 含国界 / 行政边界相关绘制字样`); }
 
 // ② 文本表述（知识库、地点、故事、题库、界面）
