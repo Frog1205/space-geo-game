@@ -168,9 +168,8 @@ body.age-senior .title-beta { font-size: 17px; } body.age-senior .cv-place { fon
 .chip { display: inline-block; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 10px; background: var(--primary); color: #fff; }
 .card h2 { margin: 3px 0 0; font-size: 24px; line-height: 1.2; }
 .card-en { font-size: 12px; color: #5d7680; font-weight: 600; }
-.stamp { margin: 12px 0 0; display: inline-block; transform: rotate(-4deg); font-weight: 900; color: #e5484d; border: 3px dashed #e5484d; border-radius: 10px; padding: 3px 10px; animation: stamp .5s cubic-bezier(.3,1.8,.5,1); }
-.stamp b { color: var(--mint); margin-left: 4px; }
-@keyframes stamp { from { transform: scale(2.4) rotate(-14deg); opacity: 0; } }
+.stamp { margin: 12px 0 0; display: inline-block; transform: rotate(-3deg); font-weight: 900; color: #b3382a; border: 3px solid currentColor; outline: 1.5px solid currentColor; outline-offset: -7px; border-radius: 6px; padding: 7px 15px; }
+.stamp b { margin-left: 4px; }
 .card-body { margin-top: 12px; font-size: 15px; line-height: 1.7; }
 .card-body .lead { font-size: 16px; font-weight: 700; margin: 0 0 10px; }
 .card-body .stat { background: #fff4cc; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 10px; font-weight: 800; font-size: 14px; margin-bottom: 10px; }
@@ -186,7 +185,7 @@ body.age-senior .title-beta { font-size: 17px; } body.age-senior .cv-place { fon
 .deep { margin-top: 6px; }
 .deep summary { cursor: pointer; font-weight: 800; color: var(--primary-d); list-style: none; padding: 6px 0; }
 .deep summary::-webkit-details-marker { display: none; }
-.deep summary::before { content: '🔍 '; }
+.deep summary::before { content: '▸ '; } .deep[open] summary::before { content: '▾ '; }
 .deep p { margin: 4px 0 0; }
 .card-actions { display: flex; gap: 8px; margin-top: 12px; }
 .mini-quest { margin-top: 8px; font-size: 13px; color: #4c6671; }
@@ -226,6 +225,40 @@ body.age-senior .title-beta { font-size: 17px; } body.age-senior .cv-place { fon
 .seg button { font-family: inherit; font-weight: 700; border: none; background: #fff; padding: 6px 10px; cursor: pointer; font-size: 13px; }
 .seg button.on { background: var(--sun); }
 .fineprint { font-size: 12px; color: #5d7680; line-height: 1.6; margin-bottom: 0; }
+/* 盖章：一页护照滑出 → 木柄章落下 → 飞进图鉴按钮。全程不接收点击 */
+.stp { position: fixed; z-index: 44; width: 236px; margin: -130px 0 0 -118px; pointer-events: none; animation: stp-in .26s cubic-bezier(.2,.9,.3,1.15) backwards; }
+.stp.fly { transition: transform .42s cubic-bezier(.5,-.1,.9,.6), opacity .42s ease-in; transform: translate(var(--dx), var(--dy)) scale(.1) rotate(16deg); opacity: .2; }
+.stp-page { padding: 16px 20px 12px; border-radius: 12px; background: #fbf7ea; box-shadow: 0 0 0 6px #17566b, 0 10px 0 6px rgba(8,30,40,.5); animation: stp-thud .2s .44s; }
+.stp-page .stampcell { min-height: 150px; animation: stp-ink .16s .44s backwards; }
+.stp-page .stampcell .pic { width: 64px; height: 64px; } .stp-page .stampcell .pic.city { width: 112px; height: 48px; } .stp-page .stampcell .pic.land { width: 96px; height: 96px; } .stp-page .stampcell .n { font-size: 19px; }
+.stp-n { margin: 12px 0 0; display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; color: #12566a; }
+.stp-tool { position: absolute; left: 50%; top: -22px; width: 176px; margin-left: -88px; animation: stp-tool .74s .14s both; }
+.stp-blot { position: absolute; left: 50%; top: 96px; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: var(--ink2); animation: stp-blot .38s .45s cubic-bezier(.1,.8,.4,1) both; }
+@keyframes stp-in { from { transform: translateY(70px) rotate(-5deg); opacity: 0; } }
+@keyframes stp-tool { 0% { transform: translateY(-190px) rotate(-14deg); opacity: 0; } 22% { transform: translateY(-120px) rotate(-8deg); opacity: 1; } 42%, 52% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-170px) rotate(10deg); opacity: 0; } }
+@keyframes stp-ink { from { opacity: 0; } }
+@keyframes stp-thud { 30% { transform: translateY(5px) scale(.975); } 65% { transform: translateY(-2px); } }
+@keyframes stp-blot { from { transform: none; opacity: 0; } 20% { opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
+#btn-passport.got { animation: stp-got .4s; } @keyframes stp-got { 40% { transform: scale(1.16) rotate(-4deg); background: #f6cf7c; } }
+/* 奖章 / 升级 / 路线 */
+.burst.art { position: relative; font-size: 16px; animation: none; display: grid; place-items: center; min-height: 172px; margin: 4px 0 10px; }
+.cel-medal { transform-origin: 50% -30px; animation: cel-swing 1.5s cubic-bezier(.3,.6,.4,1) backwards; }
+.cel-medal::before { content: ""; display: block; width: 62px; height: 66px; margin: -18px auto -12px; background: linear-gradient(90deg, #a93523 0 22%, #cf3d28 22% 40%, #fff3d6 40% 60%, #cf3d28 60% 78%, #a93523 78%); clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%); }
+.cel-medal .medal { width: 108px; height: 108px; margin: 0 auto; border: 6px solid #c9892b; background: #f6cf7c; box-shadow: inset 0 0 0 4px #fff3d6, 0 6px 0 #8f5d18; } .cel-medal .medal .ico { width: 56px; height: 56px; opacity: 1; }
+@keyframes cel-swing { 0% { transform: translateY(-170px) rotate(18deg); opacity: 0; } 30% { transform: rotate(-13deg); opacity: 1; } 52% { transform: rotate(8deg); } 74% { transform: rotate(-4deg); } 100% { transform: none; } }
+.cel-id { position: relative; width: 236px; height: 156px; border-radius: 10px; background: #d9ebe4; box-shadow: 0 0 0 5px #17566b; overflow: hidden; animation: stp-in .3s backwards; }
+.cel-id i { position: absolute; left: 14px; bottom: 0; width: 104px; height: 136px; background: url(../assets/cover-walker.svg) 42.857% 0 / 800% 100% no-repeat; animation: cel-hop .9s .15s cubic-bezier(.3,.1,.4,1) backwards; }
+.cel-id::before { content: ""; position: absolute; left: -40px; bottom: -232px; width: 250px; height: 250px; border-radius: 50%; background: #6fbcb9; }
+.cel-lv { position: absolute; right: 16px; top: 38px; width: 88px; height: 88px; display: grid; place-content: center; border-radius: 50%; color: #b3382a; border: 4px solid currentColor; outline: 1.5px solid currentColor; outline-offset: -11px; font-weight: 900; font-size: 24px; line-height: 1; transform: rotate(-9deg); animation: cel-stamp .24s .75s cubic-bezier(.3,0,.6,1) backwards; }
+@keyframes cel-hop { 25% { transform: scaleY(.9) translateY(6px); } 55% { transform: translateY(-46px) rotate(-5deg); } 82% { transform: scaleY(.95) translateY(3px); } }
+@keyframes cel-stamp { from { transform: rotate(-9deg) scale(2.3); opacity: 0; } }
+.cel-route { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; } .cel-route .stampcell { min-height: 0; padding: 12px 2px; outline-offset: -6px; border-width: 2px; border-radius: 8px; animation: cel-stamp2 .22s calc(.2s + var(--i) * .22s) backwards; }
+.cel-route .stampcell .pic { width: 30px; height: 30px; } .cel-route .stampcell .pic.city { width: 48px; height: 20px; } .cel-route .stampcell .n { font-size: 12px; } .cel-route .stampcell :is(.en, .d) { display: none; }
+@keyframes cel-stamp2 { from { scale: 2; opacity: 0; } }
+.bit { position: absolute; left: 50%; top: 46%; width: 9px; height: 14px; background: var(--c); animation: bit 1.25s var(--t) cubic-bezier(.15,.7,.5,1) both; }
+@keyframes bit { 0% { transform: none; opacity: 0; } 12% { opacity: 1; } 55% { transform: translate(var(--x), var(--y)) rotate(200deg); opacity: 1; } 100% { transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 120px)) rotate(420deg); opacity: 0; } }
+.reduce-motion :is(.stp, .stp *, .burst.art, .burst.art *, .burst.art *::before, #btn-passport.got) { animation: none !important; transition: none !important; } .reduce-motion :is(.stp-tool, .stp-blot, .bit) { display: none; }
+body.age-senior .stp-page .stampcell .n { font-size: 22px; } body.age-senior .stp-n { font-size: 17px; } body.age-senior .cel-route .stampcell .n { font-size: 16px; }
 .celebrate { text-align: center; }
 .burst { font-size: 72px; animation: pop .6s cubic-bezier(.3,1.8,.5,1); }
 .celebrate p { font-size: 16px; line-height: 1.6; }

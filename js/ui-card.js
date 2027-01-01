@@ -132,8 +132,7 @@ export function initCard(ctx, { chat, onboard }) {
     const gained = item.id && kind !== 'lake' ? progress.discover(item.id, kind) : 0;
     if (gained > 0) {
       stamp.innerHTML = `新发现！<b>+${gained} XP</b>`;
-      show(stamp, false); void stamp.offsetWidth; show(stamp);
-      sfx.discover();
+      show(stamp, false); void stamp.offsetWidth; show(stamp);   // 音效由盖章动画在落章瞬间播放（ceremony.js）
     } else { show(stamp, false); sfx.open(); }
 
     // 深入阅读奖励

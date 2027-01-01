@@ -112,8 +112,8 @@ export const progress = {
     if (state.found[id]) return 0;
     state.found[id] = Date.now();
     const amount = XP[kind] || 10;
+    this.emit({ type: 'discover', id, kind, amount });   // 先通知发现（开始盖章），再加经验：升级弹窗据此排在盖章之后
     this.addXP(amount, 'discover');
-    this.emit({ type: 'discover', id, kind, amount });
     this.checkBadges();
     this.checkRoutes();
     return amount;
