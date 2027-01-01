@@ -1,4 +1,5 @@
 import { initCover } from './cover.js';
+import './icons.js';
 import * as THREE from 'three';
 import { HubScene } from './hub.js';
 import { EarthScene, lonLatToVec } from './earth.js';

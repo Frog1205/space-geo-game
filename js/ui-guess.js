@@ -8,7 +8,7 @@ export function initGuess(ctx) {
   const { $, show, say, esc2, earth, closeCard, stopDetective } = ctx;
   // ---------- 猜地点 Lite（无场景图版：文字线索 + 在地球上点位置）----------
   let guess = null;   // { qs, i, used, answered, stars: [], total }
-  const starText = (n) => '⭐'.repeat(n) + '☆'.repeat(3 - n);
+  const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
   function guessRender() {
     const g = guess, t = g.qs[g.i], clues = g.clues;
     $('#g-prog').textContent = `第 ${g.i + 1} / ${ROUNDS} 题`;
