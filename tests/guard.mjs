@@ -272,3 +272,16 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('Q105 回归失败：\n' + bad.join('\n')); process.exit(1); }
   console.log(`常见问法回归通过：${cases.length} 条 × 儿童 / 成人`);
 }
+
+// 2027-01-01 审查：成因问句不能答成旁边的知识点；限定地区的之最不能拿别处顶替；"多大"要答问的那个对象
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type: 'kid' })).body;
+  const cases = [['月食是怎么形成的', /^月食发生在/], ['日食是怎么形成的', /^日食发生在/], ['黑洞是怎么形成的', /坍缩/], ['为什么会有四季', /倾斜约23/], ['青藏高原是怎么形成的', /碰撞/], ['风暴洋是怎么形成的', /月海/],
+    ['密西西比河有多长', /6020/], ['世界上最深的海沟是哪里', /马里亚纳/], ['亚洲最高的山峰是哪座', /珠穆朗玛/], ['日本最高的山是哪座', /富士山/]];
+  const none = ['地震云是怎么形成的', '中国最高的山是哪座', '中国最长的河是哪条', '中国最大的湖是哪个', '中国最深的海沟', '大西洋最深的海沟是哪条', '谁的海拔最高', '木星比土星大吗', '最大的海洋动物是什么'];
+  const bad = [...cases.filter(([q, re]) => !re.test(ask(q))).map(([q]) => q), ...none.filter(q => !/还不知道/.test(ask(q)))].map(q => `${q} → ${ask(q).slice(0, 50)}`);
+  if (/太阳的直径/.test(ask('太阳系有多大')) || /^海洋是/.test(ask('海啸有多大'))) bad.push('"多大"答成了别的对象');
+  if (bad.length) { console.error('对象错位回归失败：\n' + bad.join('\n')); process.exit(1); }
+  console.log(`对象错位回归通过：${cases.length} 条答对、${none.length} 条说不知道`);
+}
