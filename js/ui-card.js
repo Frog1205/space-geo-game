@@ -76,7 +76,7 @@ export function initCard(ctx, { chat, onboard }) {
     stopSpeech(); $('#card-speak').classList.remove('playing');
     cardItem = item;
     const card = $('#card');
-    let icon, chip, title, en = '', body = '', kind = item.kind, chipColor = '#6c5ce7';
+    let icon, chip, title, en = '', body = '', kind = item.kind, chipColor = '#1b6f82';
     if (kind === 'continent') {
       const c = CONTINENTS[item.key];
       icon = c.icon; chip = '七大洲'; title = c.name; en = c.en; chipColor = '#e08a00';
@@ -102,7 +102,7 @@ export function initCard(ctx, { chat, onboard }) {
         <div class="mini-quest">📍 ${fmtLL(item.lat, item.lon)}</div>`;
     } else if (kind === 'moon') {
       const t = ctx.PD.MOON_TYPES[item.type];
-      icon = t.icon; chip = '月球 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#6c5ce7';
+      icon = t.icon; chip = '月球 · ' + t.label; title = item.name; en = item.en || ''; chipColor = '#1b6f82';
       body = `<div class="stat">📏 ${item.stat}</div><p class="lead">${item.short}</p>${deepBlock(item.detail)}<div class="mini-quest">📍 月面坐标 ${fmtMoon(item.lat, item.lon)}</div>`;
     } else if (kind === 'galaxy') {
       const t = ctx.PD.GALAXY_TYPES[item.type];

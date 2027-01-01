@@ -82,7 +82,7 @@ export class HubScene {
       const g = new THREE.Group();
       const m = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 48), new THREE.MeshLambertMaterial({ map: tex }));
       g.add(m);
-      g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 1.025, 48, 32), new THREE.MeshBasicMaterial({ color: 0x1b2552, side: THREE.BackSide })));
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 1.025, 48, 32), new THREE.MeshBasicMaterial({ color: 0x14303f, side: THREE.BackSide })));
       g.userData.hit = m; g.userData.spin = m;
       return g;
     };

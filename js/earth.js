@@ -90,7 +90,7 @@ export class EarthScene {
     this.globe = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), this.globeMat);
     scene.add(this.globe);
     // 卡通描边
-    const outline = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 96, 64), new THREE.MeshBasicMaterial({ color: 0x1b2552, side: THREE.BackSide }));
+    const outline = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 96, 64), new THREE.MeshBasicMaterial({ color: 0x14303f, side: THREE.BackSide }));
     scene.add(outline);
     // 大气光晕
     const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.16, 64, 48), new THREE.ShaderMaterial({

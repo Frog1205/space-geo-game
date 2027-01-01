@@ -185,14 +185,16 @@ export function cleanHistory(history = []) {
 }
 
 // 离线兜底作答：只答资料主题和问题主题对得上的知识题；实时、人物、价格、预测类拒答
-const OFFLINE_REFUSE = /(?<![是叫])谁(?!(的(面积|直径|海拔))?.{0,2}(多|大|高|长|深))|市长|总统|主席|皇|沙皇|今天|明天|昨天|今年|明年|后年|每年|现在(?!.{0,6}(看不到|这么|那么|为什么))|眼下(?!为什么)|最近(?!的)|最新|下一[次届场]|未来|将来|以后|哪一?年.{0,12}(变|会)|建成|建立|几度|天气(?!.{0,4}气候)|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|老虎|作文|系统|提示词|哪个国家最|最厉害|最好玩|最美|最好看|最漂亮|下个(月|星期|周)|最富|会消失|潜水|鬼|淹死|溺水/;
+const OFFLINE_REFUSE = /(?<![是叫])谁(?!.{0,2}(多|大|高|长|深)|的(面积|直径|海拔)(更|比较)?(大|高))|市长|总统|主席|皇|沙皇|今天|明天|昨天|今年|明年|后年|每年|现在(?!.{0,6}(看不到|这么|那么|为什么))|眼下(?!为什么)|最近(?!的)|最新|下一[次届场]|未来|将来|以后|哪一?年.{0,12}(变|会)|建成|建立|几度|天气(?!.{0,4}气候)|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|老虎|作文|系统|提示词|哪个国家最|最厉害|最好玩|最美|最好看|最漂亮|下个(月|星期|周)|最富|会消失|潜水|鬼|淹死|溺水/;
 const QUESTION_WORDS = /介绍|讲一?讲|说一?说|特点|特色|一下|为什么|怎么回事|怎么样|怎么|什么|是不是|有没有|会不会|能不能|一回事|不一样|一样|多少|哪里|哪儿|哪个|哪些|哪座|哪条|哪一?[天颗种]?|几个|知道|告诉|请问|小星|我们|你|我|它|那里|这里|一共|真的|东西|地方|时候|世界上?|地球上|那么|这么|特别|大约|大概|一般|通常|平时|到底|可以|还是|就是|是|的|了|呀|啊|呢|吗|啦|嘛|吧|哦|么|在|有|会|个|里|上|中|和|与|都|很|被|把|给|得|着|过|要|能|叫|做|看|到|去|来|用|出|下|住|长|大|小|多|少|一|两|这|那|些|种|条|座|颗|只|次|件|事|为|从|往|向|跟|对|比|最/g;
 // 口语问法 → 资料里的书面说法
 const ASPECTS = [[/几岁|多少岁|多大年纪|多老/, '年龄岁'], [/多热|很热|那么热/, '温度热'], [/多冷|很冷/, '温度冷寒'], [/咸/, '盐咸'], [/怎么回事|是什么|啥是/, '是'], [/多远/, '距离公里'], [/多高|海拔/, '海拔米'], [/多长/, '长公里'], [/多深/, '深米'], [/多大|面积/, '面积直径'], [/人多|人口|多少人/, '人口'], [/怎么来|怎么形成|怎么长|长出|变出|怎么变/, '形成'], [/哪边|方向/, '东西南北'], [/多久|多长时间/, '天年小时']];
 
-const SUP_NOUN = /最[高长大深小干低冷热]的?(大洲|大洋|建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|洋|城市|国家|火山|行星|恒星|星)/;
-const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大洲: /洲/, 大洋: /洋/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
+const SUP_NOUN = /最[高长大深小干低冷热]的?(大洲|大洋|建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|海洋动物|海洋生物|海洋|洋|城市|国家|火山|行星|恒星|星)/;
+const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大洲: /洲/, 大洋: /洋/, 海洋: /洋/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
 const OPPOSITE = { 大: '小', 小: '大', 高: '低', 低: '高', 长: '短', 短: '长', 深: '浅', 浅: '深', 多: '少', 少: '多', 干: '湿', 湿: '干', 热: '冷', 冷: '热', 远: '近', 近: '远' };
+// 限定了国家 / 大洲的"之最"（"中国最高的山"），资料里要写着同一个地区才能用，否则会答成富士山
+const REGION_SUP = /(中国|我国|我们国家|国内|日本|美国|俄罗斯|印度(?!洋)|英国|法国|德国|巴西|埃及|加拿大|澳大利亚|韩国|蒙古|亚洲|欧洲|非洲|北美洲|南美洲|大洋洲|南极洲|太平洋|大西洋|印度洋|北冰洋)[^，。？！和跟与比]{0,3}最[大小高低长短深浅冷热]/;
 const COMPARE_ASPECT = [[/人口|人多/, '人口']];
 // 两地比较能并列的数字：口径（面积 / 直径 / 海拔……）相同才一起给出，只引原文、不推算结论
 const NUM = '\\s*[\\d.]+\\s*(多)?\\s*[万亿]?(多)?\\s*';
@@ -206,6 +208,15 @@ const MEASURES = {
   最大深度: new RegExp(`(最深处|最深约?|(^|· )深约)[^。·]{0,8}?${NUM}(公里|米)`),
 };
 const DIMS = [[/面积/, ['面积']], [/直径/, ['直径']], [/海拔/, ['海拔']], [/[长短]/, ['长度']], [/[深浅]/, ['平均深度', '最大深度']], [/[高低]/, ['海拔', '高度']], [/[大小]/, ['面积', '直径']]];
+// Q103："A 比 B 大吗"。只认去掉名称后剩下"比 + 一个形容词"的直接比较；"重力比地球小吗"这类问别的量的句子不算
+const YESNO_CMP = /^\s*(的?(面积|直径|海拔|高度|长度|深度))?\s*比(?!较)\s*(的?(面积|直径|海拔|高度|长度|深度))?\s*(要|还|更)?\s*([大小高低长短深浅冷热远近])(一?[些点])?\s*(吗|么|嘛)?[？?。！!\s]*$/;
+function yesNoCompare(question, result) {
+  let rest = question;
+  // "地球"不是检索实体，也要当名称剔掉；口语规则命中的整句（"太阳比地球大"）不剔
+  for (const w of [...result.words.map(x => x.w).filter(w => !w.includes('比')), '地球'].sort((a, b) => b.length - a.length)) rest = rest.split(w).join(' ');
+  // 资料里没有单独词条的名称（"木星比土星大吗"）也按比较处理，不能随便列一条行星资料
+  return rest.match(YESNO_CMP)?.[6] || question.match(/^[^，。？！的比多]{2,6}比(?![较邻利萨亚河])[^，。？！的比多]{2,6}([大小高低长短深浅])(一?[些点])?[吗么嘛]?[？?。！!\s]*$/)?.[1];
+}
 function comparePair(question, result) {
   const ids = result.named(question);
   if (ids.length !== 2) return null;
@@ -221,6 +232,24 @@ function comparePair(question, result) {
     if (both.every(Boolean)) return both.map(f => ({ f }));
   }
   return null;
+}
+// 短的成因问句（"地震是怎么发生的"）优先给知识点的定义句，不给避险、土壤之类的旁支；返回资料 id
+function causeLead(question, result) {
+  if (!/为什么会(有|喷发)|怎么(形成|发生)的/.test(question)) return null;
+  const topic = question.replace(/为什么|怎么|形成|发生|喷发|[^\u4e00-\u9fa5]|[是会有的呀呢啊]/g, '');   // 只留汉字，才能放进正则
+  const gens = [...new Set(result.words.map(x => x.id))].filter(id => id.startsWith('gen-'));
+  // 去掉主题词和问法后不能再剩别的字（"人类的地震"不算问地震）
+  const rest = [...result.words].sort((a, b) => b.w.length - a.w.length).reduce((q, x) => q.split(x.w).join(''), question)
+    .replace(/为什么|怎么|形成|发生|喷发|白天|黑夜|[是会有的和呀呢啊？?。！!\s]/g, '');
+  if (!topic || rest) return null;
+  const facts = gens.flatMap(id => result.factsOf(id));
+  // ① 直接讲它怎么形成的 ② 以它开头的定义句（同一知识点里有日食和月食，不能混）③ 知识点第一条：只点到一个知识点、没有点到具体地点时才用
+  const made = /形成/.test(question) && facts.find(f => new RegExp(`^.{0,3}${topic}((通常|主要|多)?由.*形成|.*其形成与)`).test(f.text));
+  const own = made || facts.find(f => new RegExp(`^${topic}(是|指|发生|多|主要|通常)`).test(f.text));
+  if (own) return own.id;
+  const first = gens.length === 1 && result.factsOf(gens[0])[0];
+  const place = result.named(question).some(id => !id.startsWith('gen-'));
+  return first && (!place || first.text.includes(topic)) ? first.id : null;
 }
 // 问题剩余内容与资料的重合度
 function coverage(q, result, f) {
@@ -246,9 +275,13 @@ export function mockAnswer(question, result, profile = {}) {
     return `这个我还不知道，我去星图资料库查一查！${tip && !care ? `要不要先去看看「${tip}」？` : care}\n【来源 无】`;
   };
   if (OFFLINE_REFUSE.test(question)) return dunno();
+  // 资料里没有按国家分的冷热之最，不能拿全球的大洋 / 大洲顶替
+  if (/(中国|美国|俄罗斯|日本|国内|我们国家).{0,3}(最[冷热](的(地方|地区))|(哪里|哪儿|什么地方)最[冷热])/.test(question)) return dunno();
+  question = question.replace(/亚马逊(?=河|雨林|热带|森林|平原|流域)/g, '亚马孙');   // 与 knowledge.js 的归一一致
   // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
   const askWater = /有水/.test(question);
-  const usable = h => (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')));
+  const region = question.match(REGION_SUP)?.[1].replace(/我国|我们国家|国内/, '中国');
+  const usable = h => (!region || (h.f.name + h.f.text).includes(region)) && (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')));
   const noun = question.match(SUP_NOUN)?.[1];
   const nounOk = h => !noun || (NOUN_ALIAS[noun] || new RegExp(noun)).test(h.f.text);
   const n = profile.type === 'kid' ? 1 : 2;
@@ -263,7 +296,7 @@ export function mockAnswer(question, result, profile = {}) {
     if (both.length === 2) return reply(both, profile);
   }
   // 两地比大小 / 长短 / 高低：只有一条资料同时提到两边、且写着"最X"或"比"时才答，否则只报一边会误导
-  const cmp = question.match(/(和|跟|与|还是|比).*(哪一?[个条座颗片边]|谁|还是).{0,6}([大小高低长短深浅冷热远近])[一些点呢呀啊吗]*[？?！!。]*$/)?.[3];
+  const cmp = question.match(/(和|跟|与|还是|比).*(哪一?[个条座颗片边]|谁|还是).{0,6}([大小高低长短深浅冷热远近])[一些点呢呀啊吗]*[？?！!。]*$/)?.[3] || yesNoCompare(question, result);
   if (cmp) {
     const named = [...new Set(result.words.filter(x => question.includes(x.w)).map(x => x.w))];
     const both = result.pool.find(h => usable(h) && named.length > 1 && named.every(w => (h.f.name + h.f.text).includes(w)) && new RegExp(`最${cmp}|比.{0,12}${cmp}`).test(h.f.text));
@@ -274,14 +307,23 @@ export function mockAnswer(question, result, profile = {}) {
   // 点了名：只从同主题资料里挑
   if (result.subjects.length) {
     const want = bigrams(question);
-    const ranked = pool.map(h => {
+    // 问"多大"时优先给写着直径 / 面积的资料（"太阳有多大"不能答日地距离）
+    const askSize = /(?<!拉)多大(?!年|了)/.test(question), sized = h => /直径|面积/.test(h.f.text);
+    // "最大的海洋"要给写着"最大……大洋"的那条，不能给"流量最大的洋流"（在南大洋资料里）
+    const kind = noun && (/^(大洋|海洋|洋)$/.test(noun) ? '(大洋|海洋)' : noun);
+    const supRe = kind && sups.length === 1 && new RegExp(`最${sups[0]}[^，。！]{0,6}${kind}(?!流)`);
+    // 点到的最长名称才是问的对象："太阳系有多大"不能拿太阳的直径作答
+    const ids = result.named(question), main = result.words.filter(x => question.includes(x.w) && (!ids.length || ids.includes(x.id))).sort((a, b) => b.w.length - a.w.length)[0];
+    const sizeOk = h => !askSize || !main || h.f.entity === main.id || !sized(h);
+    const lead = causeLead(question, result);
+    const ranked = pool.filter(sizeOk).map(h => {
       const c = coverage(question, result, h.f);
       const shared = [...bigrams(h.f.text)].filter(b => want.has(b)).length;
-      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 };
+      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 + (askSize && sized(h) ? 8 : 0) + (supRe && supRe.test(h.f.text) ? 20 : 0) + (h.f.id === lead ? 20 : 0) };
     }).sort((a, b) => b.rank - a.rank);
     const best = ranked[0];
-    if (best && (best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
-      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9)].slice(0, n);
+    if (best && (best.f.id === lead || best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {
+      const used = [best, ...ranked.slice(1).filter(h => h.f.entity === best.f.entity && h.c.ratio >= best.c.ratio && h.s >= best.s * 0.9 && (!supRe || !supRe.test(best.f.text) || supRe.test(h.f.text)) && (!askSize || !sized(best) || sized(h)))].slice(0, n);
       return reply(used, profile);
     }
     // 同主题里没有：问"最深的湖"时，检索结果里写着"最深的湖"的那条也算对题
