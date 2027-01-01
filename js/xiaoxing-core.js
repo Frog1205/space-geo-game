@@ -314,6 +314,15 @@ export function mockAnswer(question, result, profile = {}) {
     const facts = result.where(f => f.name === '黄河' && /泥沙而发黄|黄土高原/.test(f.text));
     if (facts.length) return reply(facts.sort((a, b) => /发黄/.test(b.text) - /发黄/.test(a.text)).map(f => ({ f })), profile);
   }
+  // Q110：生物之最只用写着同一个"最X……动物 / 树"的资料，不能拿雨林、大洲顶替
+  const living = question.match(/最([\u4e00-\u9fa5])[^，。？]{0,3}?(鸟|鱼|动物|植物|生物|树|花|虫)(?![林木])/);
+  // Q110："最深的海"问的是海洋最深处；"海"单独一个字检索不到，会落到"最深的湖"
+  if (/最深的海(?![洋拔岸底湖沟峡滩边里豚龟鸟])|(海洋|大海|海里)最深/.test(question) && !/太平洋|大西洋|印度洋|北冰洋|南大洋/.test(question)) {
+    const f = result.where(x => x.name === '太平洋' && x.topic === '最深处')[0];
+    if (f) return reply([{ f }], profile);
+  }
+  // 资料里只有大洋，没有"最大的海"
+  if (/最[大小浅]的海(?![洋拔岸底湖沟峡滩边里豚龟鸟])/.test(question)) return dunno();
   // Q109：问多热 / 多冷 / 温度时，只用讲温度冷热的资料（"太阳有多热"不能答日食）
   const askTemp = /多[热冷烫](?!带)|(温度|气温)[^，。？]{0,4}(多少|多高|几)/.test(question);
   const tempPart = question.match(/核心|中心|日冕|黑子|表面/)?.[0].replace('中心', '核心');
@@ -326,7 +335,9 @@ export function mockAnswer(question, result, profile = {}) {
     .sort((a, b) => b.w.length - a.w.length)[0];
   // "最热的地方"问的是地球上的地方，不能答某颗行星
   const onEarth = /最[冷热干湿]的?(地方|地区)|(哪里|哪儿|什么地方)最[冷热干湿]/.test(question) && !/星|太阳系|宇宙|月球/.test(question);
-  const usable = h => ((!owner || h.f.entity === owner.id || (h.f.name + h.f.text).includes(owner.w)) && (!owner || !question.includes('人口') || /人口|[万亿]人/.test(h.f.text)) && (!onEarth || !/行星|恒星/.test(h.f.text)) && (!region || (h.f.name + h.f.text).includes(region)) && (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')))
+  // 问最深处时不能拿平均深度顶替（"大西洋最深的地方有多深"）
+  const deepSpot = /最深(的?(地方|处|点)|有?多(深|少))/.test(question);
+  const usable = h => (!deepSpot || !/平均/.test(h.f.text) || /最深/.test(h.f.text)) && (!living || new RegExp(`最${living[1]}[^，。！]{0,6}${living[2]}(?![林木])`).test(h.f.text)) && (!owner || h.f.entity === owner.id || (h.f.name + h.f.text).includes(owner.w)) && (!owner || !question.includes('人口') || /人口|[万亿]人/.test(h.f.text)) && (!onEarth || !/行星|恒星/.test(h.f.text)) && (!region || (h.f.name + h.f.text).includes(region)) && (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')))
     && (!askTemp || /温度|气温|温差|摄氏|℃|高温|低温|炎热|寒冷|酷热|严寒|[最很][冷热]|零下/.test(h.f.text));
   const noun = question.match(SUP_NOUN)?.[1];
   const nounOk = h => !noun || (NOUN_ALIAS[noun] || new RegExp(noun)).test(h.f.text);

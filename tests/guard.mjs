@@ -314,3 +314,20 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('Q108/Q109 回归失败：\n' + bad.join('\n')); process.exit(1); }
   console.log(`Q108/Q109 回归通过：${cases.length} 条答对、${none.length} 条说不知道 × 儿童 / 成人`);
 }
+
+// Q110 最大的海与生物之最 / Q111 河流源头、入海口与黄河颜色
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const cases = [['最深的海有多深', /马里亚纳海沟/], ['海洋最深的地方在哪', /马里亚纳海沟/], ['世界上最深的海是哪个', /马里亚纳|最深的大洋/], ['最大的海洋是哪个', /^太平洋/], ['最深的湖是哪个', /^贝加尔湖/],
+    ['长江流到哪里', /注入东海/], ['长江从哪里流出来', /唐古拉/], ['长江的源头是哪里', /唐古拉/], ['尼罗河流到哪个海', /地中海/], ['密西西比河流入哪里', /墨西哥湾/], ['黄河的源头在哪', /黄河.*发源/],
+    ['黄河为什么是黄色的', /泥沙/], ['黄河的水为什么是浑的', /泥沙/], ['为什么叫黄河', /泥沙/]];
+  const none = ['最大的海是哪个', '最大的鸟是什么', '最大的动物是什么', '最大的植物是什么', '最大的海洋动物是什么', '黄河流到哪里', '恒河流到哪里', '亚马孙河流入哪个海', '大西洋最深的地方有多深', '北冰洋最深处有多深'];
+  const bad = [];
+  for (const type of ['kid', 'adult']) {
+    const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type })).body;
+    bad.push(...cases.filter(([q, re]) => !re.test(ask(q))).map(([q]) => `${type} ${q} → ${ask(q).slice(0, 50)}`),
+      ...none.filter(q => !/还不知道/.test(ask(q))).map(q => `${type} ${q} → ${ask(q).slice(0, 50)}`));
+  }
+  if (bad.length) { console.error('Q110/Q111 回归失败：\n' + bad.join('\n')); process.exit(1); }
+  console.log(`Q110/Q111 回归通过：${cases.length} 条答对、${none.length} 条说不知道 × 儿童 / 成人`);
+}
