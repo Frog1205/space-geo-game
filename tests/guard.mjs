@@ -296,3 +296,21 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('Q107 回归失败：\n' + bad.join('\n')); process.exit(1); }
   console.log(`Q107 回归通过：${cases.length} 条答对、${none.length} 条说不知道`);
 }
+
+// Q108 首都问法 / Q109 冷热问法：只用讲对得上的资料，没有就说不知道
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const cases = [['英国的首都是哪里', /^伦敦/], ['法国首都是哪座城市', /^巴黎/], ['韩国的首都叫什么', /^首尔/], ['印度的首都是哪里', /^德里/], ['越南的首都是哪里', /^河内/], ['伊朗的首都是哪里', /^德黑兰/],
+    ['土耳其首都是伊斯坦布尔吗', /^安卡拉/], ['安哥拉的首都是哪里', /^罗安达/], ['美国的首都是纽约吗', /^华盛顿/], ['华盛顿是美国的首都吗', /^华盛顿/], ['阿根廷的首都在哪', /^布宜诺斯艾利斯/], ['智利的首都是哪里', /^圣地亚哥/],
+    ['巴黎是法国的首都吗', /^巴黎/], ['伦敦是哪个国家的首都', /英国首都/],
+    ['太阳有多热', /5500摄氏度/], ['太阳表面温度是多少', /5500摄氏度/], ['太阳核心有多热', /1500万/], ['太阳中心有多热', /1500万/], ['金星有多热', /表面温度/], ['地核有多热', /5000摄氏度/]];
+  const none = ['中国的首都是哪里', '日本的首都是哪里', '澳大利亚的首都是悉尼吗', '悉尼是澳大利亚首都吗', '埃及的首都是哪里', '火星有多冷', '南极有多冷', '撒哈拉沙漠有多热'];
+  const bad = [];
+  for (const type of ['kid', 'adult']) {
+    const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type })).body;
+    bad.push(...cases.filter(([q, re]) => !re.test(ask(q))).map(([q]) => `${type} ${q} → ${ask(q).slice(0, 50)}`),
+      ...none.filter(q => !/还不知道/.test(ask(q))).map(q => `${type} ${q} → ${ask(q).slice(0, 50)}`));
+  }
+  if (bad.length) { console.error('Q108/Q109 回归失败：\n' + bad.join('\n')); process.exit(1); }
+  console.log(`Q108/Q109 回归通过：${cases.length} 条答对、${none.length} 条说不知道 × 儿童 / 成人`);
+}

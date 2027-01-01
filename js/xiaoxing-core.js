@@ -251,6 +251,14 @@ function causeLead(question, result) {
   const place = result.named(question).some(id => !id.startsWith('gen-'));
   return first && (!place || first.text.includes(topic)) ? first.id : null;
 }
+// Q108："X的首都是哪里 / 是Y吗 / Y是X的首都吗"只用写着"是X首都"的资料；返回 null 表示不是这类问法
+const CAPITAL_ASK = [/^(.+?)的?首都(?:是|叫|在|为)?(?:哪|什么|啥)/, /^(.+?)的?首都叫(?:做)?什么/, /^(.+?)的?首都(?:是|就是|在).+?[吗么吧]/, /是(.+?)的首都[吗么吧]/, /是(.{2,6}?)首都[吗么吧]/];
+function capitalCountry(question) {
+  const q = question.replace(/^(请问|小星|那么|那|你知道|知道|告诉我)+[，,：:\s]*/, '');
+  const country = CAPITAL_ASK.map(re => q.match(re)?.[1]).find(Boolean);
+  // "世界上海拔最高的首都""哪个国家的首都"问的不是某国的首都
+  return country && !/[最两哪几个]|什么/.test(country) ? country.replace(/^我国$|^我们国家$/, '中国') : null;
+}
 // 问题剩余内容与资料的重合度
 function coverage(q, result, f) {
   const text = f.text + f.name;
@@ -280,6 +288,14 @@ export function mockAnswer(question, result, profile = {}) {
   question = question.replace(/亚马逊(?=河|雨林|热带|森林|平原|流域)/g, '亚马孙');   // 与 knowledge.js 的归一一致
   // "有水吗"只用真正提到水 / 冰的资料作答（排除"水星""水手谷"这类名字），否则会答成"火星的一年约 687 天"
   const askWater = /有水/.test(question);
+  const capitalAsk = capitalCountry(question);
+  if (capitalAsk) {
+    const f = result.capitalOf(capitalAsk);
+    return f ? reply([{ f }], profile) : dunno();
+  }
+  // Q109：问多热 / 多冷 / 温度时，只用讲温度冷热的资料（"太阳有多热"不能答日食）
+  const askTemp = /多[热冷烫](?!带)|(温度|气温)[^，。？]{0,4}(多少|多高|几)/.test(question);
+  const tempPart = question.match(/核心|中心|日冕|黑子|表面/)?.[0].replace('中心', '核心');
   const region = question.match(REGION_SUP)?.[1].replace(/我国|我们国家|国内/, '中国');
   // 资料里没有太阳系本身的大小，不能拿太阳的直径或日地距离顶替
   if (/太阳系(到底|大约|究竟)?(有)?(多大|的(直径|半径|面积|大小))/.test(question)) return dunno();
@@ -289,7 +305,8 @@ export function mockAnswer(question, result, profile = {}) {
     .sort((a, b) => b.w.length - a.w.length)[0];
   // "最热的地方"问的是地球上的地方，不能答某颗行星
   const onEarth = /最[冷热干湿]的?(地方|地区)|(哪里|哪儿|什么地方)最[冷热干湿]/.test(question) && !/星|太阳系|宇宙|月球/.test(question);
-  const usable = h => (!owner || h.f.entity === owner.id || (h.f.name + h.f.text).includes(owner.w)) && (!owner || !question.includes('人口') || /人口|[万亿]人/.test(h.f.text)) && (!onEarth || !/行星|恒星/.test(h.f.text)) && (!region || (h.f.name + h.f.text).includes(region)) && (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')));
+  const usable = h => (!owner || h.f.entity === owner.id || (h.f.name + h.f.text).includes(owner.w)) && (!owner || !question.includes('人口') || /人口|[万亿]人/.test(h.f.text)) && (!onEarth || !/行星|恒星/.test(h.f.text)) && (!region || (h.f.name + h.f.text).includes(region)) && (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')))
+    && (!askTemp || /温度|气温|温差|摄氏|℃|高温|低温|炎热|寒冷|酷热|严寒|[最很][冷热]|零下/.test(h.f.text));
   const noun = question.match(SUP_NOUN)?.[1];
   const nounOk = h => !noun || (NOUN_ALIAS[noun] || new RegExp(noun)).test(h.f.text);
   const n = profile.type === 'kid' ? 1 : 2;
@@ -329,7 +346,7 @@ export function mockAnswer(question, result, profile = {}) {
     const ranked = pool.filter(sizeOk).map(h => {
       const c = coverage(question, result, h.f);
       const shared = [...bigrams(h.f.text)].filter(b => want.has(b)).length;
-      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 + (askSize && sized(h) ? 8 : 0) + (supRe && supRe.test(h.f.text) ? 20 : 0) + (h.f.id === lead ? 20 : 0) + (ownSize && ownSize.test(h.f.text) ? 20 : 0) };
+      return { ...h, c, rank: h.s + c.ratio * 12 + shared * 2 + (askSize && sized(h) ? 8 : 0) + (supRe && supRe.test(h.f.text) ? 20 : 0) + (h.f.id === lead ? 20 : 0) + (ownSize && ownSize.test(h.f.text) ? 20 : 0) + (askTemp && /摄氏|℃/.test(h.f.text) && h.f.text.includes(tempPart || '表面') ? 30 : 0) };
     }).sort((a, b) => b.rank - a.rank);
     const best = ranked[0];
     if (best && (best.f.id === lead || best.c.n === 0 || best.c.ratio >= (KNOWLEDGE_ASK.test(question) ? 0.5 : 0.6))) {

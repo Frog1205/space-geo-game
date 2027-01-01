@@ -189,6 +189,9 @@ export class KnowledgeBase {
     for (const f of facts) if (f.name.includes('与')) for (const part of f.name.split('与')) if (part.length >= 2 && !GENERIC_PART.has(part) && !names.has(part)) names.set(part, f.entity);
     for (const [a, id] of Object.entries(MANUAL_ALIAS)) names.set(a, id);
     this.nameMap = names;
+    // 国名 → 写着"是某国首都"的那条资料（不含"非洲海拔最高的首都"这类带"的"的说法）
+    this.capitals = new Map();
+    for (const f of facts) { const c = f.status !== 'fiction' && f.text.match(/是([^，。的是]{2,6})首都/)?.[1]; if (c && !this.capitals.has(c)) this.capitals.set(c, f); }
     this.names = [...names.entries()].sort((a, b) => b[0].length - a[0].length);
   }
   entitiesIn(q) {
@@ -225,6 +228,6 @@ export class KnowledgeBase {
     const pool = scored.filter(x => subjects.includes(x.f.entity)).slice(0, 40);
     return { hits: scored.slice(0, k), entities: [...ents], confident: ents.size > 0 && scored.length > 0 && scored[0].s >= 12, subjects, pool, words,
       // 两地比较用：问题里点名的实体（长名优先，不重复算），以及某个实体的全部资料
-      named: text => [...this.entitiesIn(text)], factsOf: id => this.facts.filter(f => f.entity === id) };
+      named: text => [...this.entitiesIn(text)], capitalOf: country => this.capitals.get(country), factsOf: id => this.facts.filter(f => f.entity === id) };
   }
 }
