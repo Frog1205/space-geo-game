@@ -285,3 +285,14 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('对象错位回归失败：\n' + bad.join('\n')); process.exit(1); }
   console.log(`对象错位回归通过：${cases.length} 条答对、${none.length} 条说不知道`);
 }
+
+// Q107：答的必须是所问的对象；没有合适资料就说"不知道"
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type: 'kid' })).body;
+  const cases = [['最大的大洲是哪个', /^亚洲/], ['为什么会有洋流', /^洋流/], ['宇宙有多大', /可观测宇宙|还不知道/], ['亚洲最长的河是哪条', /长江/], ['世界上最高的山是哪座', /珠穆朗玛/], ['成都的人口有多少', /人口/]];
+  const none = ['太阳系有多大', '长江最高的山是哪座', '戈壁最长的河是哪条', '上海最大的湖是哪个', '尼罗河的人口有多少', '太阳的人口有多少', '火星南极冰盖有多大', '中国最干的地方是哪个', '日本最干的地方是哪个', '最热的地方是哪个'];
+  const bad = [...cases.filter(([q, re]) => !re.test(ask(q))).map(([q]) => q), ...none.filter(q => !/还不知道/.test(ask(q)))].map(q => `${q} → ${ask(q).slice(0, 50)}`);
+  if (bad.length) { console.error('Q107 回归失败：\n' + bad.join('\n')); process.exit(1); }
+  console.log(`Q107 回归通过：${cases.length} 条答对、${none.length} 条说不知道`);
+}
