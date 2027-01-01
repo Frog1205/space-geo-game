@@ -50,7 +50,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
     else await p.evaluate(() => { const e = window.__game.earth; e.tap(e.w / 2, e.h / 2, 'mouse'); });
     await p.waitForTimeout(200);
     const res = await p.textContent('#g-result');
-    const n = (res.match(/⭐/g) || []).length; stars.push(n);
+    const n = (res.match(/★/g) || []).length; stars.push(n);
     ok(res.includes(t.name) && res.includes('公里'), `${name} 第 ${i + 1} 题结果应显示答案与距离（${res}）`);
     ok(n === (i === 4 ? 1 : 3), `${name} 第 ${i + 1} 题星数应为 ${i === 4 ? 1 : 3}（实际 ${n}，${res.replace(/\n/g, ' ')}）`);
     ok(await p.evaluate(() => !document.querySelector('#g-next').classList.contains('hidden')), `${name} 答题后应出现下一题按钮`);

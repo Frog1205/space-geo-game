@@ -19,7 +19,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   ok(await p.evaluate(() => Object.keys(window.__game.progress.state.crafted || {}).length) === 1, `${name} 应记录 1 个炼成`);
   await p.click('#craft-book-btn');
   ok((await p.textContent('#craft-book .book-sum')).includes('1 / 42'), `${name} 计数应为 1`);
-  ok(await p.$$eval('#craft-book li.done small', e => e.length === 1 && e[0].textContent.includes('🔬')), `${name} 已炼成应显示解释`);
+  ok(await p.$$eval('#craft-book li.done small', e => e.length === 1 && !!e[0].querySelector('use[href="#i-scope"]') && e[0].textContent.trim().length > 5), `${name} 已炼成应显示解释`);
   ok(await p.$eval('#craft-book', e => e.scrollHeight > e.clientHeight && getComputedStyle(e).overflowY === 'auto'), `${name} 应可滚动`);
   if (opts.isMobile) {
     const hs = await p.$$eval('#craft button', e => e.filter(x => x.offsetParent).map(x => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height); }));

@@ -9,7 +9,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.waitForTimeout(800);
   await p.click('#btn-settings'); await p.waitForTimeout(300);
   const rows = await p.$$eval('#settings .set-row > span', e => e.map(x => x.textContent));
-  ok(['我是', '内容深度', '音效', '朗读（🔊 读给我听）', '进度'].every(r => rows.includes(r)), `${name} 设置项不全：${rows}`);
+  ok(['我是', '内容深度', '音效', '朗读（读给我听）', '进度'].every(r => rows.includes(r)), `${name} 设置项不全：${rows}`);
   await p.click('#set-tts button[data-v=off]');
   ok(await p.evaluate(() => window.__game.progress.setting('tts') === false && window.__game.progress.setting('sound') === true), `${name} 朗读开关应独立于音效`);
   await p.evaluate(() => window.__game.progress.addXp?.(5));

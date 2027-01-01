@@ -4,6 +4,7 @@
 export const CORE = ['check-sw-fresh', 'check-budget', 'check-a11y', 'check-hit-test', 'check-layout', 'check-toast', 'check-settings', 'check-offline', 'check-keyboard'];
 // 每项 [正则, 默认运行的快脚本, --thorough 才加跑的慢脚本]
 export const MAP = [
+  [/^js\/(icons|ui-passport|craft|ui-daily|ui-card)|^index\.html/, ['check-icons']],
   [/^css\//, ['check-contrast', 'check-bigtext', 'check-hud-fit', 'check-safe-area', 'check-overscroll'], ['check-elder', 'check-overlay-stack', 'check-touch', 'check-orientation', 'check-css-snapshot']],
   [/^js\/(ui-|overlays|guess|daily|craft|postcard)/, ['check-a11y', 'check-hit-test', 'check-overlay-stack', 'check-overlay-classes', 'check-elder', 'check-craft-book', 'check-daily-share', 'check-guess', 'check-postcard', 'check-search', 'check-hint', 'check-focus', 'check-review-ui']],
   [/^js\/(xiaoxing|knowledge)|^server\//, ['check-chat', 'check-chat-limit', 'check-chat-layout', 'check-chat-latency', 'check-a11y-chat', 'check-static-xiaoxing', 'check-cost-cap']],

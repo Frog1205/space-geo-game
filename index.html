@@ -17,6 +17,7 @@
   <link rel="modulepreload" href="lib/three.core.js" />
   <link rel="modulepreload" href="js/main.js" />
   <link rel="modulepreload" href="js/cover.js" />
+  <link rel="modulepreload" href="js/icons.js" />
   <link rel="modulepreload" href="js/hub.js" />
   <link rel="modulepreload" href="js/earth.js" />
   <link rel="modulepreload" href="js/texture.js" />
@@ -205,13 +206,20 @@
   </div>
 
   <!-- 图鉴 -->
-  <div id="passport" class="modal hidden">
-    <div class="modal-box wide">
-      <button class="card-close" data-close>✕</button>
-      <h2>📔 探险图鉴 <button class="btn btn-small" id="btn-postcard" style="vertical-align:middle;margin-left:8px">📮 生成明信片</button></h2>
-      <div class="pp-summary" id="pp-summary"></div>
-      <div class="tabs" id="pp-tabs"></div>
-      <div class="pp-grid" id="pp-grid"></div>
+  <div id="passport" class="modal hidden" aria-labelledby="pp-title">
+    <div class="modal-box pp-book">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <section class="pp-id">
+        <h2 id="pp-title">探险图鉴</h2>
+        <div class="pp-holder"><i class="pp-photo" aria-hidden="true"></i><dl id="pp-who"></dl></div>
+        <ul class="pp-summary pp-tally" id="pp-summary"></ul>
+        <button class="btn btn-small" id="btn-postcard">📮 生成明信片</button>
+        <p class="pp-mrz" id="pp-mrz" aria-hidden="true"></p>
+      </section>
+      <section class="pp-pages">
+        <div class="tabs" id="pp-tabs"></div>
+        <div class="pp-grid" id="pp-grid"></div>
+      </section>
     </div>
   </div>
 
@@ -307,7 +315,7 @@
       <div class="set-row"><span>高对比</span>
         <div class="seg" id="set-contrast"><button data-v="off">关</button><button data-v="on">开</button></div>
       </div>
-      <div class="set-row"><span>朗读（🔊 读给我听）</span>
+      <div class="set-row"><span>朗读（读给我听）</span>
         <div class="seg" id="set-tts"><button data-v="on">开</button><button data-v="off">关</button></div>
       </div>
       <div class="set-row" id="set-update-row"><span>版本 <small id="set-ver" class="fineprint"></small></span>

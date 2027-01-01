@@ -44,6 +44,7 @@ for (const [name, opts] of [['PC', { viewport: { width: 1400, height: 860 } }], 
   await p.click('#btn-start'); await p.waitForTimeout(600);
   await p.evaluate(() => window.__game.progress.flag('onboarded', true));
   await p.evaluate(() => document.querySelector('#btn-passport').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('#pp-tabs [data-tab="overview"]').click()); await p.waitForTimeout(150);
   const n = await p.evaluate(() => document.querySelectorAll('#pp-grid .badge').length);
   ok(n === 15, `${name} 图鉴徽章页应显示 15 枚（${n}）`);
   ok((await p.textContent('#pp-summary')).includes('/15'), `${name} 图鉴摘要应显示 x/15`);

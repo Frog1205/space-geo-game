@@ -36,7 +36,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2f3e; fon
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-icon { background: #fff; padding: 7px 11px; font-size: 20px; border-radius: 14px; box-shadow: 0 4px 0 var(--ink); }
 .btn-icon .lbl-txt { font-size: 14px; }
-.ico { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ico { width: 1.2em; height: 1.2em; flex: none; vertical-align: -.24em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 
 /* ---------- 开始画面 ---------- */
@@ -220,6 +220,7 @@ body.age-senior .title-beta { font-size: 17px; } body.age-senior .cv-place { fon
 .age-pick-btns .btn { min-height: 56px; font-size: 20px; justify-content: center; }
 #age-skip { min-height: 44px; }
 .modal-box h2 { margin: 0 0 12px; }
+.set-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed #c5d8d8; font-weight: 800; flex-wrap: wrap; }
 .seg { display: flex; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
 .seg button { font-family: inherit; font-weight: 700; border: none; background: #fff; padding: 6px 10px; cursor: pointer; font-size: 13px; }
@@ -228,7 +229,7 @@ body.age-senior .title-beta { font-size: 17px; } body.age-senior .cv-place { fon
 .celebrate { text-align: center; }
 .burst { font-size: 72px; animation: pop .6s cubic-bezier(.3,1.8,.5,1); }
 .celebrate p { font-size: 16px; line-height: 1.6; }
-.pp-summary { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.pp-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .pp-summary .pill { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 4px 10px; font-weight: 800; font-size: 13px; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
 .tabs button { flex: none; font-family: inherit; font-weight: 800; font-size: 14px; border: 2px solid var(--ink); background: #fff; border-radius: 12px; padding: 5px 12px; cursor: pointer; }
@@ -243,14 +244,44 @@ body.age-senior .title-beta { font-size: 17px; } body.age-senior .cv-place { fon
 .search-results .empty { opacity: .7; font-weight: 700; padding: 6px 2px; }
 .pp-note { grid-column: 1 / -1; font-size: 13px; color: #45606b; margin: -4px 0 2px; }
 .pp-section { grid-column: 1 / -1; font-weight: 900; margin: 6px 0 0; font-size: 14px; color: var(--primary-d); }
-.stampcell { border: 2px solid var(--ink); border-radius: 14px; padding: 8px 6px; text-align: center; background: #fff; cursor: pointer; transition: transform .1s; }
-.stampcell:hover { transform: translateY(-2px); }
-.stampcell .e { font-size: 26px; display: block; }
-.stampcell .n { font-size: 13px; font-weight: 800; display: block; }
-.stampcell .d { font-size: 11px; color: #5d7680; }
-.stampcell.no { background: #e7f0ee; border-style: dashed; color: #5d7680; }
-.stampcell.no .e { filter: grayscale(1) opacity(.35); }
-.stampcell.badge.yes { background: #fff4cc; }
+.stampcell { position: relative; text-align: center; padding: 12px 8px 10px; color: #6d858c; border: 2px dashed #b4c9c7; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 124px; }
+.stampcell .pic { width: 46px; height: 46px; opacity: .3; margin-bottom: 4px; stroke-width: 1.6; } .stampcell .pic.city { width: 84px; height: 36px; fill: currentColor; } .stampcell .pic.land { width: 92px; height: 92px; fill: currentColor; }
+.stampcell .n { font-size: 15px; font-weight: 800; display: block; line-height: 1.25; }
+.stampcell .en { font: 700 12px/1.25 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+.stampcell .d { font-size: 12px; font-weight: 600; margin-top: 2px; }
+.stampcell.yes { color: var(--ink2); border: 3px solid currentColor; outline: 1.5px solid currentColor; outline-offset: -8px; transform: rotate(var(--tilt, 0deg)); transition: transform .15s; }
+.stampcell.yes:hover { transform: rotate(0) scale(1.04); } .stampcell.yes .pic { opacity: 1; }
+.stampcell .ico.pic { --i1: color-mix(in srgb, currentColor 32%, transparent); --i2: currentColor; --i3: transparent; }
+.stampcell.yes.s-box { border-radius: 3px; } .stampcell.yes.s-round { border-radius: 26px; } .stampcell.yes.s-arch { border-radius: 64px 64px 6px 6px; } .stampcell.yes.s-oval { border-radius: 50% / 46%; padding-inline: 18px; } .stampcell.yes.s-notch { border-style: double; border-width: 6px; outline: 0; border-radius: 10px; } .stampcell.yes.s-visa { border-radius: 8px; }
+.stampcell.badge { border: 0; outline: 0; cursor: default; justify-content: flex-start; color: #5d7680; transform: none; }
+.medal { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 8px; border-radius: 50%; border: 2px dashed #b4c9c7; } .medal .ico { width: 36px; height: 36px; opacity: .3; }
+.stampcell.badge.yes { color: var(--ink); } .stampcell.badge.yes .medal { border: 4px solid #c9892b; background: #f6cf7c; box-shadow: inset 0 0 0 3px #fff3d6, 0 4px 0 #8f5d18; } .stampcell.badge.yes .medal .ico { opacity: 1; }
+/* 护照本：左页持照人，右页印章 */
+.pp-book { width: min(1060px, 100%); height: min(720px, 100%); padding: 0; display: grid; grid-template-columns: 316px minmax(0, 1fr); overflow: hidden; border: 0; border-radius: 18px; background: #fbf7ea; box-shadow: 0 0 0 9px #17566b, 0 14px 0 9px #0d2f3e; }
+.pp-book .card-close { background: #17566b; color: #fff3d6; border: 0; }
+.pp-id { display: flex; flex-direction: column; gap: 14px; padding: 24px 22px 16px; overflow-y: auto; background: #d9ebe4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' fill='none' stroke='%231b6f82' stroke-opacity='.16'%3E%3Cpath d='M0 30q30-40 60 0t60 0M0 38q30-40 60 0t60 0M0 46q30-40 60 0t60 0M0 54q30-40 60 0t60 0M0 22q30-40 60 0t60 0M0 14q30-40 60 0t60 0'/%3E%3C/svg%3E"); box-shadow: inset -14px 0 18px -14px rgba(13,47,62,.45); }
+.pp-id h2 { margin: 0; font-size: 28px; color: #12566a; }
+.pp-holder { display: flex; gap: 14px; }
+.pp-photo { flex: none; width: 104px; height: 132px; border-radius: 6px; border: 4px solid #fff; box-shadow: 0 1px 3px rgba(13,47,62,.4); background: url(../assets/cover-walker.svg) 42.857% 10px / 912px 148px no-repeat, radial-gradient(circle at 50% 130%, #a9dccf 0 45%, #6fbcb9 45.5% 62%, #3f97a1 62.5% 80%, #247386 80.5%); }
+.pp-holder dl { margin: 0; display: grid; align-content: space-between; font-weight: 800; font-size: 15px; } .pp-holder dt { font-size: 12px; font-weight: 600; color: #3f6470; } .pp-holder dd { margin: 0 0 3px; line-height: 1.2; }
+.pp-tally { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
+.pp-tally li { display: grid; grid-template-columns: 4.6em 1fr 3.6em; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; } .pp-tally b { text-align: right; font-variant-numeric: tabular-nums; }
+.pp-tally i { height: 7px; border-radius: 4px; background: linear-gradient(#cf3d28, #cf3d28) 0 / calc(var(--p) * 100%) 100% no-repeat, rgba(27,111,130,.2); }
+#btn-postcard { align-self: flex-start; }
+.pp-mrz { margin: auto 0 0; font: 12px/1.5 "Courier New", monospace; color: #3f6470; word-break: break-all; }
+.pp-pages { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 16px 0 0; }
+.pp-pages .tabs { flex: none; margin: 0; padding: 0 66px 0 20px; gap: 2px; border-bottom: 2px solid #17566b; }
+.pp-pages .tabs button { border: 0; background: none; border-radius: 10px 10px 0 0; padding: 9px 14px; font-size: 16px; color: #3f6470; } .pp-pages .tabs button.on { background: #17566b; color: #fff3d6; }
+.pp-pages .pp-grid { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; padding: 16px 20px 24px; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+.pp-section { font-size: 16px; color: #12566a; }
+@media (max-width: 720px) {
+  .pp-book { display: block; overflow-y: auto; height: auto; max-height: 100%; box-shadow: 0 0 0 5px #17566b; }
+  .pp-id { overflow: visible; padding: 18px 16px 14px; gap: 12px; box-shadow: inset 0 -12px 14px -12px rgba(13,47,62,.4); } .pp-mrz { display: none; }
+  .pp-photo { width: 84px; height: 108px; background-size: 736px 120px, auto; } .pp-holder dl { grid-template-columns: auto 1fr; column-gap: 10px; align-content: center; align-items: baseline; row-gap: 3px; } .pp-holder dd { margin: 0; }
+  .pp-tally { grid-template-columns: 1fr 1fr; column-gap: 18px; } .pp-tally li { grid-template-columns: auto 1fr; font-size: 13px; } .pp-tally i { grid-row: 2; grid-column: 1 / -1; height: 5px; }
+  .pp-pages { padding-top: 10px; } .pp-pages .tabs { padding: 0 10px; position: sticky; top: 0; z-index: 1; background: #fbf7ea; } .pp-pages .tabs button { padding: 9px 9px; font-size: 15px; }
+  .pp-pages .pp-grid { overflow: visible; padding: 14px 12px 20px; gap: 12px 10px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .stampcell .pic.land { width: 74px; height: 74px; } .stampcell .n { font-size: 14px; }
+}
 
 /* ---------- Toast / 加载 ---------- */
 body.questing #toasts { top: 230px; }
@@ -577,6 +608,8 @@ body.age-senior #q-text small { font-size: 16px !important; }   /* 内联 13px *
 body.age-senior .toast { animation-duration: 5.4s; }
 /* Q75：儿童 / 成人档（默认）操作后才出现的面板——小字 ≥ 12px，PC 触控目标 ≥ 36px（手机已由 max-width 规则保证 44px） */
 .stampcell .d, .daily-badge, .card small, .card-body small { font-size: 12px; }
+body.age-senior .pp-holder dt, body.age-senior .pp-holder dd, body.age-senior .pp-tally li, body.age-senior .pp-tally span, body.age-senior .pp-tally b, body.age-senior .stampcell .en, body.age-senior .stampcell .d, body.age-senior .pp-mrz, body.age-senior .pp-note, body.age-senior .pp-grid .pill { font-size: 16px; } body.age-senior .stampcell .n { font-size: 18px; } body.age-senior .pp-mrz { display: none; }
+body.age-senior .pp-pages .pp-grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
 @media (min-width: 721px) { .seg button, .qchip, .tabs button, .btn-small { min-height: 36px; min-width: 36px; } }
 .card .box.story h4 small, .craft-why small, .ql-top small { font-size: 12px; }
 body.age-senior .card .box.story h4 small, body.age-senior .craft-why small, body.age-senior .ql-top small { font-size: 16px; }
