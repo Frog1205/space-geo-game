@@ -228,6 +228,7 @@ export class KnowledgeBase {
     const pool = scored.filter(x => subjects.includes(x.f.entity)).slice(0, 40);
     return { hits: scored.slice(0, k), entities: [...ents], confident: ents.size > 0 && scored.length > 0 && scored[0].s >= 12, subjects, pool, words,
       // 两地比较用：问题里点名的实体（长名优先，不重复算），以及某个实体的全部资料
-      named: text => [...this.entitiesIn(text)], capitalOf: country => this.capitals.get(country), factsOf: id => this.facts.filter(f => f.entity === id) };
+      named: text => [...this.entitiesIn(text)], capitalOf: country => this.capitals.get(country), factsOf: id => this.facts.filter(f => f.entity === id),
+      where: test => this.facts.filter(f => f.status !== 'fiction' && test(f)) };
   }
 }

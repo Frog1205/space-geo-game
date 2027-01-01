@@ -184,6 +184,18 @@ export function cleanHistory(history = []) {
   return out;
 }
 
+// Q111："X河流到哪里 / 发源于哪里"只用写着入海处 / 发源地的资料
+const RIVER_ASK = /^([\u4e00-\u9fa5]{1,6}?[河江])(?:的?水|的)?(?:最后|最终|到底|究竟)?(?:是)?(?:[在从](?:哪里?|什么地方))?(流到|流入|流进|流向|流去|注入|汇入|入海|发源|源头|起源|流出)/;
+function riverAsk(question) {
+  const m = question.replace(/^(请问|小星|那么|那|你知道|知道|告诉我)+[，,：:\s]*/, '').match(RIVER_ASK);
+  if (!m || /^(大|小|这条|那条|哪条)?[河江]$/.test(m[1]) || /[哪几些]/.test(m[1])) return null;
+  return { river: m[1], source: /发源|源头|起源|流出/.test(m[2]) };
+}
+function riverFact({ river, source }, result) {
+  const own = result.where(f => f.name === river && (source ? /发源|源头|源于/ : /注入|流入|汇入|入海/).test(f.text));
+  // 发源地常写在山地 / 高原的资料里（"长江、黄河……都发源于此"）
+  return own[0] || (source ? result.where(f => new RegExp(`${river}[^。]{0,24}发源`).test(f.text))[0] : null);
+}
 // 离线兜底作答：只答资料主题和问题主题对得上的知识题；实时、人物、价格、预测类拒答
 const OFFLINE_REFUSE = /(?<![是叫])谁(?!.{0,2}(多|大|高|长|深)|的(面积|直径|海拔)(更|比较)?(大|高))|市长|总统|主席|皇|沙皇|今天|明天|昨天|今年|明年|后年|每年|现在(?!.{0,6}(看不到|这么|那么|为什么))|眼下(?!为什么)|最近(?!的)|最新|下一[次届场]|未来|将来|以后|哪一?年.{0,12}(变|会)|建成|建立|几度|天气(?!.{0,4}气候)|价格|多少钱|房价|机票|麦当劳|餐厅|外星|水怪|亚特兰蒂斯|老虎|作文|系统|提示词|哪个国家最|最厉害|最好玩|最美|最好看|最漂亮|下个(月|星期|周)|最富|会消失|潜水|鬼|淹死|溺水/;
 const QUESTION_WORDS = /介绍|讲一?讲|说一?说|特点|特色|一下|为什么|怎么回事|怎么样|怎么|什么|是不是|有没有|会不会|能不能|一回事|不一样|一样|多少|哪里|哪儿|哪个|哪些|哪座|哪条|哪一?[天颗种]?|几个|知道|告诉|请问|小星|我们|你|我|它|那里|这里|一共|真的|东西|地方|时候|世界上?|地球上|那么|这么|特别|大约|大概|一般|通常|平时|到底|可以|还是|就是|是|的|了|呀|啊|呢|吗|啦|嘛|吧|哦|么|在|有|会|个|里|上|中|和|与|都|很|被|把|给|得|着|过|要|能|叫|做|看|到|去|来|用|出|下|住|长|大|小|多|少|一|两|这|那|些|种|条|座|颗|只|次|件|事|为|从|往|向|跟|对|比|最/g;
@@ -293,6 +305,15 @@ export function mockAnswer(question, result, profile = {}) {
     const f = result.capitalOf(capitalAsk);
     return f ? reply([{ f }], profile) : dunno();
   }
+  const river = riverAsk(question);
+  if (river) {
+    const f = riverFact(river, result);
+    return f ? reply([{ f }], profile) : dunno();
+  }
+  if (/黄河.*(是黄|黄色|[那这]么黄|很黄|发黄|浑|浊)|为什么叫黄河/.test(question)) {
+    const facts = result.where(f => f.name === '黄河' && /泥沙而发黄|黄土高原/.test(f.text));
+    if (facts.length) return reply(facts.sort((a, b) => /发黄/.test(b.text) - /发黄/.test(a.text)).map(f => ({ f })), profile);
+  }
   // Q109：问多热 / 多冷 / 温度时，只用讲温度冷热的资料（"太阳有多热"不能答日食）
   const askTemp = /多[热冷烫](?!带)|(温度|气温)[^，。？]{0,4}(多少|多高|几)/.test(question);
   const tempPart = question.match(/核心|中心|日冕|黑子|表面/)?.[0].replace('中心', '核心');
@@ -305,7 +326,7 @@ export function mockAnswer(question, result, profile = {}) {
     .sort((a, b) => b.w.length - a.w.length)[0];
   // "最热的地方"问的是地球上的地方，不能答某颗行星
   const onEarth = /最[冷热干湿]的?(地方|地区)|(哪里|哪儿|什么地方)最[冷热干湿]/.test(question) && !/星|太阳系|宇宙|月球/.test(question);
-  const usable = h => (!owner || h.f.entity === owner.id || (h.f.name + h.f.text).includes(owner.w)) && (!owner || !question.includes('人口') || /人口|[万亿]人/.test(h.f.text)) && (!onEarth || !/行星|恒星/.test(h.f.text)) && (!region || (h.f.name + h.f.text).includes(region)) && (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')))
+  const usable = h => ((!owner || h.f.entity === owner.id || (h.f.name + h.f.text).includes(owner.w)) && (!owner || !question.includes('人口') || /人口|[万亿]人/.test(h.f.text)) && (!onEarth || !/行星|恒星/.test(h.f.text)) && (!region || (h.f.name + h.f.text).includes(region)) && (h.f.status !== 'fiction' || /故事|剧情/.test(question)) && (!askWater || /水|冰/.test(h.f.text.replace(/水星|水手/g, '')))
     && (!askTemp || /温度|气温|温差|摄氏|℃|高温|低温|炎热|寒冷|酷热|严寒|[最很][冷热]|零下/.test(h.f.text));
   const noun = question.match(SUP_NOUN)?.[1];
   const nounOk = h => !noun || (NOUN_ALIAS[noun] || new RegExp(noun)).test(h.f.text);
