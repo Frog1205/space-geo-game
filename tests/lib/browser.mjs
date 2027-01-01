@@ -36,3 +36,12 @@ export async function enterEarth(page, { timeout = 120000, url } = {}) {
     } catch (e) { if (attempt) throw e; }
   }
 }
+
+// 等画面稳定：加载层消失，且 sel 内没有正在播放的有限动画（弹层 pop 播到一半时尺寸会偏小，造成误报）。超时不抛错，由后续断言判断
+export async function settled(page, sel = 'body', timeout = 30000) {
+  await page.waitForFunction((sel) => {
+    if (document.querySelector('#loading:not(.hidden)')) return false;
+    const e = document.querySelector(sel); if (!e) return false;
+    return ![e, ...e.querySelectorAll('.modal-box')].some((x) => x.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity));
+  }, sel, { timeout }).catch(() => {});
+}

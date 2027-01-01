@@ -81,12 +81,17 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { stopSpeech(); pauseAudio(); }
   else { resumeAudio(); clock.update(); clock.getDelta(); quality.samples.length = 0; }
 });
-let warm = 3;
+let warm = 3, lastDraw = 0;
+const modalEls = [...document.querySelectorAll('.modal')];
 function loop(now = performance.now()) {
-  adaptQuality(now);
+  // 弹窗盖住画面时，背后的 3D 降到约 10 帧 / 秒：低端手机上弹窗更顺，也省电（时间步长按实际间隔走，飞行动画不会变慢）
+  const covered = modalEls.some((m) => !m.classList.contains('hidden'));
+  if (covered && performance.now() - lastDraw < 90) { requestAnimationFrame(loop); return; }
+  if (covered) { quality.last = now; quality.samples.length = 0; } else adaptQuality(now);   // 主动降帧不算设备慢，不参与画质自适应
   clock.update();
   const dt = Math.min(MAX_DT, clock.getDelta()); lastDt = dt;
   if (mode !== 'title' || warm > 0) { warm--; current.update(dt); current.render(); }   // 封面不透明：预热 3 帧后不再渲染看不见的 3D 场景
+  lastDraw = performance.now();
   requestAnimationFrame(loop);
 }
 loop();
@@ -156,15 +161,26 @@ function updateHUD() {
 }
 updateHUD();
 
+// 盖章 / 奖章 / 升级动画按需加载；加载失败时退回普通图标和音效，不影响流程
+let ceremony = null, stamping = null;   // stamping：正在盖章时为 Promise
+const loadCeremony = async () => ceremony || (ceremony = await import('./ceremony.js'));
+function stampFor(id, amount) {
+  const it = allItems().find(i => i.id === id) || (() => { for (const [k, pl] of Object.entries(planets)) { const e = pl.items?.get(id); if (e) return { ...e.item, art: { moon: 'crater', mars: 'mars', galaxy: 'galaxy' }[k] }; } })();
+  if (!it) { sfx.discover(); return; }
+  const run = stamping = loadCeremony().then(m => m.stampPage(it, amount), () => sfx.discover()).catch(() => {}).then(() => { if (stamping === run) stamping = null; });
+}
 const celebrateQueue = [];
-function celebrate(icon, title, text) {
-  celebrateQueue.push({ icon, title, text });
-  if (celebrateQueue.length === 1) showCelebrate();
+function celebrate(icon, title, text, art) {
+  celebrateQueue.push({ icon, title, text, art });
+  if (celebrateQueue.length > 1) return;
+  if (stamping) stamping.then(showCelebrate); else showCelebrate();   // 正在盖章就等盖完；否则同步弹出（异步弹出会在紧接着刷新时弄乱返回键的历史记录）
 }
 function showCelebrate() {
   const c = celebrateQueue[0];
   if (!c) return;
-  $('#cel-icon').textContent = c.icon;
+  c.art?.sound();
+  const box = $('#cel-icon'); box.className = 'burst'; box.textContent = c.icon;
+  if (c.art) loadCeremony().then(m => { if (celebrateQueue[0] === c) m.celebrateArt(box, c.art); }, () => {});
   $('#cel-title').textContent = c.title;
   $('#cel-text').innerHTML = c.text;
   show($('#celebrate'));
@@ -177,9 +193,9 @@ $('#celebrate [data-close]').addEventListener('click', () => {
 
 const UNLOCK_TEXT = {
   [DETECTIVE_LV]: '🕵️ 解锁了 <b>地理侦探</b>！点击右上角的侦探按钮来挑战吧。',
-  4: '🌕 解锁了 <b>月球</b>！回到星际枢纽看看吧（月球模块建设中）。',
-  7: '🔴 解锁了 <b>火星</b>！（火星模块建设中）',
-  10: '🌌 解锁了 <b>银河系</b>！（银河系模块建设中）',
+  4: '🌕 解锁了 <b>月球</b>！回到星际枢纽就能出发。',
+  7: '🔴 解锁了 <b>火星</b>！回到星际枢纽就能出发。',
+  10: '🌌 解锁了 <b>银河系</b>！回到星际枢纽就能出发。',
 };
 progress.onChange((e) => {
   if (e.type === 'xp') {
@@ -190,20 +206,17 @@ progress.onChange((e) => {
     }
   }
   if (e.type === 'levelup') {
-    sfx.levelup();
-    celebrate(e.rank.icon, `升级到 Lv${e.level}！`, `你现在是 <b>${e.rank.title}</b>。<br>${UNLOCK_TEXT[e.level] || '继续探索，收集更多图鉴印章吧！'}`);
+    celebrate(e.rank.icon, `升级到 Lv${e.level}！`, `你现在是 <b>${e.rank.title}</b>。<br>${UNLOCK_TEXT[e.level] || '继续探索，收集更多图鉴印章吧！'}`, { type: 'level', level: e.level, sound: sfx.levelup });
     hub.refresh();
     updateDetectiveBtn();
   }
   if (e.type === 'route') {
-    sfx.badge();
-    celebrate(e.route.icon, `完成路线：${e.route.name}`, `你走完了这条路线的 ${e.route.stops.length} 个地点！<br><b>+${XP.route} XP</b>`);
+    celebrate(e.route.icon, `完成路线：${e.route.name}`, `你走完了这条路线的 ${e.route.stops.length} 个地点！<br><b>+${XP.route} XP</b>`, { type: 'route', stops: e.route.stops, sound: sfx.badge });
   }
   if (e.type === 'badge') {
-    sfx.badge();
-    celebrate(e.badge.icon, `获得徽章：${e.badge.name}`, `${e.badge.desc}<br><b>+${XP.badge} XP</b>`);
+    celebrate(e.badge.icon, `获得徽章：${e.badge.name}`, `${e.badge.desc}<br><b>+${XP.badge} XP</b>`, { type: 'badge', icon: e.badge.icon, sound: sfx.badge });
   }
-  if (e.type === 'discover') { earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id)); for (const pl of Object.values(planets)) { const it = pl.built && pl.items?.get(e.id); if (it) pl.refreshLabel(it); } }
+  if (e.type === 'discover') { stampFor(e.id, e.amount); earth.built && earth.items.get(e.id) && earth.refreshLabel(earth.items.get(e.id)); for (const pl of Object.values(planets)) { const it = pl.built && pl.items?.get(e.id); if (it) pl.refreshLabel(it); } }
   if (e.type === 'reset') { updateHUD(); hub.refresh(); earth.built && earth.refreshAllLabels(); for (const pl of Object.values(planets)) pl.built && pl.refreshAllLabels(); updateDetectiveBtn(); }
 });
 
@@ -355,6 +368,7 @@ const enterGalaxy = () => enterPlanet('galaxy', '这里是银河系！我们的�
 const enterMars = () => enterPlanet('mars', '这里是火星！点一点地标，认识太阳系最高的火山和最长的峡谷 🔴');
 
 function enterEarth() {
+  loadCeremony().catch(() => {});   // 提前备好，第一次发现时不用等
   cardUI.loadStoryData();
   const doEnter = () => {
     mode = 'earth';

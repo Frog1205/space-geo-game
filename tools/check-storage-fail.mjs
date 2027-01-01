@@ -26,7 +26,7 @@ for (const err of ['SecurityError', 'QuotaExceededError']) for (const mode of ['
   ok(await p.evaluate((x) => window.__game.progress.state.xp > x, xp0), `${tag}：发现新地点后 XP 应在内存里增加`);
   // 每日挑战答一题
   await p.keyboard.press('Escape'); await wait(300);
-  await p.evaluate(() => document.querySelector('#btn-daily').click()); await wait(800);
+  await p.evaluate(() => document.querySelector('#btn-daily').click()); await p.waitForSelector('.daily-opt', { timeout: 20000 }).catch(() => {});   // 题库按需加载，等选项出现而不是固定时长
   await p.evaluate(() => document.querySelector('.daily-opt')?.click()); await wait(500);
   ok(await p.evaluate(() => !!document.querySelector('#daily-fb')?.textContent.trim()), `${tag}：每日挑战应能作答并显示反馈`);
   await p.keyboard.press('Escape'); await wait(300);

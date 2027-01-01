@@ -2,7 +2,7 @@
 // 年龄档设为"长辈"后，在 iPhone 13 与 PC 1400×860 遍历 标题页 / 地球 / 信息卡片 / 小星面板 / 设置面板：
 // 可见 button、[role=button]、a 触控目标 ≥ 44×44 CSS px，可见正文字号 ≥ 16px，无横向滚动，无控制台错误。
 // 触控 / 字号已有的 check-touch、check-a11y 只测单一状态，这里专测长辈档（body.age-senior）。
-import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
+import { chromium, devices, launchBrowser, settled } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const b = await launchBrowser();
@@ -73,6 +73,7 @@ async function run(name, opts) {
     const has = await p.evaluate((b) => { const e = document.querySelector(b); if (!e || e.classList.contains('hidden')) return false; e.click(); return true; }, btn);
     if (!has) { ok(false, `${label}：找不到入口 ${btn}`); return; }
     if (pre) { await p.waitForTimeout(500); await pre(); }
+    await settled(p, root);   // 等弹出动画播完再量尺寸
     await check(label, root);
   };
   await open('设置·试玩反馈', '#btn-settings', '#settings', async () => { await p.evaluate(() => document.querySelector('#set-feedback').click()); });

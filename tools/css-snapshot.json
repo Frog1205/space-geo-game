@@ -2723,10 +2723,10 @@
    "#card": {
     "display": "block",
     "position": "fixed",
-    "top": "276.922px",
+    "top": "272px",
     "left": "8px",
     "width": "464px",
-    "height": "443.078px",
+    "height": "448px",
     "flexWrap": "nowrap"
    },
    ".quest": {
@@ -5290,7 +5290,7 @@
     "top": "78px",
     "left": "424px",
     "width": "360px",
-    "height": "461.484px",
+    "height": "469.484px",
     "flexWrap": "nowrap"
    },
    ".quest": {
@@ -6572,7 +6572,7 @@
     "top": "78px",
     "left": "648px",
     "width": "360px",
-    "height": "461.484px",
+    "height": "469.484px",
     "flexWrap": "nowrap"
    },
    ".quest": {
@@ -7854,7 +7854,7 @@
     "top": "78px",
     "left": "1024px",
     "width": "360px",
-    "height": "461.484px",
+    "height": "469.484px",
     "flexWrap": "nowrap"
    },
    ".quest": {
@@ -14264,7 +14264,7 @@
     "top": "78px",
     "left": "424px",
     "width": "360px",
-    "height": "542.5px",
+    "height": "550.5px",
     "flexWrap": "nowrap"
    },
    ".quest": {
@@ -15546,7 +15546,7 @@
     "top": "78px",
     "left": "648px",
     "width": "360px",
-    "height": "542.5px",
+    "height": "550.5px",
     "flexWrap": "nowrap"
    },
    ".quest": {
@@ -16828,7 +16828,7 @@
     "top": "78px",
     "left": "1024px",
     "width": "360px",
-    "height": "542.5px",
+    "height": "550.5px",
     "flexWrap": "nowrap"
    },
    ".quest": {

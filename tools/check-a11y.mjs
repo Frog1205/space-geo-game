@@ -1,5 +1,6 @@
 // 无障碍检查：触控区域 ≥44px、图标按钮有 aria-label、弹窗焦点与 Esc、长辈模式对比度
 // 用法：先启动 `python3 -m http.server 8000`，再 `node tools/check-a11y.mjs [url]`
+import { settled } from '../tests/lib/browser.mjs';
 import { chromium, devices } from '../tests/lib/pw.mjs';
 import { existsSync } from 'node:fs';
 const URL_ = process.argv[2] || 'http://localhost:8000/';
@@ -45,7 +46,7 @@ async function run(name, ctxOpts) {
   for (const [btn, sel] of [['#btn-settings', '#settings'], ['#btn-craft', '#craft'], ['#btn-passport', '#passport']]) {
     if (!(await page.$(btn))) continue;
     await page.click(btn).catch(() => {});
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(300); await settled(page, sel);
     const st = await page.evaluate((sel) => { const m = document.querySelector(sel); return m ? { shown: !m.classList.contains('hidden'), inside: m.contains(document.activeElement) } : null; }, sel);
     if (isMobile) {
       const sm = await page.evaluate((sel) => [...document.querySelectorAll(sel + ' button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && r.height && (r.width < 44 || r.height < 44); }).map(b => `#${b.id || b.className} ${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}`), sel);

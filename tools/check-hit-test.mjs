@@ -2,7 +2,7 @@
 // ① 每个可见按钮 / 链接 / 输入框的中心点 elementFromPoint 必须命中自己或其后代（被浮层合理覆盖的写进 COVER_OK）
 // ② opacity<0.05 或 visibility:hidden、面积>100px² 且 pointer-events≠none 的元素（隐形可点击层）数量为 0（写进 INVISIBLE_OK）
 // ③ 关闭面板 / 进出地球后 1 秒内再测一次，防止过渡动画残留遮挡
-import { chromium, devices, launchBrowser } from '../tests/lib/browser.mjs';
+import { chromium, devices, launchBrowser, settled } from '../tests/lib/browser.mjs';
 import { existsSync } from 'node:fs';
 const url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 const b = await launchBrowser();
@@ -75,7 +75,7 @@ async function run(name, opts, settings) {
   await p.click('#btn-start');
   await p.waitForFunction(() => window.__game?.hub, null, { timeout: 120000 }).catch(() => {});
   await check('枢纽', 500);
-  await p.evaluate(() => window.__game.enterEarth()); await p.waitForFunction(() => window.__game?.earth, null, { timeout: 120000 });
+  await p.evaluate(() => window.__game.enterEarth()); await p.waitForFunction(() => window.__game?.earth?.active, null, { timeout: 120000 }); await settled(p);
   await check('地球主界面', 1200);
   await p.evaluate(() => import('/data/cities.js').then(m => window.__game.openCard((m.CITIES || m.cities || Object.values(m)[0])[0])));
   await check('信息卡片');
