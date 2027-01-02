@@ -331,3 +331,19 @@ console.log(`求助正例回归通过：${tp.length} 条全部走共情；误伤
   if (bad.length) { console.error('Q110/Q111 回归失败：\n' + bad.join('\n')); process.exit(1); }
   console.log(`Q110/Q111 回归通过：${cases.length} 条答对、${none.length} 条说不知道 × 儿童 / 成人`);
 }
+
+// 2027-01-02 审查：限定范围的"之最"（我国最大的平原、欧洲海拔最高的首都）不能答没限定范围的问题；首都 / 源头 / 冷热的漏网问法
+{
+  const kb = new KnowledgeBase(JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url))).facts);
+  const cases = [['地球上最大的洲', /^亚洲/], ['最小的洲', /^大洋洲/], ['最大的高原', /^巴西高原/], ['最冷的地方在哪里', /^南极洲/], ['最深的海底在哪里', /马里亚纳海沟/], ['长江从哪里来', /唐古拉/],
+    ['英国首都', /^伦敦/], ['伦敦是首都吗', /^伦敦/], ['美国的首都不是纽约吗', /^华盛顿/], ['日冕有多热', /百万摄氏度/], ['太阳黑子有多热', /温度较低/], ['中国最大的平原是哪个', /^东北平原|还不知道/], ['人口最多的大洲', /^亚洲/]];
+  const none = ['最大的平原', '海拔最高的首都是哪个', '哪个国家的首都海拔最高', '悉尼是不是澳大利亚的首都', '人口最少的大洲', '世界上人口最多的城市'];
+  const bad = [];
+  for (const type of ['kid', 'adult']) {
+    const ask = q => splitSources(mockAnswer(q, kb.search(q, 6), { type })).body;
+    bad.push(...cases.filter(([q, re]) => !re.test(ask(q))).map(([q]) => `${type} ${q} → ${ask(q).slice(0, 50)}`),
+      ...none.filter(q => !/还不知道/.test(ask(q))).map(q => `${type} ${q} → ${ask(q).slice(0, 50)}`));
+  }
+  if (bad.length) { console.error('范围之最回归失败：\n' + bad.join('\n')); process.exit(1); }
+  console.log(`范围之最回归通过：${cases.length} 条答对、${none.length} 条说不知道 × 儿童 / 成人`);
+}

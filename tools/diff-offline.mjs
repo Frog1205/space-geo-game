@@ -21,11 +21,11 @@ const FORMS = ['介绍一下X', 'X在哪里', 'X在哪个大洲', 'X有多大', 
 // 不点名主题的常见问句
 const REGIONS = ['', '世界上', '中国', '日本', '亚洲', '非洲', '太平洋'];
 const SUPS = ['最高的山', '最长的河', '最大的湖', '最深的湖', '最深的海沟', '最大的沙漠', '最大的岛', '最大的高原', '最大的瀑布', '最大的平原',
-  '最大的雨林', '最冷的地方', '最热的地方', '最干的地方', '最大的海洋', '最小的大洋', '最大的大洲', '最小的大洲', '最大的行星', '人口最多的城市'];
+  '最大的雨林', '最冷的地方', '最热的地方', '最干的地方', '最大的海洋', '最小的大洋', '最大的大洲', '最小的大洲', '最大的洲', '最大的盆地', '最大的冰川', '最高的高原', '最大的峡谷', '最深的海', '人口最少的大洲', '海拔最高的首都', '最大的行星', '人口最多的城市'];
 const COMMON = ['太阳系有多大', '宇宙有多大', '海啸有多大', '中国的首都是哪里', '木星有多少颗卫星', '天空为什么是蓝色的', '海水为什么是咸的',
   '为什么会有四季', '为什么会有白天和黑夜', '月亮为什么会变形状', '地球有几个大洲', '地球有几个大洋', '太阳系有几颗行星', '地球到月球有多远',
   '第一个登上月球的人是谁', '离太阳最近的行星是哪个', '恐龙为什么灭绝了', '地球比火星大吗', '木星比土星大吗', '最大的海洋动物是什么',
-  '谁的海拔最高', '地震云是怎么形成的', '月食是怎么形成的', '日食是怎么形成的', '亚马逊雨林有多大', '最近的恒星是哪个'];
+  '谁的海拔最高', '英国首都', '英国的首都是哪里', '悉尼是不是澳大利亚的首都', '长江从哪里来', '长江流到哪里', '太阳有多热', '太阳黑子有多热', '地震云是怎么形成的', '月食是怎么形成的', '日食是怎么形成的', '亚马逊雨林有多大', '最近的恒星是哪个'];
 
 const readJSON = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 function questions() {
@@ -33,7 +33,7 @@ function questions() {
   const add = (q, history = []) => list.set(history.map(h => h.content).join('|') + '>' + q, { q, history });
   const names = new Set(readJSON('data/knowledge.json').facts.filter(f => !['fiction', 'expert-flagged'].includes(f.status)).map(f => f.name));
   for (const name of names) for (const form of FORMS) add(form.replace('X', name));
-  for (const r of REGIONS) for (const s of SUPS) add(`${r}${s}是哪个`);
+  for (const r of REGIONS) for (const s of SUPS) for (const end of ['是哪个', '在哪里', '']) add(`${r}${s}${end}`);
   for (const q of COMMON) add(q);
   // 开发集问句（锁定集不读）
   for (const x of readJSON('eval/xiaoxing-eval.json')) add(x.q);

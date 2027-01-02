@@ -185,11 +185,11 @@ export function cleanHistory(history = []) {
 }
 
 // Q111："X河流到哪里 / 发源于哪里"只用写着入海处 / 发源地的资料
-const RIVER_ASK = /^([\u4e00-\u9fa5]{1,6}?[河江])(?:的?水|的)?(?:最后|最终|到底|究竟)?(?:是)?(?:[在从](?:哪里?|什么地方))?(流到|流入|流进|流向|流去|注入|汇入|入海|发源|源头|起源|流出)/;
+const RIVER_ASK = /^([\u4e00-\u9fa5]{1,6}?[河江])(?:的?水|的)?(?:最后|最终|到底|究竟)?(?:是)?(?:[在从](?:哪里?|哪儿|什么地方))?(流到|流入|流进|流向|流去|注入|汇入|入海|发源|源头|起源|流出|(?<=从(?:哪里?|哪儿|什么地方))流?来)/;
 function riverAsk(question) {
   const m = question.replace(/^(请问|小星|那么|那|你知道|知道|告诉我)+[，,：:\s]*/, '').match(RIVER_ASK);
   if (!m || /^(大|小|这条|那条|哪条)?[河江]$/.test(m[1]) || /[哪几些]/.test(m[1])) return null;
-  return { river: m[1], source: /发源|源头|起源|流出/.test(m[2]) };
+  return { river: m[1], source: /发源|源头|起源|流出|来/.test(m[2]) };
 }
 function riverFact({ river, source }, result) {
   const own = result.where(f => f.name === river && (source ? /发源|源头|源于/ : /注入|流入|汇入|入海/).test(f.text));
@@ -202,11 +202,13 @@ const QUESTION_WORDS = /介绍|讲一?讲|说一?说|特点|特色|一下|为什
 // 口语问法 → 资料里的书面说法
 const ASPECTS = [[/几岁|多少岁|多大年纪|多老/, '年龄岁'], [/多热|很热|那么热/, '温度热'], [/多冷|很冷/, '温度冷寒'], [/咸/, '盐咸'], [/怎么回事|是什么|啥是/, '是'], [/多远/, '距离公里'], [/多高|海拔/, '海拔米'], [/多长/, '长公里'], [/多深/, '深米'], [/多大|面积/, '面积直径'], [/人多|人口|多少人/, '人口'], [/怎么来|怎么形成|怎么长|长出|变出|怎么变/, '形成'], [/哪边|方向/, '东西南北'], [/多久|多长时间/, '天年小时']];
 
-const SUP_NOUN = /最[高长大深小干低冷热]的?(大洲|大洋|建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|海洋动物|海洋生物|海洋|洋|城市|国家|火山|行星|恒星|星)/;
+const SUP_NOUN = /最[高长大深小干低冷热多少]的?(首都|大洲|大洋|建筑|大楼|楼|塔|桥|树|动物|植物|人|山峰|山|河流|河|瀑布|湖|沙漠|岛|海沟|峡谷|高原|盆地|平原|洲|海洋动物|海洋生物|海洋|洋|城市|国家|火山|行星|恒星|星)/;
 const NOUN_ALIAS = { 山: /山|峰/, 山峰: /山|峰/, 河: /河|江/, 河流: /河|江/, 洲: /洲/, 大洲: /洲/, 大洋: /洋/, 海洋: /洋/, 大楼: /大楼|建筑/, 楼: /楼|建筑/ };
 const OPPOSITE = { 大: '小', 小: '大', 高: '低', 低: '高', 长: '短', 短: '长', 深: '浅', 浅: '深', 多: '少', 少: '多', 干: '湿', 湿: '干', 热: '冷', 冷: '热', 远: '近', 近: '远' };
 // 限定了国家 / 大洲的"之最"（"中国最高的山"），资料里要写着同一个地区才能用，否则会答成富士山
 const REGION_SUP = /(中国|我国|我们国家|国内|日本|美国|俄罗斯|印度(?!洋)|英国|法国|德国|巴西|埃及|加拿大|澳大利亚|韩国|蒙古|亚洲|欧洲|非洲|北美洲|南美洲|大洋洲|南极洲|太平洋|大西洋|印度洋|北冰洋)[^，。？！和跟与比]{0,3}最[大小高低长短深浅冷热干湿多少远近]/;
+// 资料里"我国最大的平原""欧洲海拔最高的首都"这类限定了范围的之最，不能拿来回答没有限定范围的问题
+const SCOPED = '(中国|我国|日本|美国|俄罗斯|印度|英国|法国|德国|巴西|澳大利亚|[亚欧非]洲|[南北]美洲|大洋洲|南极洲|东南亚|[南北]半球)[^，。：；]{0,6}';
 const COMPARE_ASPECT = [[/人口|人多/, '人口']];
 // 两地比较能并列的数字：口径（面积 / 直径 / 海拔……）相同才一起给出，只引原文、不推算结论
 const NUM = '\\s*[\\d.]+\\s*(多)?\\s*[万亿]?(多)?\\s*';
@@ -264,7 +266,8 @@ function causeLead(question, result) {
   return first && (!place || first.text.includes(topic)) ? first.id : null;
 }
 // Q108："X的首都是哪里 / 是Y吗 / Y是X的首都吗"只用写着"是X首都"的资料；返回 null 表示不是这类问法
-const CAPITAL_ASK = [/^(.+?)的?首都(?:是|叫|在|为)?(?:哪|什么|啥)/, /^(.+?)的?首都叫(?:做)?什么/, /^(.+?)的?首都(?:是|就是|在).+?[吗么吧]/, /是(.+?)的首都[吗么吧]/, /是(.{2,6}?)首都[吗么吧]/];
+const CAPITAL_ASK = [/^(.+?)的?首都(?:是|叫|在|为)?(?:哪|什么|啥)/, /^(.+?)的?首都叫(?:做)?什么/, /^(.+?)的?首都(?:是|就是|在).+?[吗么吧]/, /是(.+?)的首都[吗么吧]/, /是(.{2,6}?)首都[吗么吧]/,
+  /是不是(.{2,8}?)的?首都/, /^(.+?)的?首都(?:不是|是不是)/, /^([^是]{2,6}?)的?首都[？?。！!\s]*$/];
 function capitalCountry(question) {
   const q = question.replace(/^(请问|小星|那么|那|你知道|知道|告诉我)+[，,：:\s]*/, '');
   const country = CAPITAL_ASK.map(re => q.match(re)?.[1]).find(Boolean);
@@ -317,7 +320,7 @@ export function mockAnswer(question, result, profile = {}) {
   // Q110：生物之最只用写着同一个"最X……动物 / 树"的资料，不能拿雨林、大洲顶替
   const living = question.match(/最([\u4e00-\u9fa5])[^，。？]{0,3}?(鸟|鱼|动物|植物|生物|树|花|虫)(?![林木])/);
   // Q110："最深的海"问的是海洋最深处；"海"单独一个字检索不到，会落到"最深的湖"
-  if (/最深的海(?![洋拔岸底湖沟峡滩边里豚龟鸟])|(海洋|大海|海里)最深/.test(question) && !/太平洋|大西洋|印度洋|北冰洋|南大洋/.test(question)) {
+  if (/最深的海底?(?![洋拔岸底湖沟峡滩边里豚龟鸟])|(海洋|大海|海里)最深/.test(question) && !/太平洋|大西洋|印度洋|北冰洋|南大洋/.test(question)) {
     const f = result.where(x => x.name === '太平洋' && x.topic === '最深处')[0];
     if (f) return reply([{ f }], profile);
   }
@@ -325,8 +328,12 @@ export function mockAnswer(question, result, profile = {}) {
   if (/最[大小浅]的海(?![洋拔岸底湖沟峡滩边里豚龟鸟])/.test(question)) return dunno();
   // Q109：问多热 / 多冷 / 温度时，只用讲温度冷热的资料（"太阳有多热"不能答日食）
   const askTemp = /多[热冷烫](?!带)|(温度|气温)[^，。？]{0,4}(多少|多高|几)/.test(question);
-  const tempPart = question.match(/核心|中心|日冕|黑子|表面/)?.[0].replace('中心', '核心');
+  const tempPart = question.match(/核心|中心|表面/)?.[0].replace('中心', '核心');
   const region = question.match(REGION_SUP)?.[1].replace(/我国|我们国家|国内/, '中国');
+  if (askTemp && /日冕|黑子/.test(question)) {
+    const f = result.where(x => x.name === '太阳' && (/日冕/.test(question) ? /日冕温度/ : /黑子是.*温度/).test(x.text))[0];
+    return f ? reply([{ f }], profile) : dunno();
+  }
   // 资料里没有太阳系本身的大小，不能拿太阳的直径或日地距离顶替
   if (/太阳系(到底|大约|究竟)?(有)?(多大|的(直径|半径|面积|大小))/.test(question)) return dunno();
   // "长江最高的山""地震的人口"：点了名的地方后面直接跟"最…/ 人口"，资料得是讲它的或提到它
@@ -346,7 +353,10 @@ export function mockAnswer(question, result, profile = {}) {
     && (!/(?<!拉)多大(?!年|了)/.test(question) || /引力|重力|风|压/.test(question) || /面积|平方|直径|半径|公里|千米|倍/.test(h.f.text));
   // "之最"不能答反
   const sups = [...question.matchAll(/最([大小高低长短深浅多少干湿热冷远近])/g)].map(m => m[1]);
-  const supOk = h => sups.every(x => h.f.text.includes(`最${x}`) || (!/哪|什么|谁/.test(question) && !h.f.text.includes(`最${OPPOSITE[x]}`)));
+  // "人口最少的大洲"这样只说一个名词短语，也是在问"哪个"
+  const askSup = /哪|什么|谁/.test(question) || (noun && new RegExp(`最[^，。？]{0,3}${noun}[？?。！!\\s]*$`).test(question));
+  const scopedOnly = (x, t) => !region && !owner && new RegExp(SCOPED + '最' + x).test(t) && !new RegExp('最' + x).test(t.replace(new RegExp(SCOPED + '最' + x, 'g'), ''));
+  const supOk = h => sups.every(x => (h.f.text.includes(`最${x}`) && !scopedOnly(x, h.f.text)) || (!askSup && !h.f.text.includes(`最${OPPOSITE[x]}`)));
   const pool = result.pool.filter(h => usable(h) && nounOk(h) && hasFigure(h) && supOk(h));
   for (const [re, topic] of COMPARE_ASPECT) if (re.test(question) && /谁|哪个|还是/.test(question)) {
     const both = result.subjects.map(e => pool.find(h => h.f.entity === e && h.f.topic === topic)).filter(Boolean);
@@ -367,7 +377,7 @@ export function mockAnswer(question, result, profile = {}) {
     // 问"多大"时优先给写着直径 / 面积的资料（"太阳有多大"不能答日地距离）
     const askSize = /(?<!拉)多大(?!年|了)/.test(question), sized = h => /直径|半径|面积/.test(h.f.text);
     // "最大的海洋"要给写着"最大……大洋"的那条，不能给"流量最大的洋流"（在南大洋资料里）
-    const kind = noun && (/^(大洋|海洋|洋)$/.test(noun) ? '(大洋|海洋)' : noun);
+    const kind = noun && (/^(大洋|海洋|洋)$/.test(noun) ? '(大洋|海洋)' : /洲$/.test(noun) ? '大?洲' : noun);
     const supRe = kind && sups.length === 1 && new RegExp(`(?<![风雨雪浪])最${sups[0]}[^，。！]{0,6}${kind}(?!流)`);   // "风最大的大洲"不是"最大的大洲"
     // 点到的最长名称才是问的对象："太阳系有多大"不能拿太阳的直径作答
     const main = result.words.filter(x => question.includes(x.w) && (!ids.length || ids.includes(x.id))).sort((a, b) => b.w.length - a.w.length)[0];
@@ -386,7 +396,7 @@ export function mockAnswer(question, result, profile = {}) {
       return reply(used, profile);
     }
     // 同主题里没有：问"最深的湖"时，检索结果里写着"最深的湖"的那条也算对题
-    const exact = noun && sups.length === 1 && result.hits.filter(usable).find(h => new RegExp(`最${sups[0]}的?${noun}`).test(h.f.text));
+    const exact = noun && sups.length === 1 && result.hits.filter(usable).find(h => new RegExp(`最${sups[0]}的?${noun}`).test(h.f.text) && supOk(h));
     return exact ? reply([exact], profile) : dunno();
   }
   // "之最"类问题通常不含地名：若前 3 条资料中有一条写着同样的"最X"（且说的是同一类东西），就用它作答
