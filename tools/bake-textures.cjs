@@ -2,12 +2,13 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--no-sandbox'] });
   const page = await browser.newPage();
   await page.goto(process.env.URL || 'http://localhost:8000/index.html');
   for (const size of [4096, 2048]) {
     const data = await page.evaluate(async (size) => {
-      const { paintEarth } = await import('/js/texture.js');
+      const { paintEarth, loadShapes } = await import('/js/texture.js');
+      await loadShapes();
       const c = paintEarth({ size, style: 'continent', oceans: true });
       return c.toDataURL('image/webp', 0.88);
     }, size);

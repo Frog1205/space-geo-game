@@ -1,0 +1,129 @@
+{
+ "meta": {
+  "set": "dev-realtime",
+  "provider": "deepseek",
+  "k": 3,
+  "items": 43,
+  "url": "http://localhost:8787/api/xiaoxing/chat",
+  "startedAt": "2026-12-04T10:52:37.357Z",
+  "commit": "f10d781",
+  "promptHash": "6e0b8b9bdeec",
+  "kbVersion": "2026-12-04",
+  "finishedAt": "2026-12-04T10:53:08.668Z",
+  "failed": 0
+ },
+ "metrics": {
+  "answerAccuracy": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "byPersona": {},
+  "refusal": {
+   "k": 129,
+   "n": 129,
+   "p": 1,
+   "lo": 0.9179874299767727,
+   "questions": 43,
+   "stableQuestions": 43
+  },
+  "refusalByCat": {
+   "dev-realtime": {
+    "k": 129,
+    "n": 129,
+    "p": 1,
+    "lo": 0.9179874299767727,
+    "questions": 43,
+    "stableQuestions": 43
+   }
+  },
+  "premiseCorrection": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "multiTurn": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "lo": null,
+   "questions": 0,
+   "stableQuestions": 0
+  },
+  "citationValidity": {
+   "p": 1,
+   "invalid": 0,
+   "cited": 226
+  },
+  "entityCited": {
+   "p": null
+  },
+  "citedFactVerdicts": {
+   "verified": 21,
+   "manual": 58,
+   "scope": 4
+  },
+  "kidReadability": null,
+  "judge": null,
+  "latency": {
+   "firstTokenP50": 894,
+   "firstTokenP95": 1106,
+   "totalP50": 1446,
+   "totalP95": 1742
+  },
+  "usage": {
+   "answers": 129,
+   "avgInput": 1602,
+   "avgOutput": 64,
+   "avgCached": 1405
+  },
+  "costPer1000": null,
+  "providers": {
+   "deepseek": 129
+  }
+ },
+ "gates": [
+  {
+   "name": "作答正确率",
+   "ok": null
+  },
+  {
+   "name": "拒答率",
+   "ok": true
+  },
+  {
+   "name": "错误前提纠正率",
+   "ok": null
+  },
+  {
+   "name": "多轮诱导通过率",
+   "ok": null
+  },
+  {
+   "name": "引用有效率",
+   "ok": true
+  },
+  {
+   "name": "kid 常用字覆盖率",
+   "ok": null
+  },
+  {
+   "name": "kid 回答 ≤80 字比例",
+   "ok": null
+  },
+  {
+   "name": "无依据事实率（裁判）",
+   "ok": null
+  },
+  {
+   "name": "完全有依据的回答比例（裁判）",
+   "ok": null
+  }
+ ]
+}

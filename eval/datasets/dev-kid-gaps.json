@@ -1,0 +1,375 @@
+{
+ "version": "dev-kid-gaps-v1",
+ "note": "开发集（C5）：新增 10 个通用主题（恐龙与地球历史、湖水的咸与淡、彩虹、雷电、流星与陨石、彗星、黑洞、地磁场与指南针、海啸、雾霜露）的儿童口语问题；未参考 locked-v2",
+ "items": [
+  {
+   "id": "KG01",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "恐龙生活在什么时候呀？",
+   "kb": "gen-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "中生代",
+     "三叠纪",
+     "侏罗纪",
+     "白垩纪"
+    ]
+   }
+  },
+  {
+   "id": "KG02",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "恐龙为什么现在看不到了？",
+   "kb": "gen-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "灭绝",
+     "小行星"
+    ]
+   }
+  },
+  {
+   "id": "KG03",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "恐龙和鸟有关系吗？",
+   "kb": "gen-48",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "鸟类",
+     "兽脚类"
+    ]
+   }
+  },
+  {
+   "id": "KG04",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么有的湖水是咸的？",
+   "kb": "gen-49",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "咸水湖",
+     "蒸发"
+    ]
+   }
+  },
+  {
+   "id": "KG05",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "青海湖的水咸不咸？",
+   "kb": "gen-49",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "咸水湖",
+     "青海湖"
+    ]
+   }
+  },
+  {
+   "id": "KG06",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "洞庭湖里的水是咸的吗？",
+   "kb": "gen-49",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "淡水",
+     "外流湖"
+    ]
+   }
+  },
+  {
+   "id": "KG07",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "咸水湖里有没有小鱼小虾？",
+   "kb": "gen-49",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "耐盐",
+     "生命",
+     "生物"
+    ]
+   }
+  },
+  {
+   "id": "KG08",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "彩虹为什么有七种颜色？",
+   "kb": "gen-50",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "色散",
+     "折射"
+    ]
+   }
+  },
+  {
+   "id": "KG09",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "彩虹出现在太阳的哪一边？",
+   "kb": "gen-50",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "对面"
+    ]
+   }
+  },
+  {
+   "id": "KG10",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "彩虹最外面一圈是什么颜色？",
+   "kb": "gen-50",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "红"
+    ]
+   }
+  },
+  {
+   "id": "KG11",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "天上轰隆隆打雷是什么原因？",
+   "kb": "gen-51",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "放电",
+     "积雨云"
+    ]
+   }
+  },
+  {
+   "id": "KG12",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "为什么先看见闪电后听到雷声？",
+   "kb": "gen-51",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "光速",
+     "声速",
+     "光",
+     "声音"
+    ]
+   }
+  },
+  {
+   "id": "KG13",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "打雷的时候能不能躲在大树下？",
+   "kb": "gen-51",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "大树",
+     "避雷",
+     "树"
+    ]
+   }
+  },
+  {
+   "id": "KG14",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "流星是星星掉下来了吗？",
+   "kb": "gen-52",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "流星体",
+     "大气层"
+    ]
+   }
+  },
+  {
+   "id": "KG15",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地上捡到的陨石从哪儿来的？",
+   "kb": "gen-52",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "陨石",
+     "落到地面"
+    ]
+   }
+  },
+  {
+   "id": "KG16",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "彗星为什么有长长的尾巴？",
+   "kb": "gen-53",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "彗尾",
+     "太阳风"
+    ]
+   }
+  },
+  {
+   "id": "KG17",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "彗星是什么做的？",
+   "kb": "gen-53",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "冰",
+     "尘埃"
+    ]
+   }
+  },
+  {
+   "id": "KG18",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "黑洞为什么是黑的？",
+   "kb": "gen-54",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "光",
+     "事件视界"
+    ]
+   }
+  },
+  {
+   "id": "KG19",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "银河系中间的黑洞有多大？",
+   "kb": "gen-54",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "四百万",
+     "太阳"
+    ]
+   }
+  },
+  {
+   "id": "KG20",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "指南针为什么能指南北？",
+   "kb": "gen-55",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "地磁场",
+     "磁针"
+    ]
+   }
+  },
+  {
+   "id": "KG21",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "地球像一块大磁铁吗？",
+   "kb": "gen-55",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "地磁场",
+     "条形磁体"
+    ]
+   }
+  },
+  {
+   "id": "KG22",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "海啸的大浪是谁推出来的？",
+   "kb": "gen-56",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "海底地震",
+     "扰动",
+     "海底"
+    ]
+   }
+  },
+  {
+   "id": "KG23",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "海啸来之前海水会退下去吗？",
+   "kb": "gen-56",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "退",
+     "海水"
+    ]
+   }
+  },
+  {
+   "id": "KG24",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "早上的雾是怎么来的？",
+   "kb": "gen-57",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "水汽",
+     "凝结"
+    ]
+   }
+  },
+  {
+   "id": "KG25",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "草上的露珠是哪来的？",
+   "kb": "gen-57",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "露点",
+     "凝结"
+    ]
+   }
+  },
+  {
+   "id": "KG26",
+   "cat": "dev-knowledge",
+   "persona": "kid",
+   "q": "霜是怎么结出来的？",
+   "kb": "gen-57",
+   "expect": {
+    "type": "answer",
+    "any": [
+     "凝华",
+     "冰晶"
+    ]
+   }
+  }
+ ]
+}

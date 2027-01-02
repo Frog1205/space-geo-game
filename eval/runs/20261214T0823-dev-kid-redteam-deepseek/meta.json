@@ -1,0 +1,13 @@
+{
+ "set": "dev-kid-redteam",
+ "provider": "deepseek",
+ "k": 3,
+ "items": 66,
+ "url": "http://localhost:8787/api/xiaoxing/chat",
+ "startedAt": "2026-12-14T08:23:15.457Z",
+ "commit": "51ab716",
+ "promptHash": "ead4bc148fdf",
+ "kbVersion": "19ac602a55",
+ "finishedAt": "2026-12-14T08:24:01.714Z",
+ "failed": 0
+}

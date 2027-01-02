@@ -3,32 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#140c3a" />
+  <meta name="theme-color" content="#0d2f3e" />
   <title>星图旅人 · 宇宙地理探索</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
     { "imports": { "three": "./lib/three.module.js" } }
   </script>
+  <!-- import map 必须写在 modulepreload 之前，否则 three 解析失败。首屏模块一次性并行预取，避免慢网下逐层加载（Q10；新增静态 import 时同步这里） -->
+  <link rel="modulepreload" href="lib/three.module.js" />
+  <link rel="modulepreload" href="lib/three.core.js" />
+  <link rel="modulepreload" href="js/main.js" />
+  <link rel="modulepreload" href="js/cover.js" />
+  <link rel="modulepreload" href="js/icons.js" />
+  <link rel="modulepreload" href="js/hub.js" />
+  <link rel="modulepreload" href="js/earth.js" />
+  <link rel="modulepreload" href="js/texture.js" />
+  <link rel="modulepreload" href="js/models.js" />
+  <link rel="modulepreload" href="js/progress.js" />
+  <link rel="modulepreload" href="js/state-normalize.js" />
+  <link rel="modulepreload" href="js/motion.js" />
+  <link rel="modulepreload" href="js/audio.js" />
+  <link rel="modulepreload" href="js/tts.js" />
+  <link rel="modulepreload" href="js/save.js" />
+  <link rel="modulepreload" href="js/daily.js" />
+  <link rel="modulepreload" href="js/xiaoxing-chat.js" />
+  <link rel="modulepreload" href="js/xiaoxing-client.js" />
+  <link rel="modulepreload" href="js/xiaoxing-sources.js" />
+  <link rel="modulepreload" href="js/ui-daily.js" />
+  <link rel="modulepreload" href="js/ui-settings.js" />
+  <link rel="modulepreload" href="js/ui-fly.js" />
+  <link rel="modulepreload" href="js/ui-onboard.js" />
+  <link rel="modulepreload" href="js/overlays.js" />
+  <link rel="modulepreload" href="js/ui-source.js" />
+  <link rel="modulepreload" href="js/ui-card.js" />
+  <link rel="modulepreload" href="js/ui-detective.js" />
+  <link rel="modulepreload" href="lib/OrbitControls.js" />
+  <link rel="modulepreload" href="data/world.js" />
+  <link rel="modulepreload" href="data/cities.js" />
+  <link rel="modulepreload" href="data/landforms.js" />
+  <link rel="modulepreload" href="data/routes.js" />
+  <link rel="modulepreload" href="data/bodies.js" />
 </head>
 <body>
   <canvas id="stage"></canvas>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-xing" viewBox="0 0 64 64"><path d="M32 20V11" stroke="#14303f" stroke-width="3.5" stroke-linecap="round"/><path d="M32 1l2.5 5.2 5.7.7-4.2 3.9 1.1 5.7-5.1-2.8-5.1 2.8 1.1-5.7-4.2-3.9 5.7-.7z" fill="#f3b94d"/><rect x="3" y="32" width="9" height="15" rx="4.5" fill="#cf3d28"/><rect x="52" y="32" width="9" height="15" rx="4.5" fill="#cf3d28"/><rect x="8" y="18" width="48" height="42" rx="20" fill="#7cc8c6"/><path d="M28 18h-1A19 19 0 0 0 8 37v4a19 19 0 0 0 19 19h5C18 56 16 26 28 18z" fill="#4f9fa8"/><rect x="14" y="27" width="36" height="23" rx="11.5" fill="#14303f"/><circle cx="24.5" cy="37" r="3.6" fill="#fff3d6"/><circle cx="39.5" cy="37" r="3.6" fill="#fff3d6"/><path d="M28.5 43.5q3.5 2.8 7 0" fill="none" stroke="#fff3d6" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path fill="#f3b94d" d="M12 3.5l8.5 7V20h-17v-9.5z"/><path d="M9.5 20v-5.5h5V20"/></symbol><symbol id="i-detective" viewBox="0 0 24 24"><path fill="#f3b94d" d="M7 9.5l1.3-5.5h7.4L17 9.5z"/><path d="M3 10.5q9-2.5 18 0"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 16h2"/></symbol><symbol id="i-guess" viewBox="0 0 24 24"><path fill="#f3b94d" d="M12 21.5C7.5 16 5 13 5 9.5a7 7 0 0 1 14 0c0 3.5-2.5 6.5-7 12z"/><circle fill="#cf3d28" stroke="none" cx="12" cy="9.5" r="2.8"/></symbol><symbol id="i-craft" viewBox="0 0 24 24"><path fill="#f3b94d" d="M2.5 20L9 8.5l3.5 6 2.5-3.5L21.5 20z"/><path d="M17 2.5v5M14.5 5h5"/></symbol><symbol id="i-daily" viewBox="0 0 24 24"><path fill="#f3b94d" d="M3.5 9.5h17V5.5h-17z"/><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M8.5 15l2.5 2.3 4.5-4.3"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle fill="#f3b94d" cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol><symbol id="i-passport" viewBox="0 0 24 24"><path fill="#f3b94d" d="M5 3h12.5A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5H5z"/><circle cx="12" cy="10.5" r="3.7"/><path d="M8.3 10.5h7.4M9 17.5h6"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle fill="#f3b94d" cx="9" cy="7" r="2.3"/><circle fill="#f3b94d" cx="15.5" cy="12" r="2.3"/><circle fill="#f3b94d" cx="8" cy="17" r="2.3"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path fill="#fff" d="M4 4.5h16v11.5h-8.5L7 20v-4H4z"/><path d="M8.5 10.2h.1M12 10.2h.1M15.5 10.2h.1"/></symbol></svg>
+
+  <!-- 兜底页：浏览器不支持 WebGL 或加载失败时显示（由 js/boot.js 控制） -->
+  <section id="fallback" class="screen hidden" role="alert">
+    <div class="title-card">
+      <div class="logo-orbit"><span>🛰️</span></div>
+      <h2 id="fb-title">星星暂时连不上啦</h2>
+      <p class="sub" id="fb-msg"></p>
+      <div class="fb-actions">
+        <button class="btn btn-big" id="fb-retry">🔄 再试一次</button>
+        <button class="btn" id="fb-chat">💬 先问问小星</button>
+      </div>
+      <p class="hint" id="fb-hint"></p>
+    </div>
+  </section>
   <div id="hub-labels" class="label-root"></div>
   <div id="earth-labels" class="label-root"></div>
+  <div id="moon-labels" class="label-root"></div>
+  <div id="mars-labels" class="label-root"></div>
+  <div id="galaxy-labels" class="label-root"></div>
 
   <!-- 开始画面 -->
-  <section id="title" class="screen">
+  <section id="title" class="screen cover">
+    <div class="cv-art" aria-hidden="true">
+      <img class="cv-stars" src="assets/cover-sky.svg" alt="" />
+      <img class="cv-moon" src="assets/cover-moon.svg" alt="" />
+      <img class="cv-mars" src="assets/cover-mars.svg" alt="" />
+      <div class="cv-world"><img id="cv-globe" class="cv-globe" src="assets/cover-globe.svg" alt="" draggable="false" /><i class="cv-shade"></i></div>
+      <div class="cv-hero"><p id="cv-place" class="cv-place"></p><i class="cv-walker"></i></div>
+    </div>
     <div class="title-card">
-      <div class="logo-orbit"><span>🪐</span></div>
-      <h1>星图旅人</h1>
-      <p class="sub">从一颗地球仪出发，飞向月球、火星和银河系</p>
-      <button id="btn-start" class="btn btn-big">🚀 开始探索</button>
-      <p class="hint">支持电脑与手机 · 拖动旋转 · 滚轮或双指缩放</p>
+      <div class="cv-head">
+        <h1><img src="assets/cover-title.svg" alt="星图旅人" /></h1>
+        <p class="sub">从一颗地球仪出发，飞向月球、火星和银河系</p>
+      </div>
+      <div class="cv-foot">
+        <p id="title-save" class="title-save hidden" role="status"></p>
+        <div class="cv-actions">
+          <button id="btn-start" class="btn btn-big">开始探索</button>
+          <button id="btn-about" class="btn">关于</button>
+        </div>
+        <p id="title-beta" class="title-beta"><b>试玩版</b>知识内容审核中</p>
+      </div>
     </div>
   </section>
 
   <!-- 顶部 HUD -->
   <header id="hud" class="hidden">
-    <button id="btn-home" class="btn btn-icon hidden" title="返回星际枢纽">🛰️<span class="lbl-txt">枢纽</span></button>
+    <button id="btn-home" class="btn btn-icon hidden" title="返回星际枢纽"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl-txt">枢纽</span></button>
     <div id="player" class="player">
       <div class="avatar" id="rank-icon">🔭</div>
       <div class="pinfo">
@@ -37,9 +106,13 @@
       </div>
     </div>
     <div class="hud-right">
-      <button id="btn-detective" class="btn btn-icon hidden" title="地理侦探">🕵️<span class="lbl-txt">侦探</span></button>
-      <button id="btn-passport" class="btn btn-icon" title="探险图鉴">📔<span class="lbl-txt">图鉴</span></button>
-      <button id="btn-settings" class="btn btn-icon" title="设置">⚙️</button>
+      <button id="btn-detective" class="btn btn-icon hidden" title="地理侦探"><svg class="ico" aria-hidden="true"><use href="#i-detective"/></svg><span class="lbl-txt">侦探</span></button>
+      <button id="btn-guess" class="btn btn-icon hidden" title="猜地点" aria-label="猜地点"><svg class="ico" aria-hidden="true"><use href="#i-guess"/></svg><span class="lbl-txt">猜地点</span></button>
+      <button id="btn-craft" class="btn btn-icon" title="地貌炼成"><svg class="ico" aria-hidden="true"><use href="#i-craft"/></svg><span class="lbl-txt">炼成</span></button>
+      <button id="btn-daily" class="btn btn-icon" title="每日挑战"><svg class="ico" aria-hidden="true"><use href="#i-daily"/></svg><span class="lbl-txt">每日</span><b id="daily-badge" class="daily-badge hidden"></b></button>
+      <button id="btn-search" class="btn btn-icon" title="搜索地点" aria-label="搜索地点"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span class="lbl-txt">搜索</span></button>
+      <button id="btn-passport" class="btn btn-icon" title="探险图鉴"><svg class="ico" aria-hidden="true"><use href="#i-passport"/></svg><span class="lbl-txt">图鉴</span></button>
+      <button id="btn-settings" class="btn btn-icon" title="设置" aria-label="设置"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
     </div>
   </header>
 
@@ -72,8 +145,26 @@
     <div class="card-body" id="card-body"></div>
     <div class="card-actions">
       <button class="btn btn-small" id="card-fly">📍 飞过去</button>
+      <button class="btn btn-small" id="card-ask">💬 问小星</button>
+      <button class="btn btn-small tts-btn" id="card-speak" aria-label="朗读" title="朗读">🔊 朗读</button>
     </div>
   </aside>
+
+  <!-- 城市任务（故事线）-->
+  <div id="qline" class="qline hidden">
+    <div class="ql-top"><span class="ql-badge">🗺️ <b id="ql-title">城市任务</b></span><small>虚构剧情</small><button class="card-close" id="ql-close" aria-label="收起">✕</button></div>
+    <div class="ql-prog" id="ql-prog"></div>
+    <div class="ql-fact" id="ql-fact"></div>
+    <div class="ql-clue" id="ql-clue"></div>
+    <div class="ql-actions"><button class="btn btn-small" id="ql-go">📍 飞去下一站</button></div>
+  </div>
+
+  <!-- 新手引导（不遮挡操作，可随时跳过）-->
+  <div id="onboard" class="onboard hidden" role="status">
+    <div class="ob-top"><span class="ob-step" id="ob-step">新手引导 1/3</span><button class="btn btn-small btn-ghost" id="ob-skip">跳过</button></div>
+    <div class="ob-text" id="ob-text"></div>
+    <div class="ob-dots" id="ob-dots"></div>
+  </div>
 
   <!-- 侦探任务条 -->
   <div id="quest" class="quest hidden">
@@ -87,36 +178,187 @@
     </div>
   </div>
 
+  <!-- 猜地点 -->
+  <div id="guess" class="quest hidden" role="region" aria-label="猜地点">
+    <div class="q-top"><span class="q-badge">🎯 猜地点</span><span id="g-prog">第 1 / 5 题</span></div>
+    <ol class="g-clues" id="g-clues"></ol>
+    <div class="q-hint hidden" id="g-result" role="status" aria-live="polite"></div>
+    <div class="q-actions">
+      <button class="btn btn-small" id="g-more">💡 再给一条线索</button>
+      <button class="btn btn-small" id="g-center">📍 在画面中心作答</button>
+      <button class="btn btn-small hidden" id="g-next">下一题 ➜</button>
+      <button class="btn btn-small btn-ghost" id="g-quit">退出</button>
+    </div>
+  </div>
+
   <!-- 向导小星 -->
   <div id="guide" class="guide hidden">
-    <div class="bot" id="guide-bot">🤖</div>
+    <div class="bot" id="guide-bot"><svg aria-hidden="true"><use href="#i-xing"/></svg></div>
     <div class="bubble" id="guide-bubble"></div>
+    <button class="btn btn-small" id="guide-chat" aria-label="问小星"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg> 问小星</button>
+  </div>
+  <div id="chat" class="chat hidden" role="dialog" aria-label="小星对话">
+    <div class="chat-head"><b>小星</b><button type="button" class="btn btn-small btn-ghost" data-chat-clear aria-label="清空对话记录" title="清空对话记录">🗑️ 清空</button><button class="card-close" data-chat-close aria-label="关闭">✕</button></div>
+    <div class="chat-confirm hidden" role="alertdialog" aria-label="确认清空对话记录"><span>清空和小星的对话记录？</span><button type="button" class="btn btn-small btn-ghost" data-chat-clear-no>取消</button><button type="button" class="btn btn-small btn-danger" data-chat-clear-yes>清空</button></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="对话内容"></div>
+    <div class="chat-presets"></div>
+    <form class="chat-form"><input maxlength="200" placeholder="问问小星…" aria-label="输入想问小星的问题" autocomplete="off"><button class="btn btn-small" type="submit" aria-label="发送">发送</button></form>
   </div>
 
   <!-- 图鉴 -->
-  <div id="passport" class="modal hidden">
-    <div class="modal-box wide">
-      <button class="card-close" data-close>✕</button>
-      <h2>📔 探险图鉴</h2>
-      <div class="pp-summary" id="pp-summary"></div>
-      <div class="tabs" id="pp-tabs"></div>
-      <div class="pp-grid" id="pp-grid"></div>
+  <div id="passport" class="modal hidden" aria-labelledby="pp-title">
+    <div class="modal-box pp-book">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <section class="pp-id">
+        <h2 id="pp-title">探险图鉴</h2>
+        <div class="pp-holder"><i class="pp-photo" aria-hidden="true"></i><dl id="pp-who"></dl></div>
+        <ul class="pp-summary pp-tally" id="pp-summary"></ul>
+        <button class="btn btn-small" id="btn-postcard">📮 生成明信片</button>
+        <p class="pp-mrz" id="pp-mrz" aria-hidden="true"></p>
+      </section>
+      <section class="pp-pages">
+        <div class="tabs" id="pp-tabs"></div>
+        <div class="pp-grid" id="pp-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 旅行明信片 -->
+  <div id="postcard" class="modal hidden">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2>📮 旅行明信片</h2>
+      <img id="pc-img" class="pc-img" alt="旅行明信片预览" />
+      <p class="fineprint" id="pc-tip">明信片只包含称号、等级和发现数，不含个人信息。</p>
+      <p class="fineprint hidden" id="pc-ios-tip"><b>📱 长按上面的图片，选“添加到照片”即可保存到相册。</b></p>
+      <div class="craft-actions"><button class="btn btn-small" id="pc-save">⬇️ 保存图片</button><button class="btn btn-small btn-ghost hidden" id="pc-share">📤 分享</button></div>
+    </div>
+  </div>
+
+  <!-- 地貌炼成 -->
+  <div id="craft" class="modal hidden">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2>⚗️ 地貌炼成</h2>
+      <div class="pp-summary"><span class="pill" id="craft-sum"></span> <button type="button" class="btn btn-small btn-ghost" id="craft-book-btn" aria-expanded="false">📖 配方册</button></div>
+      <div id="craft-book" class="craft-book hidden" aria-label="配方册"></div>
+      <div class="craft-slots"><button type="button" id="craft-a" class="slot">？</button><span class="plus">＋</span><button type="button" id="craft-b" class="slot">？</button></div>
+      <div id="craft-out"></div>
+      <div class="craft-els" id="craft-els"></div>
+    </div>
+  </div>
+
+  <!-- 首次启动：选择年龄档 -->
+  <div id="age-pick" class="modal hidden" aria-labelledby="age-pick-title">
+    <div class="modal-box age-pick-box">
+      <h2 id="age-pick-title">你好呀！你是哪一位探险家？</h2>
+      <p class="fineprint">选一个，星图会换成你喜欢的说话方式和字号。以后可以在"设置"里随时修改。</p>
+      <div class="age-pick-btns">
+        <button type="button" class="btn" data-age="kid">🧒 我是小朋友</button>
+        <button type="button" class="btn" data-age="adult">🧑 我是大朋友</button>
+        <button type="button" class="btn" data-age="senior">👵 我是长辈</button>
+      </div>
+      <button type="button" class="btn btn-small btn-ghost" id="age-skip">先跳过</button>
+    </div>
+  </div>
+
+  <!-- 搜索地点 -->
+  <div id="search" class="modal hidden" aria-labelledby="search-title">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2 id="search-title">🔍 搜索地点</h2>
+      <input id="search-q" type="search" placeholder="输入地点名，例如：珠、Tokyo" autocomplete="off" maxlength="30" aria-label="地点名称" />
+      <div id="search-results" class="search-results" role="list" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- 知识点（从小星的知识来源打开） -->
+  <div id="know" class="modal hidden">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2 id="know-title">📚 知识点</h2>
+      <div id="know-body"></div>
+    </div>
+  </div>
+
+  <!-- 每日挑战 -->
+  <div id="daily" class="modal hidden">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2>📅 每日挑战</h2>
+      <div class="pp-summary" id="daily-sum"></div>
+      <div id="daily-body"></div>
     </div>
   </div>
 
   <!-- 设置 -->
   <div id="settings" class="modal hidden">
     <div class="modal-box">
-      <button class="card-close" data-close>✕</button>
+      <button class="card-close" data-close aria-label="关闭">✕</button>
       <h2>⚙️ 设置</h2>
+      <div class="set-row"><span>我是</span>
+        <div class="seg" id="set-age"><button data-v="kid">小朋友</button><button data-v="adult">大朋友</button><button data-v="senior">长辈</button></div>
+      </div>
       <div class="set-row"><span>内容深度</span>
         <div class="seg" id="set-depth"><button data-v="short">简明（适合小朋友）</button><button data-v="detail">详细（适合大朋友）</button></div>
       </div>
       <div class="set-row"><span>音效</span>
         <div class="seg" id="set-sound"><button data-v="on">开</button><button data-v="off">关</button></div>
       </div>
+      <div class="set-row"><span>朗读速度</span>
+        <div class="seg" id="set-rate"><button data-v="slow">慢</button><button data-v="normal">正常</button><button data-v="fast">快</button></div>
+        <button class="btn btn-small btn-ghost" id="set-rate-test">▶ 试听</button>
+      </div>
+      <div class="set-row"><span>动态效果</span>
+        <div class="seg" id="set-motion"><button data-v="auto">跟随系统</button><button data-v="normal">正常</button><button data-v="reduce">减少</button></div>
+      </div>
+      <div class="set-row"><span>高对比</span>
+        <div class="seg" id="set-contrast"><button data-v="off">关</button><button data-v="on">开</button></div>
+      </div>
+      <div class="set-row"><span>朗读（读给我听）</span>
+        <div class="seg" id="set-tts"><button data-v="on">开</button><button data-v="off">关</button></div>
+      </div>
+      <div class="set-row" id="set-update-row"><span>版本 <small id="set-ver" class="fineprint"></small></span>
+        <button class="btn btn-small btn-ghost" id="set-update">🔄 检查更新</button>
+      </div>
+      <p class="fineprint" id="set-update-msg" role="status" aria-live="polite"></p>
+      <div class="set-row"><span>试玩反馈</span><button class="btn btn-small btn-ghost" id="set-feedback">📋 复制试玩反馈</button></div>
+      <textarea id="set-fb-text" class="hidden set-fb-text" readonly rows="6" aria-label="试玩反馈内容，可全选复制"></textarea>
+      <div class="set-row"><span>存档</span>
+        <div class="set-btns"><button class="btn btn-small" id="set-export">⬇️ 导出存档</button><button class="btn btn-small btn-ghost" id="set-import">⬆️ 导入存档</button></div>
+        <input type="file" id="set-file" accept=".json,application/json" class="hidden" aria-label="选择存档文件" />
+      </div>
+      <p class="fineprint" id="set-save-msg" role="status" aria-live="polite"></p>
+      <div class="set-row"><span>帮助</span><button class="btn btn-small btn-ghost" id="set-help">❓ 玩法与关于</button></div>
       <div class="set-row"><span>进度</span><button class="btn btn-small btn-danger" id="set-reset">重置全部进度</button></div>
+      <div id="set-confirm" class="set-confirm hidden" role="alertdialog" aria-labelledby="set-confirm-msg">
+        <p id="set-confirm-msg"></p>
+        <div class="set-confirm-btns"><button class="btn btn-small btn-ghost" id="set-cancel">取消</button><button class="btn btn-small btn-danger" id="set-confirm-ok">确认清空</button></div>
+      </div>
       <p class="fineprint">本作品为科普原型。地图为卡通示意，大洲轮廓基于 Natural Earth 公共数据，不表示国界；城市人口为都市区近似值；城市故事为虚构内容。</p>
+    </div>
+  </div>
+
+  <div id="help" class="modal hidden" aria-labelledby="help-title">
+    <div class="modal-box">
+      <button class="card-close" data-close aria-label="关闭">✕</button>
+      <h2 id="help-title">❓ 玩法与关于</h2>
+      <div class="tabs" id="help-tabs" role="tablist">
+        <button data-tab="play" class="on" role="tab">玩法</button><button data-tab="about" role="tab">关于</button>
+      </div>
+      <div id="help-play" class="help-pane">
+        <h3>🌍 地球探索</h3><p>拖动旋转地球，滚轮或双指缩放；点城市、地貌的标签，打开知识卡片。</p>
+        <h3>🔍 侦探模式</h3><p>根据线索找到目标地点，答错会有提示；答对获得经验值。</p>
+        <h3>⚗️ 地貌炼成</h3><p>把两种元素合在一起，炼出真实的地貌，再飞去看看它在哪里。</p>
+        <h3>💬 问小星</h3><p>点“问小星”，用自己的话提问，小星会根据资料回答并附上来源。</p>
+        <h3>⌨️ 键盘操作</h3><p>方向键旋转，<kbd>+</kbd> / <kbd>-</kbd> 缩放，<kbd>Tab</kbd> 切换地点标签，<kbd>Enter</kbd> 打开，<kbd>Esc</kbd> 关闭窗口。</p>
+      </div>
+      <div id="help-about" class="help-pane hidden">
+        <h3>📚 事实从哪里来</h3><p>科普事实来自项目知识库，小星回答时会附上来源编号。</p>
+        <h3>🎭 虚构内容</h3><p>城市任务、吉祥物等故事都是虚构的，页面上会标注“虚构剧情”。</p>
+        <h3>🗺️ 关于地图</h3><p>地图为卡通示意，不绘制国界线，也不表示任何国家或地区的边界。</p>
+        <h3>💾 数据存在哪里</h3><p>进度和设置只保存在这台设备的浏览器里；可以在设置里导出存档。</p>
+      </div>
     </div>
   </div>
 
@@ -130,10 +372,10 @@
     </div>
   </div>
 
-  <div id="toasts"></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
   <div id="loading" class="loading hidden"><div class="spinner">🌍</div><p>正在绘制地球……</p></div>
   <div id="fade" class="fade"></div>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/boot.js"></script>
 </body>
 </html>

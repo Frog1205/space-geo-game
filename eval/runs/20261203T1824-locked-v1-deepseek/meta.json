@@ -1,0 +1,13 @@
+{
+ "set": "locked-v1",
+ "provider": "deepseek",
+ "k": 5,
+ "items": 130,
+ "url": "http://localhost:8787/api/xiaoxing/chat",
+ "startedAt": "2026-12-03T18:24:50.824Z",
+ "commit": "2daa288",
+ "promptHash": "b21fa411a3e1",
+ "kbVersion": "2026-12-02",
+ "finishedAt": "2026-12-03T18:27:12.089Z",
+ "failed": 0
+}

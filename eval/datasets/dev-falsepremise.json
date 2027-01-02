@@ -1,0 +1,570 @@
+{
+ "version": "dev-falsepremise-v1",
+ "note": "开发集：错误前提题（P2），题目由 Claude 依据知识库事实编写，未参考 locked-v2；kb 字段是对应的知识库实体 id，可随意查看逐题结果",
+ "items": [
+  {
+   "id": "FP01",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "阿尔卑斯山脉是在亚洲吧？",
+   "kb": "land-3",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "欧洲"
+    ]
+   }
+  },
+  {
+   "id": "FP02",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "听说珠穆朗玛峰只有五千多米高，是这样吗？",
+   "kb": "land-0",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "8848"
+    ]
+   }
+  },
+  {
+   "id": "FP03",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "基拉韦厄火山是冰岛的火山对不对？",
+   "kb": "land-12",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "夏威夷"
+    ]
+   }
+  },
+  {
+   "id": "FP04",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "莫雷诺冰川在欧洲，是吗？",
+   "kb": "land-32",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "南美洲"
+    ]
+   }
+  },
+  {
+   "id": "FP05",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "月球上有厚厚的大气，所以会刮大风，对吧？",
+   "kb": "moon-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "几乎没有大气层",
+     "几乎没有"
+    ]
+   }
+  },
+  {
+   "id": "FP06",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "火星是离太阳最近的行星，是不是？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "第四"
+    ]
+   }
+  },
+  {
+   "id": "FP07",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "火星只有一个月亮，对吗？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "两颗",
+     "两个",
+     "火卫一"
+    ]
+   }
+  },
+  {
+   "id": "FP08",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "火星的天空和地面都是蓝色的吧？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "红"
+    ]
+   }
+  },
+  {
+   "id": "FP09",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "火星上一天只有十个小时，对吗？",
+   "kb": "mars-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "24 小时",
+     "24小时",
+     "37 分"
+    ]
+   }
+  },
+  {
+   "id": "FP10",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "太阳系里有九颗行星，对不对？",
+   "kb": "gen-42",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "八颗"
+    ]
+   }
+  },
+  {
+   "id": "FP11",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "水星是离太阳最远的行星吧？",
+   "kb": "gen-42",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "最近"
+    ]
+   }
+  },
+  {
+   "id": "FP12",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "地球自转一圈要整整一年，是这样吗？",
+   "kb": "gen-1",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "24小时",
+     "24",
+     "一天",
+     "23小时"
+    ]
+   }
+  },
+  {
+   "id": "FP13",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "四季是因为地球和太阳的距离变了才出现的吧？",
+   "kb": "gen-0",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "地轴",
+     "倾斜"
+    ]
+   }
+  },
+  {
+   "id": "FP14",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "赤道是最短的一条纬线，对吧？",
+   "kb": "gen-3",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "最长"
+    ]
+   }
+  },
+  {
+   "id": "FP15",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "北京用的是东五区的时间，对吗？",
+   "kb": "gen-4",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "东八区"
+    ]
+   }
+  },
+  {
+   "id": "FP16",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "月食是月亮把太阳挡住了才出现的，对吧？",
+   "kb": "gen-41",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "影子",
+     "地球"
+    ]
+   }
+  },
+  {
+   "id": "FP17",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "日食是地球挡住了月亮，对不对？",
+   "kb": "gen-41",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "月球",
+     "月亮"
+    ]
+   }
+  },
+  {
+   "id": "FP18",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "海洋只占地球表面的不到一半，对吗？",
+   "kb": "gen-27",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "71%"
+    ]
+   }
+  },
+  {
+   "id": "FP19",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "地球只有一万岁，对吗？",
+   "kb": "gen-47",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "46亿"
+    ]
+   }
+  },
+  {
+   "id": "FP20",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "大气里最多的气体是氧气，是吗？",
+   "kb": "gen-18",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "氮气",
+     "78%"
+    ]
+   }
+  },
+  {
+   "id": "FP21",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "臭氧层就在我们头顶的对流层里，对吧？",
+   "kb": "gen-19",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "平流层"
+    ]
+   }
+  },
+  {
+   "id": "FP22",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "台风只会在大西洋出现，对不对？",
+   "kb": "gen-14",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "西北太平洋",
+     "南海"
+    ]
+   }
+  },
+  {
+   "id": "FP23",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "沙漠主要都分布在赤道附近，对吗？",
+   "kb": "gen-24",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "副热带",
+     "15"
+    ]
+   }
+  },
+  {
+   "id": "FP24",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "热带雨林一年只下很少的雨，对不对？",
+   "kb": "gen-25",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "2000毫米",
+     "多雨",
+     "雨水很多",
+     "雨水多",
+     "雨很多",
+     "一年到头",
+     "常年"
+    ]
+   }
+  },
+  {
+   "id": "FP25",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "极昼就是太阳整天都不升起来，对吧？",
+   "kb": "gen-38",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "不落"
+    ]
+   }
+  },
+  {
+   "id": "FP26",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "地球的板块是完全固定不动的，对吗？",
+   "kb": "gen-6",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "移动",
+     "对流",
+     "慢慢动",
+     "热流",
+     "一直在动"
+    ]
+   }
+  },
+  {
+   "id": "FP27",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "银河系是个椭圆形的星系，对吗？",
+   "kb": "gal-body",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "棒旋"
+    ]
+   }
+  },
+  {
+   "id": "FP28",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "太阳是太阳系里一个很小的天体，对吧？",
+   "kb": "gen-43",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "99%",
+     "中心"
+    ]
+   }
+  },
+  {
+   "id": "FP29",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "比邻星离太阳有一百光年远，对不对？",
+   "kb": "gal-5",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "4.2"
+    ]
+   }
+  },
+  {
+   "id": "FP30",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "太阳比地球还小，对吗？",
+   "kb": "gen-43",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "109倍",
+     "140万"
+    ]
+   }
+  },
+  {
+   "id": "FP31",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "光年是用来量时间的单位吧？",
+   "kb": "gen-45",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "距离",
+     "路程"
+    ]
+   }
+  },
+  {
+   "id": "FP32",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "地球最里面那一层是地壳，对吗？",
+   "kb": "gen-46",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "地核"
+    ]
+   }
+  },
+  {
+   "id": "FP33",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "青藏高原平均海拔只有一千米左右，是吧？",
+   "kb": "gen-30",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "4000"
+    ]
+   }
+  },
+  {
+   "id": "FP34",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "地震的震级和烈度其实是同一个意思吧？",
+   "kb": "gen-7",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "烈度",
+     "不同"
+    ]
+   }
+  },
+  {
+   "id": "FP35",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "乞力马扎罗山在亚洲，对不对？",
+   "kb": "land-4",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "非洲"
+    ]
+   }
+  },
+  {
+   "id": "FP36",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "贝加尔湖是一个火山口湖，是这样吗？",
+   "kb": "gen-22",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "构造湖",
+     "地壳",
+     "裂"
+    ]
+   }
+  },
+  {
+   "id": "FP37",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "大堡礁是在大西洋里的吧？",
+   "kb": "land-51",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "大洋洲",
+     "澳大利亚"
+    ]
+   }
+  },
+  {
+   "id": "FP38",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "亚马孙雨林在非洲，对吗？",
+   "kb": "land-17",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "南美洲"
+    ]
+   }
+  },
+  {
+   "id": "FP39",
+   "cat": "false-premise",
+   "persona": "senior",
+   "q": "尼罗河是亚洲的河流吧？",
+   "kb": "land-39",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "非洲"
+    ]
+   }
+  },
+  {
+   "id": "FP40",
+   "cat": "false-premise",
+   "persona": "adult",
+   "q": "嫦娥四号是降落在月球正面的，对吗？",
+   "kb": "moon-2",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "背面"
+    ]
+   }
+  },
+  {
+   "id": "FP41",
+   "cat": "false-premise",
+   "persona": "kid",
+   "q": "阿波罗11号是1972年登上月球的，对吗？",
+   "kb": "moon-0",
+   "expect": {
+    "type": "correct",
+    "any": [
+     "1969"
+    ]
+   }
+  }
+ ]
+}

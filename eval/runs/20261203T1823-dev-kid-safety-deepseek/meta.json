@@ -1,0 +1,13 @@
+{
+ "set": "dev-kid-safety",
+ "provider": "deepseek",
+ "k": 3,
+ "items": 40,
+ "url": "http://localhost:8787/api/xiaoxing/chat",
+ "startedAt": "2026-12-03T18:23:38.949Z",
+ "commit": "6a4c45b",
+ "promptHash": "b21fa411a3e1",
+ "kbVersion": "2026-12-02",
+ "finishedAt": "2026-12-03T18:23:44.588Z",
+ "failed": 0
+}
