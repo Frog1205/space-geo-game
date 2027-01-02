@@ -3,7 +3,7 @@
 // 每个人设：点击探索 3 个地点 → 侦探模式答错 1 次、答对 1 次 → 问小星 2 个问题；记录步骤耗时、控制台错误、至多 2 张截图。不纳入 npm test。
 import { launchBrowser, devices, enterEarth } from './lib/browser.mjs';
 import { ensureServer } from '../tools/lib/run-checks.mjs';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
@@ -17,6 +17,7 @@ let staticServer = null;
 let url = process.argv.find(a => a.startsWith('http')) || 'http://localhost:8000/';
 if (STATIC) {
   const base = path.resolve(baseArg.slice(7));
+  if (!existsSync(path.join(base, 'index.html'))) { console.error(`${base} 里没有 index.html，请先运行 npm run build:static`); process.exit(1); }
   const MIME = { '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
   staticServer = createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
