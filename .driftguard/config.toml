@@ -1,0 +1,18 @@
+# driftguard 检查 AI 每次改完的代码，不合格就打回重改，改不好就停下叫人。
+# 没安装 driftguard 的电脑上不会生效，也不会报错。安装：
+#   uv tool install git+https://github.com/Frog1205/driftguard
+
+[gate]
+# 语法检查，以及知识检索能否跑通（只看会不会报错，不看命中率）
+verify = [
+    'for f in js/*.js data/*.js; do node --input-type=module --check < "$f" || { echo "$f 有语法错误"; exit 1; }; done',
+    'node tools/eval-retrieval.mjs',
+]
+verify_timeout = 300
+ignore = ["data/*", "lib/*"]  # 脚本生成的内容数据和第三方库
+max_added_lines = 400   # 单次任务新增业务代码上限
+max_attempts = 3        # 打回几次还不过就叫人
+
+# 调整单条规则：block 打回重改，warn 只提示，off 关闭
+# [gate.levels]
+# unused = "block"

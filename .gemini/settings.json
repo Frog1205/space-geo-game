@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v driftguard >/dev/null 2>&1; then driftguard hook; fi",
+            "timeout": 600000
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v driftguard >/dev/null 2>&1; then driftguard hook; fi",
+            "timeout": 600000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v driftguard >/dev/null 2>&1; then driftguard hook; fi",
+            "timeout": 600000
+          }
+        ]
+      }
+    ]
+  }
+}
